@@ -15,6 +15,7 @@ import { createLocalCommunities } from './communities.js'
 import { createLocalMessaging } from './messaging.js'
 import { createLocalNoteFolders } from './note-folders.js'
 import { createLocalBoardLayouts } from './board-layout.js'
+import { createLocalArena } from './arena.js'
 import { createLocalPuzzleVariants } from './puzzle-variants.js'
 import { createLocalStudy } from './study.js'
 
@@ -443,6 +444,8 @@ export function createLocalStore({ file }) {
     ...createLocalNoteFolders({ load, save }),
     // The board's columns and pinned cards: see board-layout.js.
     ...createLocalBoardLayouts({ load, save }),
+    // The endless arena's daily tallies: see arena.js.
+    ...createLocalArena({ load, save }),
     // Daily puzzle ports and language switches: see puzzle-variants.js.
     ...createLocalPuzzleVariants({ load, save }),
     ...createLocalExams({ load, save }),

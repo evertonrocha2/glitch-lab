@@ -32,17 +32,19 @@ export async function loadProgressInputs(store, userId) {
   ])
   // Both need the challenges: daily and global puzzles passed, and the spaced review boxes and days
   // (for their XP, the elephant-memory badge, the graph and the skill map).
-  const [daily, review] = await Promise.all([loadDaily(store, userId, challenges), loadReview(store, userId, challenges)])
-  return { cases, challenges, notes, study, trails, daily, community, riddle, hunt, duel, events, interrogation, review }
+  const [daily, review, arenaDays] = await Promise.all([loadDaily(store, userId, challenges), loadReview(store, userId, challenges), store.listArenaDays(userId)])
+  // The endless arena's days: a little XP per right answer and a day on the graph.
+  const arena = { days: arenaDays }
+  return { cases, challenges, notes, study, trails, daily, community, riddle, hunt, duel, events, interrogation, review, arena }
 }
 
 // XP, level, streak and badges, worked out fresh from what the student has done.
 export async function getProgress(store, userId, today) {
   const inputs = await loadProgressInputs(store, userId)
-  const { cases, challenges, notes, study, riddle, hunt, duel, events, review } = inputs
+  const { cases, challenges, notes, study, riddle, hunt, duel, events, review, arena } = inputs
   return {
     ...computeProgress({ ...inputs, today }),
-    activity: activityCalendar({ cases, challenges, notes, study, riddle, hunt, duel, events, review }, today),
+    activity: activityCalendar({ cases, challenges, notes, study, riddle, hunt, duel, events, review, arena }, today),
     skills: skillMap({ cases, challenges, items: review.items, puzzleConcepts: review.puzzleConcepts }),
   }
 }

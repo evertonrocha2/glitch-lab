@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { arenaRoutes } from './modules/arena/arena.routes.js'
 import { articlesRoutes } from './modules/articles/articles.routes.js'
 import { assistantRoutes } from './modules/assistant/assistant.routes.js'
 import { authRoutes } from './modules/auth/auth.routes.js'
@@ -32,6 +33,7 @@ export function apiRouter() {
     profileRoutes,
     casesRoutes,
     boardRoutes,
+    arenaRoutes,
     interrogationRoutes,
     challengesRoutes,
     dailyRoutes,

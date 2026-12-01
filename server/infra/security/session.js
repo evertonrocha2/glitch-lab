@@ -44,3 +44,24 @@ export function verifyToken(token, now = new Date()) {
     return null
   }
 }
+
+// Any other signed note the server hands out and reads back later (the arena's question tokens):
+// "<payload>.<signature>" with the same secret. Anyone can read it, so it must hold no secret.
+export function signData(data) {
+  const payload = Buffer.from(JSON.stringify(data)).toString('base64url')
+  return `${payload}.${sign(payload)}`
+}
+
+// The data of a token made by signData, or null when it was changed or is not one.
+export function readSigned(token) {
+  const [payload, signature] = typeof token === 'string' ? token.split('.') : []
+  if (!payload || !signature) return null
+  const expected = Buffer.from(sign(payload))
+  const given = Buffer.from(signature)
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
+  try {
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
+  } catch {
+    return null
+  }
+}

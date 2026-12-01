@@ -855,6 +855,17 @@ create table if not exists public.board_layouts (
 );
 alter table public.board_layouts enable row level security;
 
+-- The endless arena (shared/arena.js): how many questions a student answered, and got right, each
+-- day. Right answers pay a little XP up to a daily cap; the days count toward the activity graph.
+create table if not exists public.arena_days (
+  user_id uuid not null references public.users (id) on delete cascade,
+  day text not null,
+  right_count int not null default 0,
+  answered int not null default 0,
+  primary key (user_id, day)
+);
+alter table public.arena_days enable row level security;
+
 -- ENEM (and later other exams) questions, imported by scripts/import-enem.mjs. topic is set by the
 -- import's AI pass; needs_review hides a question from students (a broken image, a bad import).
 create table if not exists public.exam_questions (

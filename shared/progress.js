@@ -4,6 +4,7 @@ import { dailySummary } from './daily.js'
 import { riddleSummary } from './riddle/game.js'
 import { duelSummary } from './duel.js'
 import { eventsXp, NO_EVENTS } from './events.js'
+import { arenaSummary } from './arena.js'
 import { huntSummary } from './hunt/game.js'
 import { INTERROGATION_XP, NO_INTERROGATION } from './interrogation.js'
 import { reviewSummary } from './review.js'
@@ -62,8 +63,10 @@ function streaks(study, today) {
 // events (optional): community events taken part in, won, voted on and hosted (see shared/events.js).
 // interrogation (optional): { completed }, cases interrogated from start to end (shared/interrogation.js).
 // review (optional): { days: [{ day, cards, right, completed }] }, spaced review days (shared/review.js).
-export function computeProgress({ cases, challenges, notes, study, today, trails = [], daily, community = NO_COMMUNITY, riddle, duel, events = NO_EVENTS, interrogation = NO_INTERROGATION, review, hunt }) {
+// arena (optional): { days: [{ day, right, answered }] }, the endless arena's days (shared/arena.js).
+export function computeProgress({ cases, challenges, notes, study, today, trails = [], daily, community = NO_COMMUNITY, riddle, duel, events = NO_EVENTS, interrogation = NO_INTERROGATION, review, hunt, arena }) {
   const reviews = reviewSummary(review?.days)
+  const arenas = arenaSummary(arena?.days)
   // A daily or global puzzle pays its own XP (see shared/daily.js), not gym XP on top.
   const passes = challenges.filter((item) => item.status === 'passed' && !item.puzzleId)
   const puzzles = dailySummary(daily?.solved, today)
@@ -91,7 +94,8 @@ export function computeProgress({ cases, challenges, notes, study, today, trails
     communityXp(community) +
     eventsXp(events) +
     interrogation.completed * INTERROGATION_XP +
-    reviews.xp
+    reviews.xp +
+    arenas.xp
 
   const index = LEVELS.findLastIndex((level) => xp >= level.min)
   const stats = {

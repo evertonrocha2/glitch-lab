@@ -1,5 +1,6 @@
 // A year of activity, one count per day, for the GitHub-style graph on profiles and the progress page.
 // Worked out from what's already stored, like XP: nothing to keep in sync.
+import { arenaSummary } from './arena.js'
 import { MAX_DUEL_ACTIVITY } from './duel.js'
 import { huntSummary } from './hunt/game.js'
 
@@ -31,7 +32,7 @@ export function activityLevel(count) {
 // events (optional): { days } from community events; each entry sent counts on its day.
 // hunt (optional): { runs } from the line hunt; a day with a daily run played counts once.
 // review (optional): { days: [{ day, completed }] } from spaced review; a day with a finished review counts once.
-export function activityCalendar({ cases = [], challenges = [], notes = [], study = [], riddle, duel, events, review, hunt }, today) {
+export function activityCalendar({ cases = [], challenges = [], notes = [], study = [], riddle, duel, events, review, hunt, arena }, today) {
   const counts = new Map()
   const add = (day, amount = 1) => {
     if (day) counts.set(day, (counts.get(day) ?? 0) + amount)
@@ -46,6 +47,7 @@ export function activityCalendar({ cases = [], challenges = [], notes = [], stud
   for (const day of events?.days ?? []) add(day)
   for (const day of huntSummary(hunt?.runs).days) add(day)
   for (const item of review?.days ?? []) if (item.completed) add(item.day)
+  for (const day of arenaSummary(arena?.days).days) add(day)
   for (const entry of study) {
     if (entry.seconds >= STUDY_DAY_SECONDS) add(entry.day, Math.min(MAX_STUDY_PER_DAY, 1 + Math.floor(entry.seconds / STUDY_BLOCK_SECONDS)))
   }
