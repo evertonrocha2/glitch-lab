@@ -2,19 +2,16 @@ import { Link } from 'react-router'
 import { CONCEPTS } from '../../../../shared/concepts.js'
 import { useAuth } from '../../../lib/auth/auth-provider.jsx'
 import { useI18n } from '../../../lib/i18n/I18nProvider.jsx'
-import ShaderBackdrop from '../../ui/shader/shader-backdrop.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
+import PixelSky from '../pixel-sky/pixel-sky.jsx'
 import { showsEnem } from '../../world/enem-worlds.js'
-import HeroCard from '../hero-card/hero-card.jsx'
+import BattleCard from '../battle-card/battle-card.jsx'
 import { WRAP } from '../section-head/section-head.jsx'
 
-const ARROW = (
-  <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
-    <path d="M5 2h2v2h2v2h2v4H9v2H7v2H5v-2h2v-2h2V6H7V4H5z" fill="currentColor" />
-  </svg>
-)
+const ARROW = <PixelGlyph name="arrow" className="h-3.5 w-4" />
 
-// The first screen: névoa arcana behind, the pitch on the left, a live hero on the right. It slides
-// up under the glassy sticky header.
+// The first screen: a pixel night over the Glitch World behind, the pitch on the left, a battle you
+// can play on the right. It slides up under the glassy sticky header.
 export default function Hero() {
   const { user } = useAuth()
   const { t, locale } = useI18n()
@@ -27,7 +24,7 @@ export default function Hero() {
 
   return (
     <section id="top" className="relative -mt-[61px] flex min-h-[min(860px,100svh)] items-center overflow-hidden pt-[61px] sm:-mt-[69px] sm:pt-[69px]">
-      <ShaderBackdrop kind="arcana" interactive />
+      <PixelSky />
       <div aria-hidden="true" className="lp-hero-scrim pointer-events-none absolute inset-0 z-1" />
       <div className={`${WRAP} relative z-2 grid items-center gap-10 pt-8 pb-16 sm:pt-10 lg:grid-cols-[1.3fr_0.7fr] lg:pb-24`}>
         <div>
@@ -65,7 +62,7 @@ export default function Hero() {
             ))}
           </ul>
         </div>
-        <HeroCard />
+        <BattleCard />
       </div>
     </section>
   )

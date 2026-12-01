@@ -93,9 +93,9 @@ it('moves the XP bar when a quest is ticked', async () => {
   expect(Number(bar.getAttribute('aria-valuenow'))).toBe(before)
 })
 
-it('paints the hero and the CTA band with their gradients when there is no WebGL', () => {
+it('paints the shader bands with their gradients when there is no WebGL', () => {
   renderAt('/')
-  for (const kind of ['arcana', 'embers']) {
+  for (const kind of ['embers']) {
     const backdrop = document.querySelector(`[data-shader="${kind}"]`)
     expect(backdrop).toHaveAttribute('data-gl', 'off')
     expect(backdrop.style.background).toContain('gradient')

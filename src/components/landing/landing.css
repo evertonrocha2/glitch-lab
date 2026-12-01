@@ -62,9 +62,20 @@
     text-transform: uppercase;
     color: var(--lp-arcane-hi);
   }
+  .lp-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  /* A small gold spark (the rune glyph), drawn with a mask so it needs no markup. */
   .lp-eyebrow::before {
-    content: "> ";
-    color: var(--lp-gold);
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: var(--lp-gold);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 0 6px rgb(242 193 78 / 0.6));
   }
 
   /* A lighter band with a pixel star grid, so the reading sections alternate. */
@@ -481,6 +492,74 @@
     animation: lp-marquee 48s linear infinite;
   }
 
+  /* The battle's answers: raised slabs that sink when pressed, green when right, red when wrong. */
+  .lp-answer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--lp-text);
+    background: var(--lp-raised);
+    border: 2px solid var(--lp-void);
+    box-shadow:
+      inset 2px 2px 0 var(--lp-line-hi),
+      inset -2px -2px 0 #151920,
+      0 3px 0 0 var(--lp-void);
+    cursor: pointer;
+    transition:
+      transform 0.12s var(--lp-ease),
+      background-color 0.15s,
+      box-shadow 0.12s;
+  }
+  .lp-answer:hover:not(:disabled) {
+    background: #353e4e;
+    transform: translateY(-2px);
+    box-shadow:
+      inset 2px 2px 0 var(--lp-arcane-hi),
+      inset -2px -2px 0 #151920,
+      0 5px 0 0 var(--lp-void),
+      0 0 18px -4px rgb(111 155 198 / 0.6);
+  }
+  .lp-answer:active:not(:disabled),
+  .lp-answer[data-state="press"] {
+    transform: translateY(2px);
+    box-shadow:
+      inset 2px 2px 0 #151920,
+      inset -2px -2px 0 var(--lp-line-hi),
+      0 1px 0 0 var(--lp-void);
+  }
+  .lp-answer:disabled {
+    cursor: default;
+  }
+  .lp-answer[data-state="right"] {
+    color: #d9ffe6;
+    background: #1c4a30;
+    box-shadow:
+      inset 2px 2px 0 #2fae5f,
+      inset -2px -2px 0 #0f3e22,
+      0 0 22px -4px rgb(111 227 154 / 0.7);
+  }
+  .lp-answer[data-state="wrong"] {
+    color: #ffd3d9;
+    background: #4a1c26;
+    box-shadow:
+      inset 2px 2px 0 #c43a4a,
+      inset -2px -2px 0 #2a0d14;
+  }
+  .lp-answer[data-state="idle"]:disabled {
+    opacity: 0.55;
+  }
+
+  /* A miss flashes the arena red. */
+  .lp-flash-red {
+    pointer-events: none;
+    background: rgb(255 90 110 / 0.28);
+    animation: lp-flash 0.5s 0.25s ease-out both;
+  }
+  .lp-levelup {
+    animation: lp-levelup 1.1s var(--lp-ease) both;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .lp-btn-gold::after,
     .lp-bob,
@@ -496,6 +575,13 @@
     }
     .lp-pop[data-go] {
       animation-duration: 0.001ms;
+    }
+    .lp-flash-red,
+    .lp-levelup {
+      animation: none;
+    }
+    .lp-answer {
+      transition: none;
     }
   }
 }
@@ -543,6 +629,36 @@
   100% {
     opacity: 0;
     transform: translateY(-30px);
+  }
+}
+
+@keyframes lp-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lp-levelup {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  40% {
+    transform: scale(1);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-12px);
   }
 }
 
