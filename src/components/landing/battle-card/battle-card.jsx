@@ -4,6 +4,7 @@ import { useReducedMotion } from '../../game/use-reduced-motion.js'
 import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 import { useInView } from '../use-in-view.js'
 import { answer, FOES, LEVEL_XP, newBattle, questionsFor } from './battle.js'
+import { BEAT, frameOf } from './battle-frames.js'
 import { createArena, H, W } from './battle-scene.js'
 
 // The hero in the landing's first screen: a real Glitch World hero with a show-off kit.
@@ -16,50 +17,12 @@ const GEAR = {
   amulet: { b: 'amuleto', r: 'legendary' },
 }
 
-// How long each beat lasts, in seconds.
-const BEAT = { hit: 0.6, miss: 0.7, die: 0.9, spawn: 0.5 }
 // Between an answer and the next question.
 const NEXT_MS = 1100
 // Nobody clicked yet: it plays itself this often while on screen.
 const AUTO_MS = 3800
 // After a click it waits this long before playing itself again.
 const QUIET_MS = 12000
-
-const clamp01 = (v) => Math.max(0, Math.min(1, v))
-
-// What to draw at time t of the current beat.
-function frameOf(beat, t, foeSprite, prevSprite) {
-  const show = { look: LOOK, gear: GEAR, pose: Math.floor(t * 2) % 2 ? 'idle1' : 'idle0', heroDx: 0, sparks: [], foe: { sprite: foeSprite, anim: 'idle', p: 0, dx: 0, dy: 0, alpha: 1 } }
-  if (!beat) return show
-  const p = clamp01((t - beat.at) / (BEAT[beat.kind] ?? 1))
-  if (beat.kind === 'hit' || beat.kind === 'die') {
-    // The hero lunges, swings and steps back; the blow lands a third of the way in.
-    const swing = clamp01(p / (beat.kind === 'die' ? 0.62 : 0.95))
-    show.heroDx = Math.sin(Math.min(1, swing) * Math.PI) * 34
-    show.pose = swing < 0.25 ? 'atk1' : swing < 0.5 ? 'atk2' : swing < 0.8 ? 'atk3' : show.pose
-    const hit = clamp01((swing - 0.35) / 0.5)
-    if (swing >= 0.35 && swing < 1) show.sparks = [{ x: 90, y: 46, age: hit, seed: beat.at }]
-    if (beat.kind === 'die') {
-      show.foe = { sprite: prevSprite, anim: p < 0.3 ? 'hurt' : 'death', p: p < 0.3 ? p / 0.3 : (p - 0.3) / 0.7, dx: 0, dy: 0, alpha: 1 }
-      if (p >= 1) show.foe = { sprite: foeSprite, anim: 'idle', p: 0, dx: 0, dy: -30, alpha: 0 }
-    } else if (swing >= 0.35) {
-      show.foe.anim = 'hurt'
-      show.foe.p = hit
-    }
-  } else if (beat.kind === 'miss') {
-    // The monster lunges at the hero, who flinches.
-    show.foe.anim = 'attack'
-    show.foe.p = p
-    show.foe.dx = -Math.sin(p * Math.PI) * 30
-    if (p > 0.35 && p < 0.8) show.pose = 'hurt'
-  } else if (beat.kind === 'spawn') {
-    // The next monster drops in.
-    const q = clamp01(p)
-    show.foe.dy = -(1 - q) * (1 - q) * 34
-    show.foe.alpha = q
-  }
-  return show
-}
 
 // The hero card in the hero: a little battle you can play. Each question has three answers; a right
 // one is a hit, a wrong one lets the monster hit back. Untouched, it plays itself while on screen.
@@ -103,7 +66,7 @@ export default function BattleCard() {
       const current = beat.current
       // A beaten monster stays gone until the next one drops in (set when the battle moves on).
       if (current && current.kind !== 'die' && time - current.at > (BEAT[current.kind] ?? 1) + 0.05) beat.current = null
-      arena.draw(ctx, reduced ? 0 : time, frameOf(beat.current, time, FOES[battleRef.current.foe].sprite, prevFoe.current))
+      arena.draw(ctx, reduced ? 0 : time, frameOf(beat.current, time, FOES[battleRef.current.foe].sprite, prevFoe.current, LOOK, GEAR))
     }
     if (!live || reduced) {
       paint()

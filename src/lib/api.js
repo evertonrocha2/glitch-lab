@@ -188,6 +188,19 @@ export function noteAi(id, { action, blockIds }, token, { signal } = {}) {
   return request(`/api/notes/${encodeURIComponent(id)}/ai`, { method: 'POST', body: blockIds ? { action, blockIds } : { action }, token, signal })
 }
 
+// The endless arena (shared/arena.js): today's tally, the next question, grading an answer.
+export async function getArenaToday(day, token) {
+  return (await request(`/api/arena?day=${encodeURIComponent(day)}`, { token })).today
+}
+
+export async function nextArenaQuestion(mix, token) {
+  return request('/api/arena/next', { method: 'POST', body: { mix }, token })
+}
+
+export async function answerArenaQuestion({ token: questionToken, choice, day }, token) {
+  return request('/api/arena/answer', { method: 'POST', body: { token: questionToken, choice, day }, token })
+}
+
 // The board's columns and pinned cards (shared/board-layout.js).
 export async function getBoardLayout(token) {
   return (await request('/api/board/layout', { token })).layout

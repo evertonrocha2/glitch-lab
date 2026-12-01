@@ -17,6 +17,7 @@ const {
   CommunityNewPage,
   CommunityPage,
   DailyPage,
+  ArenaPage,
   DuelLobbyPage,
   DuelPage,
   EventEditorPage,
@@ -124,6 +125,14 @@ export function AppRoutes() {
           element={
             <RequireAuth>
               <GlitchdlePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/arena"
+          element={
+            <RequireAuth>
+              <ArenaPage />
             </RequireAuth>
           }
         />

@@ -21,6 +21,7 @@ export const NAV_GROUPS = [
     label: 'app.nav.group.play',
     items: [
       { to: '/mundo', label: 'world.nav' },
+      { to: '/arena', label: 'arena.nav' },
       { to: '/duel', label: 'duel.nav' },
     ],
   },

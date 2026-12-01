@@ -474,3 +474,31 @@
 li.bg-ink.\[content-visibility\:auto\] {
   background-color: var(--color-void);
 }
+
+/* The arena's "+XP": rises and fades over the battle. */
+.arena-pop {
+  pointer-events: none;
+  animation: arena-pop 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes arena-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-pop {
+    animation-duration: 0.001ms;
+  }
+}
