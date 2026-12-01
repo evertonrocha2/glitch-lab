@@ -9,6 +9,7 @@ import MerchantView from './merchant-view.jsx'
 import NpcPortrait from './npc-portrait.jsx'
 import { NPC_IDS, NPCS } from './npcs.js'
 import QuestsView from './quests-view.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // The views a keeper opens inside the tab (the smith opens the Forge tab instead, npcs.js npcTarget).
 const VIEWS = { merchant: MerchantView, alchemist: AlchemistView, jeweler: JewelerView, quests: QuestsView }
@@ -81,9 +82,7 @@ export default function TownTab({ npc, onOpen, onBack, ...shared }) {
                     {card.badge && <Chip tone="gold">{card.badge}</Chip>}
                   </span>
                 </span>
-                <span aria-hidden="true" className="font-pixel text-[14px] text-[#6b7587]">
-                  {id === 'smith' ? '»' : '›'}
-                </span>
+                <PixelGlyph name="chevron" className="h-3 w-2 text-[#6b7587]" />
               </Frame>
             </li>
           )

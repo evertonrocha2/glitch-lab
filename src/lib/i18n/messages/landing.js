@@ -20,6 +20,7 @@ export default {
     // Marquee
     'landing.marquee.label': "What's inside",
     'landing.marquee.bugTypes': '{count} bug types tracked',
+    'landing.marquee.arena': 'Endless arena: questions that never run out',
     'landing.marquee.hints': '3 hints, never the answer',
     'landing.marquee.passes': '2 passes to solve a case',
     'landing.marquee.mentions': 'Notes with @mentions',
@@ -290,6 +291,7 @@ export default {
 
     'landing.marquee.label': 'O que tem dentro',
     'landing.marquee.bugTypes': '{count} tipos de bug rastreados',
+    'landing.marquee.arena': 'Arena sem fim: perguntas infinitas',
     'landing.marquee.hints': '3 dicas, nunca a resposta',
     'landing.marquee.passes': '2 acertos para resolver um caso',
     'landing.marquee.mentions': 'Notas com @menções',

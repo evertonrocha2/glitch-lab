@@ -5,6 +5,7 @@ import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 // Each item is landing.marquee.<id>; the counts fill {count}.
 const ITEMS = [
   ['bugTypes', CONCEPTS.length],
+  ['arena'],
   ['hints'],
   ['passes'],
   ['mentions'],

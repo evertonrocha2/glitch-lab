@@ -5,6 +5,7 @@ import { conceptName, levelTitle, statusName, trailKindName } from '../../../lib
 import KindIcon from '../../trail/kind-icon/kind-icon.jsx'
 import BadgeIcon from '../../ui/badge-icon/badge-icon.jsx'
 import SectionHead, { WRAP } from '../section-head/section-head.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // Small drawings of the real screens, in the game's dark kit. They're decoration: each card's
 // heading and text say the same thing.
@@ -121,7 +122,7 @@ function MiniExport() {
         <span className="absolute top-0 right-0 size-3 border-b-2 border-l-2 border-(--lp-void) bg-(--lp-inset)" />
         <span className="font-mono text-[10px] text-(--lp-gold)">.md</span>
       </span>
-      <span className="font-pixel text-lg text-(--lp-gold)">→</span>
+      <PixelGlyph name="arrow" className="h-3.5 w-4 text-(--lp-gold)" />
       <span className="flex flex-col gap-1 font-mono text-[10px] uppercase tracking-[0.06em]">
         {['Notion', 'Obsidian', 'GitHub'].map((app) => (
           <span key={app} className={`${chip} px-1.5 py-0.5`}>

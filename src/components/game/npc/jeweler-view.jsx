@@ -7,6 +7,7 @@ import { ActionButton } from '../panel/panel-ui.jsx'
 import { supportColor, supportIcon } from '../panel/support-gem.js'
 import Frame, { Chip, SectionTitle } from '../ui/frame.jsx'
 import { Price } from './npc-ui.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 const GEM_ORDER = Object.keys(GEMS)
 const GEM_TEXT = '#7fe9ff'
@@ -168,9 +169,7 @@ function Combine({ view, actions, runner, text }) {
                 <span className="text-[#b0b6c1]">
                   {count} × {text.gemName(picked.gem, picked.tier)}
                 </span>
-                <span aria-hidden="true" className="font-pixel text-[#6fa8dc]">
-                  →
-                </span>
+                <PixelGlyph name="arrow" className="h-2.5 w-3 text-[#6fa8dc]" />
                 <span className="sr-only">{t('gameNpc.jeweler.becomes')}</span>
                 <b className="font-pixel text-[10px] font-normal" style={{ color: GEM_TEXT }}>
                   {text.gemName(picked.gem, picked.tier + 1)}
