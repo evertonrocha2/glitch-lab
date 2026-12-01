@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { articlesRoutes } from './modules/articles/articles.routes.js'
 import { assistantRoutes } from './modules/assistant/assistant.routes.js'
 import { authRoutes } from './modules/auth/auth.routes.js'
+import { boardRoutes } from './modules/board/board.routes.js'
 import { casesRoutes } from './modules/cases/cases.routes.js'
 import { challengesRoutes } from './modules/challenges/challenges.routes.js'
 import { cronRoutes } from './modules/cron/cron.routes.js'
@@ -30,6 +31,7 @@ export function apiRouter() {
     authRoutes,
     profileRoutes,
     casesRoutes,
+    boardRoutes,
     interrogationRoutes,
     challengesRoutes,
     dailyRoutes,

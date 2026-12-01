@@ -12,6 +12,7 @@ import { createSupabaseInterrogations } from './interrogation.js'
 import { createSupabaseCommunities } from './communities.js'
 import { createSupabaseMessaging } from './messaging.js'
 import { createSupabaseNoteFolders } from './note-folders.js'
+import { createSupabaseBoardLayouts } from './board-layout.js'
 import { createSupabasePuzzleVariants } from './puzzle-variants.js'
 import { createSupabaseStudy } from './study.js'
 
@@ -499,6 +500,8 @@ export function createSupabaseStore({ url, serviceKey }) {
     ...createSupabaseStudy(db),
     // Note folders: see note-folders.js.
     ...createSupabaseNoteFolders(db),
+    // The board's columns and pinned cards: see board-layout.js.
+    ...createSupabaseBoardLayouts(db),
     // Daily puzzle ports and language switches: see puzzle-variants.js.
     ...createSupabasePuzzleVariants(db, { toChallenge }),
     ...createSupabaseExams(db),

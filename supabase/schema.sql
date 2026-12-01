@@ -846,6 +846,15 @@ alter table public.note_folders enable row level security;
 alter table public.notes add column if not exists folder_id uuid references public.note_folders (id) on delete set null;
 create index if not exists notes_user_folder on public.notes (user_id, folder_id);
 
+-- The board's layout (shared/board-layout.js): its columns in order, their names, and the cards
+-- pinned to the student's own columns. One row per account; no row means the default board.
+create table if not exists public.board_layouts (
+  user_id uuid primary key references public.users (id) on delete cascade,
+  layout jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.board_layouts enable row level security;
+
 -- ENEM (and later other exams) questions, imported by scripts/import-enem.mjs. topic is set by the
 -- import's AI pass; needs_review hides a question from students (a broken image, a bad import).
 create table if not exists public.exam_questions (
