@@ -20,47 +20,24 @@ import AppNav from '../app-nav/app-nav.jsx'
 import { prefetchWorld } from '../../world/world-prefetch.js'
 
 // The page's column: roomy side margins, and wide screens stop at 88rem.
-const COLUMN = 'mx-auto max-w-[88rem] px-5 sm:px-8 xl:px-12'
-
-// The sidebar stays hidden on a desktop when the reader hid it (remembered per browser; storage can
-// be missing or blocked, then it just shows).
-const HIDDEN_KEY = 'sq:nav-hidden'
-function readHidden() {
-  try {
-    return window.localStorage.getItem(HIDDEN_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+const COLUMN = 'mx-auto max-w-[88rem] px-5 sm:px-6 xl:px-12'
 
 // The signed-in pages: the sidebar with the pages on the left, and beside it the top bar (language,
 // assistant, notifications, your account) over the page. Plus the study timer, the message and badge
 // toasts and the assistant. The bars and the corner widgets are memoized: a page re-rendering its own
 // content (opening a drawer, typing) doesn't redraw them.
-// From 1280px the sidebar sits beside the page and a button hides it (the game likes the room);
-// below that it is a drawer the menu button opens.
+// From 1024px the sidebar always sits beside the page (slimmer until 1280px, so the game keeps its
+// room); below that it is a drawer the menu button opens. The menu button only exists there.
 // Inside the game's study window (embed mode, src/app/embed.js) the page shows alone.
 export default function AppShell({ children }) {
   const { search, pathname } = useLocation()
   const embedded = isEmbedded(search)
   useWorldPrefetch(!embedded)
-  const [hidden, setHidden] = useState(readHidden)
   // The page the drawer was opened on: going to another page closes it.
   const [openAt, setOpenAt] = useState(null)
   const open = openAt === pathname
   const closeDrawer = useCallback(() => setOpenAt(null), [])
   const openDrawer = useCallback(() => setOpenAt(pathname), [pathname])
-  const toggleHidden = useCallback(() => {
-    setHidden((was) => {
-      try {
-        window.localStorage.setItem(HIDDEN_KEY, was ? '0' : '1')
-      } catch {
-        // Remembered for this page only.
-      }
-      return !was
-    })
-  }, [])
-
   if (embedded) {
     return (
       <div className="min-h-screen bg-mist">
@@ -69,10 +46,10 @@ export default function AppShell({ children }) {
     )
   }
   return (
-    <div className="min-h-screen bg-mist xl:flex">
-      <AppSidebar open={open} hidden={hidden} onClose={closeDrawer} />
+    <div className="min-h-screen bg-mist lg:flex">
+      <AppSidebar open={open} onClose={closeDrawer} />
       <div className="min-w-0 flex-1">
-        <AppHeader hidden={hidden} open={open} onOpen={openDrawer} onToggle={toggleHidden} />
+        <AppHeader open={open} onOpen={openDrawer} />
         <main className={`${COLUMN} pt-8 pb-28 sm:pt-10`}>{children}</main>
       </div>
       <ShellWidgets />
@@ -159,9 +136,9 @@ function Brand({ className = '', full = false }) {
   )
 }
 
-// The sidebar: the brand over the pages. Below 1280px it is a drawer over the page (open), with a
-// dimmed backdrop that closes it; from 1280px it sits beside the page unless hidden.
-const AppSidebar = memo(function AppSidebar({ open, hidden, onClose }) {
+// The sidebar: the brand over the pages. Below 1024px it is a drawer over the page (open), with a
+// dimmed backdrop that closes it; from 1024px it sits beside the page.
+const AppSidebar = memo(function AppSidebar({ open, onClose }) {
   const progress = useProgressData()
   const unread = useUnreadMessages()
   const t = useT()
@@ -178,17 +155,17 @@ const AppSidebar = memo(function AppSidebar({ open, hidden, onClose }) {
 
   return (
     <>
-      {open && <button type="button" aria-label={t('app.nav.close')} onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-void/70 xl:hidden" />}
+      {open && <button type="button" aria-label={t('app.nav.close')} onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-void/70 lg:hidden" />}
       <aside
         ref={panel}
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-arcane-hi/15 bg-[#14171d] transition-[translate,visibility] duration-200 xl:sticky xl:top-0 xl:z-auto xl:h-screen xl:w-56 xl:shrink-0 xl:translate-x-0 xl:transition-none ${
-          open ? 'translate-x-0' : 'max-xl:invisible max-xl:-translate-x-full'
-        } ${hidden ? 'xl:hidden' : 'xl:visible'}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-arcane-hi/15 bg-[#14171d] transition-[translate,visibility] duration-200 lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-48 lg:shrink-0 lg:translate-x-0 lg:transition-none xl:w-56 ${
+          open ? 'translate-x-0' : 'max-lg:invisible max-lg:-translate-x-full'
+        }`}
       >
-        <div className="flex h-16 shrink-0 items-center px-5">
-          <Brand full className="flex" />
+        <div className="flex h-16 shrink-0 items-center px-5 lg:max-xl:px-4">
+          <Brand full className="flex lg:max-xl:text-lg" />
         </div>
-        <div className="gw-scroll min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6">
+        <div className="gw-scroll min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-24">
           <AppNav level={progress?.level ?? null} unread={unread} onNavigate={onClose} />
         </div>
       </aside>
@@ -196,9 +173,9 @@ const AppSidebar = memo(function AppSidebar({ open, hidden, onClose }) {
   )
 })
 
-// The top bar: the menu button (and the brand, while the sidebar is out of sight) on the left; the
-// language, the assistant, notifications and your account on the right.
-const AppHeader = memo(function AppHeader({ hidden, open, onOpen, onToggle }) {
+// The top bar: below 1024px the menu button and the brand on the left (the sidebar has them above
+// that); the language, the assistant, notifications and your account on the right.
+const AppHeader = memo(function AppHeader({ open, onOpen }) {
   const { signOut } = useAuth()
   const progress = useProgressData()
   const avatar = useMyProfile()?.profile.avatar
@@ -207,19 +184,10 @@ const AppHeader = memo(function AppHeader({ hidden, open, onOpen, onToggle }) {
     <header className="border-b border-arcane-hi/15 bg-[#14171d]">
       <div className={`${COLUMN} flex h-16 items-center justify-between gap-2 sm:gap-3`}>
         <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-          <button type="button" aria-label={t('app.nav.open')} aria-expanded={open} onClick={onOpen} className={`-ml-2.5 flex xl:hidden ${MENU_BUTTON}`}>
+          <button type="button" aria-label={t('app.nav.open')} aria-expanded={open} onClick={onOpen} className={`-ml-2.5 flex lg:hidden ${MENU_BUTTON}`}>
             <MenuIcon />
           </button>
-          <button
-            type="button"
-            aria-label={t(hidden ? 'app.nav.show' : 'app.nav.hide')}
-            aria-expanded={!hidden}
-            onClick={onToggle}
-            className={`-ml-2.5 hidden xl:flex ${MENU_BUTTON}`}
-          >
-            <MenuIcon />
-          </button>
-          <Brand className={`flex ${hidden ? '' : 'xl:hidden'}`} />
+          <Brand className="flex lg:hidden" />
         </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <LanguageSelect compact className="shrink-0" />

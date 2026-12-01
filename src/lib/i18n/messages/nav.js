@@ -1,4 +1,4 @@
-// The app sidebar's own words: its groups and the buttons that open and hide it, plus the name of
+// The app sidebar's own words: its groups and the button that opens it on a phone, plus the name of
 // the loading screen. The page names themselves live with their areas (app.js, exams.js, world.js...).
 
 const en = {
@@ -9,8 +9,6 @@ const en = {
   'app.nav.group.you': 'You',
   'app.nav.open': 'Open menu',
   'app.nav.close': 'Close menu',
-  'app.nav.hide': 'Hide menu',
-  'app.nav.show': 'Show menu',
 }
 
 const ptBR = {
@@ -21,8 +19,6 @@ const ptBR = {
   'app.nav.group.you': 'Você',
   'app.nav.open': 'Abrir menu',
   'app.nav.close': 'Fechar menu',
-  'app.nav.hide': 'Esconder menu',
-  'app.nav.show': 'Mostrar menu',
 }
 
 export default { en, 'pt-BR': ptBR }
