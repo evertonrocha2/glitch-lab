@@ -5,10 +5,10 @@ import SectionHead, { WRAP } from '../section-head/section-head.jsx'
 // Each question is landing.faq.<id>.q, with its answer in landing.faq.<id>.a.
 const QUESTIONS = ['free', 'languages', 'answer', 'judge', 'upload', 'safe', 'export', 'account']
 
-function Question({ q, a, open, onToggle }) {
+function Question({ q, a, open, onToggle, index }) {
   const id = useId()
   return (
-    <div className={`border-2 border-(--lp-void) transition-colors duration-200 ${open ? 'bg-(--lp-raised) shadow-[inset_2px_2px_0_var(--lp-gold-dark),4px_4px_0_0_rgb(6_8_11/0.5)]' : 'bg-(--lp-panel) shadow-[inset_2px_2px_0_var(--lp-line),4px_4px_0_0_rgb(6_8_11/0.5)]'}`}>
+    <div style={{ '--i': index % 4 }} className={`lp-reveal border-2 border-(--lp-void) transition-colors duration-200 ${open ? 'bg-(--lp-raised) shadow-[inset_2px_2px_0_var(--lp-gold-dark),4px_4px_0_0_rgb(6_8_11/0.5)]' : 'bg-(--lp-panel) shadow-[inset_2px_2px_0_var(--lp-line),4px_4px_0_0_rgb(6_8_11/0.5)]'}`}>
       <h3>
         <button
           type="button"
@@ -72,7 +72,7 @@ export default function Faq() {
         </div>
         <div className="space-y-3">
           {QUESTIONS.map((id, index) => (
-            <Question key={id} q={t(`landing.faq.${id}.q`)} a={t(`landing.faq.${id}.a`)} open={open.has(index)} onToggle={() => toggle(index)} />
+            <Question key={id} index={index} q={t(`landing.faq.${id}.q`)} a={t(`landing.faq.${id}.a`)} open={open.has(index)} onToggle={() => toggle(index)} />
           ))}
         </div>
       </div>

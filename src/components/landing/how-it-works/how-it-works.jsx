@@ -22,7 +22,7 @@ export default function HowItWorks() {
             className="absolute top-[42px] right-[16%] left-[16%] hidden h-1 bg-[repeating-linear-gradient(90deg,var(--lp-line-hi)_0_8px,transparent_8px_14px)] md:block"
           />
           {STEPS.map((step, index) => (
-            <li key={step.icon} className="lp-frame relative p-6" style={{ '--step': step.color }}>
+            <li key={step.icon} className="lp-frame lp-reveal relative p-6" style={{ '--step': step.color, '--i': index }}>
               <div className="flex items-center justify-between">
                 <span className="lp-inset grid size-[52px] place-items-center text-(--step)">
                   <StepIcon kind={step.icon} className="h-7 w-auto" />

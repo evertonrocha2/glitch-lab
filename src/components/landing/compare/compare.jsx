@@ -22,7 +22,7 @@ export default function Compare() {
     <section id="why" aria-labelledby="why-title" className="lp-band scroll-mt-16 py-20 sm:py-28">
       <div className={WRAP}>
         <SectionHead id="why-title" kicker={t('landing.why.kicker')} title={t('landing.why.title')} body={t('landing.why.body')} />
-        <div className="lp-frame mt-12 sm:mt-14">
+        <div className="lp-frame lp-reveal mt-12 sm:mt-14">
           <div aria-hidden="true" className="hidden grid-cols-2 border-b-2 border-(--lp-void) sm:grid">
             <p className="border-r-2 border-(--lp-void) px-5 py-3.5 font-mono text-xs uppercase tracking-[0.08em] text-(--lp-muted)">
               {t('landing.why.chatbot')}

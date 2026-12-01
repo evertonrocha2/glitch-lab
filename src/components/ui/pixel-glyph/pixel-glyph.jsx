@@ -5,6 +5,7 @@
 //   arrow: a pixel arrow for buttons that go somewhere.
 //   bolt: what broke (before a symptom or an error).
 //   tick: a check mark (right answer, done).
+//   dice: a die (random). heart: hit points.
 //   cursor: a block cursor, for inputs that look like a console.
 const GLYPHS = {
   rune: ['...#...', '...#...', '..###..', '###.###', '..###..', '...#...', '...#...'],
@@ -13,6 +14,8 @@ const GLYPHS = {
   arrow: ['....#...', '....##..', '#######.', '########', '#######.', '....##..', '....#...'],
   bolt: ['...###', '..###.', '.###..', '######', '..###.', '.###..', '.##...', '##....'],
   tick: ['......##', '.....##.', '##..##..', '.####...', '..##....'],
+  dice: ['#######', '#.....#', '#.#.#.#', '#.....#', '#.#.#.#', '#.....#', '#######'],
+  heart: ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'],
   cursor: ['###', '###', '###', '###', '###', '###', '###'],
 }
 

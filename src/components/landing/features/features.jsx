@@ -196,8 +196,8 @@ export default function Features() {
       <div className={WRAP}>
         <SectionHead id="features-title" kicker={t('landing.features.kicker')} title={t('landing.features.title')} body={t('landing.features.body')} />
         <ul aria-label={t('landing.features.list')} className="mt-12 grid gap-6 sm:mt-14 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(({ id, visual: Visual, span = '' }) => (
-            <li key={id} className={`lp-frame flex flex-col p-6 ${span}`}>
+          {FEATURES.map(({ id, visual: Visual, span = '' }, index) => (
+            <li key={id} className={`lp-frame lp-reveal flex flex-col p-6 ${span}`} style={{ '--i': index % 3 }}>
               <div aria-hidden="true" className="relative mb-6 overflow-hidden border border-dashed border-(--lp-line) bg-[rgb(18_21_27/0.5)] p-4">
                 <Visual />
               </div>

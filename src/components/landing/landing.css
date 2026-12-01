@@ -184,6 +184,29 @@
     --glow: rgb(111 155 198 / 0.4);
     backdrop-filter: blur(6px);
   }
+  /* A button in the card's rarity color: dark slab, colored rim, fills in on hover. */
+  .lp-btn-rarity {
+    --bg: color-mix(in srgb, var(--rc) 14%, var(--lp-inset));
+    --hi: color-mix(in srgb, var(--rc) 70%, transparent);
+    --lo: color-mix(in srgb, var(--rc2) 45%, #000);
+    --fg: var(--rc);
+    --glow: color-mix(in srgb, var(--rc) 60%, transparent);
+    transform: translateZ(20px);
+  }
+  .lp-btn-rarity:hover {
+    --bg: var(--rc);
+    --fg: #12151b;
+    transform: translateZ(20px) translateY(-2px);
+  }
+  .lp-btn-rarity:active {
+    transform: translateZ(20px) translateY(2px);
+  }
+  .lp-btn-rarity > svg {
+    transition: translate 0.2s var(--lp-ease);
+  }
+  .lp-btn-rarity:hover > svg {
+    translate: 3px 0;
+  }
   .lp-btn-sm {
     min-height: 40px;
     padding: 10px 14px 9px;
@@ -200,6 +223,113 @@
     background:
       radial-gradient(46% 60% at 50% 46%, rgb(24 28 36 / 0.6), rgb(24 28 36 / 0.18) 70%, transparent),
       linear-gradient(180deg, #1d222b 0%, transparent 22%, transparent 90%, rgb(24 28 36 / 0.5) 100%);
+  }
+
+  .lp-forge-scrim {
+    background:
+      linear-gradient(180deg, #1d222b 0%, transparent 14%, transparent 86%, #1d222b 100%),
+      linear-gradient(90deg, transparent 40%, rgb(18 20 30 / 0.35) 100%);
+  }
+  .lp-abyss-scrim {
+    background: linear-gradient(180deg, #1d222b 0%, transparent 14%, transparent 86%, #1d222b 100%);
+  }
+
+  /* The creator's stage: a lit circle behind the hero in the gear's rarity color. */
+  .lp-stage {
+    background:
+      radial-gradient(42% 46% at 50% 58%, color-mix(in srgb, var(--rc) 28%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(18 21 27 / 0.2), rgb(18 21 27 / 0.65));
+    border: 2px solid var(--lp-void);
+    box-shadow: inset 2px 2px 0 #0b0d12, inset -2px -2px 0 #333b49;
+    transition: background 0.4s;
+  }
+  .lp-stage::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 34px;
+    width: 72%;
+    aspect-ratio: 1;
+    translate: -50% 50%;
+    border-radius: 50%;
+    border: 3px dashed color-mix(in srgb, var(--rc) 60%, transparent);
+    transform: scaleY(0.22);
+    animation: lp-spin 16s linear infinite;
+    opacity: 0.8;
+  }
+  .lp-pedestal {
+    background: #2c3341;
+    border: 2px solid var(--lp-void);
+    box-shadow:
+      inset 0 3px 0 #4e5869,
+      0 4px 0 #0c0e12,
+      0 0 30px -6px var(--rc);
+  }
+
+  /* The bestiary: the big monster's lair (a glow in its element's color over a stone floor), and
+     the picker tiles. */
+  .lp-lair {
+    min-height: 260px;
+    background:
+      radial-gradient(45% 40% at 50% 62%, color-mix(in srgb, var(--el) 22%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(10 14 14 / 0.4) 0 70%, #1a2120 70% 72%, #121716 72%);
+    border: 2px solid var(--lp-void);
+    box-shadow: inset 2px 2px 0 #0b0d12, inset -2px -2px 0 #2c3a37;
+  }
+  .lp-mon {
+    color: var(--lp-muted);
+    background: rgb(20 26 26 / 0.78);
+    border: 2px solid var(--lp-void);
+    box-shadow:
+      inset 2px 2px 0 #34403d,
+      inset -2px -2px 0 #0b0f0f,
+      3px 3px 0 0 rgb(6 8 11 / 0.5);
+    cursor: pointer;
+    transition:
+      color 0.15s,
+      background-color 0.15s,
+      box-shadow 0.2s;
+  }
+  .lp-mon:hover {
+    color: var(--lp-text);
+    background: rgb(30 40 38 / 0.9);
+    box-shadow:
+      inset 2px 2px 0 color-mix(in srgb, var(--el) 60%, #34403d),
+      inset -2px -2px 0 #0b0f0f,
+      3px 3px 0 0 rgb(6 8 11 / 0.5),
+      0 0 22px -6px var(--el);
+  }
+  .lp-mon[aria-pressed="true"] {
+    color: var(--lp-gold-hi);
+    background: rgb(36 44 40 / 0.95);
+    box-shadow:
+      inset 2px 2px 0 var(--lp-gold),
+      inset -2px -2px 0 var(--lp-gold-dark),
+      0 0 24px -6px rgb(242 193 78 / 0.7);
+  }
+
+  /* A text field in the kit: an inset slot that lights up gold when focused. */
+  .lp-input {
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--lp-text);
+    font: 15px/1.2 var(--font-pixel);
+    background: var(--lp-inset);
+    border: 2px solid var(--lp-void);
+    box-shadow:
+      inset 2px 2px 0 #0b0d12,
+      inset -2px -2px 0 #333b49;
+    outline: none;
+    transition: box-shadow 0.15s;
+  }
+  .lp-input::placeholder {
+    color: #6b7383;
+  }
+  .lp-input:focus-visible {
+    box-shadow:
+      inset 2px 2px 0 #0b0d12,
+      inset -2px -2px 0 #333b49,
+      0 0 0 2px var(--lp-gold);
   }
 
   .lp-h1-gold {
@@ -577,12 +707,121 @@
       animation-duration: 0.001ms;
     }
     .lp-flash-red,
+    .lp-stage::before,
     .lp-levelup {
       animation: none;
     }
     .lp-answer {
       transition: none;
     }
+  }
+}
+
+/* Scroll effects, driven by the scroll itself (CSS scroll-driven animations): they run on the
+   compositor and finish as the thing comes into view, so nothing waits on a timer. A browser
+   without them, or reduced motion, shows everything still and in place. */
+.lp-progress {
+  display: none;
+  transform-origin: left;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Panels and cards rise in, a step later for each column (--i). */
+    .lp-reveal {
+      animation: lp-rise linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(55% + var(--i, 0) * 6%);
+    }
+    /* Item cards are dealt: they flip up from the table. */
+    .lp-deal {
+      animation: lp-deal linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 7%) entry calc(60% + var(--i, 0) * 7%);
+    }
+    /* Section titles type in, a pixel block at a time; the kicker slides in before them. */
+    .lp-head .lp-type {
+      animation: lp-type steps(14, end) both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    .lp-head .lp-eyebrow {
+      animation: lp-slide linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    /* The hero copy drifts up and fades as the hero leaves. */
+    .lp-hero-copy {
+      animation: lp-leave linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 80%;
+    }
+    /* A gold progress line under the header. */
+    .lp-progress {
+      display: block;
+      animation: lp-grow linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
+@keyframes lp-rise {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+    scale: 0.96;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes lp-deal {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(70px) rotateX(28deg) rotateZ(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px);
+  }
+}
+
+@keyframes lp-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -2% 0 0);
+  }
+}
+
+@keyframes lp-slide {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes lp-leave {
+  to {
+    opacity: 0.15;
+    translate: 0 -80px;
+  }
+}
+
+@keyframes lp-grow {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
   }
 }
 
@@ -629,6 +868,15 @@
   100% {
     opacity: 0;
     transform: translateY(-30px);
+  }
+}
+
+@keyframes lp-spin {
+  from {
+    transform: scaleY(0.22) rotate(0deg);
+  }
+  to {
+    transform: scaleY(0.22) rotate(360deg);
   }
 }
 

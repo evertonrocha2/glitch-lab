@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { DAILY_XP } from '../../../../shared/daily.js'
 import { useI18n } from '../../../lib/i18n/I18nProvider.jsx'
 import { HeroCanvas } from '../../game/hero/hero-canvas.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 import { showsEnem } from '../../world/enem-worlds.js'
 import { CALENDAR, EXAM, PixelArt, SWORDS } from '../pixel-art/pixel-art.jsx'
 import SectionHead, { WRAP } from '../section-head/section-head.jsx'
@@ -52,11 +53,11 @@ function tiltHandlers(ref) {
   }
 }
 
-function ItemCard({ mode, t }) {
+function ItemCard({ mode, t, index }) {
   const ref = useRef(null)
   const key = (part) => `landing.v2.mode.${mode.id}.${part}`
   return (
-    <li ref={ref} data-rarity={mode.rarity} className="lp-item" {...tiltHandlers(ref)}>
+    <li ref={ref} data-rarity={mode.rarity} className="lp-item lp-deal" style={{ '--i': index }} {...tiltHandlers(ref)}>
       <article aria-labelledby={`mode-${mode.id}`} className="lp-item-inner">
         <div className="lp-item-body flex flex-col p-5 sm:p-[22px]">
           <div className="flex items-center justify-between gap-3">
@@ -79,12 +80,12 @@ function ItemCard({ mode, t }) {
             ))}
           </ul>
           <p className="text-sm text-(--lp-muted) italic">{t(key('flavor'))}</p>
-          <Link
-            to={mode.to}
-            className="lp-item-rc mt-auto inline-flex w-fit items-center gap-2 pt-5 font-pixel text-[13px] uppercase tracking-[0.06em] underline-offset-4 hover:underline"
-          >
-            {t(key('cta'))} <span aria-hidden="true">&gt;</span>
-          </Link>
+          <div className="mt-auto pt-5">
+            <Link to={mode.to} className="lp-btn lp-btn-sm lp-btn-rarity w-full justify-between">
+              {t(key('cta'))}
+              <PixelGlyph name="arrow" className="h-3 w-3.5" />
+            </Link>
+          </div>
         </div>
         <div aria-hidden="true" className="lp-foil" />
         <div aria-hidden="true" className="lp-glare" />
@@ -110,7 +111,7 @@ export default function Modes() {
           className={`mt-12 grid gap-7 sm:mt-14 md:grid-cols-2 ${modes.length === 4 ? 'xl:grid-cols-4 xl:gap-6' : 'lg:grid-cols-3'}`}
         >
           {modes.map((mode) => (
-            <ItemCard key={mode.id} mode={mode} t={t} />
+            <ItemCard key={mode.id} mode={mode} t={t} index={modes.indexOf(mode)} />
           ))}
         </ul>
       </div>

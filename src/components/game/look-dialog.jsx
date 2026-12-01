@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { LOOK_OPTIONS, normalizeLook, randomLook } from '../../../shared/game/look.js'
 import { createRng } from '../../../shared/game/rng.js'
 import { useI18n } from '../../lib/i18n/I18nProvider.jsx'
+import { readLandingLook } from '../../lib/landing-look.js'
 import { HeroCanvas } from './hero/hero-canvas.jsx'
 import { EYES, HAIR, OUTFIT, SKIN } from './hero/palette.js'
 import { useActionRunner } from './panel/use-action.js'
@@ -43,7 +44,8 @@ export default function LookDialog({ look, gear, first = false, onSave, onClose,
   const titleId = useId()
   const introId = useId()
   const panel = useRef(null)
-  const [draft, setDraft] = useState(() => normalizeLook(look))
+  // The first time, the hero someone built on the landing (if any) is where the creator starts.
+  const [draft, setDraft] = useState(() => normalizeLook((first && readLandingLook()) || look))
   const hasGear = Boolean(gear) && Object.keys(gear).length > 0
   const [withGear, setWithGear] = useState(true)
   const { run, busy, notice } = useActionRunner()

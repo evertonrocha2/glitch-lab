@@ -73,6 +73,7 @@ export default function SiteHeader() {
           )}
         </nav>
       </div>
+      <span aria-hidden="true" className="lp-progress absolute inset-x-0 -bottom-px h-0.5 bg-linear-to-r from-(--lp-gold-dark) via-(--lp-gold) to-(--lp-gold-hi) shadow-[0_0_10px_rgb(242_193_78/0.6)]" />
     </header>
   )
 }

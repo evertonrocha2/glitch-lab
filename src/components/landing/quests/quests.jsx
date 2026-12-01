@@ -75,7 +75,7 @@ export default function Quests() {
       <div className={WRAP}>
         <SectionHead id="quests-title" kicker={t('landing.v2.quests.kicker')} title={t('landing.v2.quests.title')} body={t('landing.levels.body')} />
         <div className="mt-12 grid items-start gap-7 sm:mt-14 lg:grid-cols-[1.25fr_0.75fr]">
-          <div className="lp-frame">
+          <div className="lp-frame lp-reveal">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-(--lp-void) px-5 py-4 shadow-[0_2px_0_#333b49]">
               <h3 className="font-pixel text-xl">{t('landing.v2.quests.panel')}</h3>
               <p className="font-mono text-xs tracking-[0.04em] text-(--lp-muted)">{t('landing.v2.quests.hint')}</p>
@@ -127,7 +127,7 @@ export default function Quests() {
             </ul>
           </div>
 
-          <div className="lp-frame p-5 sm:p-[22px]">
+          <div className="lp-frame lp-reveal p-5 sm:p-[22px]" style={{ '--i': 1 }}>
             <p className="lp-eyebrow mb-4">{t('landing.v2.level.kicker')}</p>
             <div className="flex items-center gap-[18px]">
               <Medal n={index + 1} />
