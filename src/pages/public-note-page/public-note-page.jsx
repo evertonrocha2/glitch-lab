@@ -11,6 +11,7 @@ import { getPublicNote } from '../../lib/api.js'
 import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useFormat } from '../../lib/i18n/format.js'
 import PublicNotePageSkeleton from './public-note-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 function NotShared() {
   const t = useT()
@@ -62,8 +63,7 @@ export default function PublicNotePage() {
         {note && (
           <>
             <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-              <span className="text-gold">&gt;</span> {t('landing.note.kicker').replace(/^>\s*/, '')}
-              <span className="motion-safe:animate-caret">_</span>
+              <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{t('landing.note.kicker').replace(/^>\s*/, '')}
             </p>
             <PixelCard as="article" className="mt-4 p-5 sm:p-10">
               <h1 className="font-pixel text-3xl leading-[1.1] font-bold wrap-break-word text-ink sm:text-[40px]">{note.title || t('landing.profile.untitled')}</h1>

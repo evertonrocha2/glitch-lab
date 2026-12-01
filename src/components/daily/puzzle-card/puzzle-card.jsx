@@ -5,6 +5,7 @@ import { useLabels } from '../../../lib/i18n/labels.js'
 import PixelButton from '../../ui/pixel-button/pixel-button.jsx'
 import PixelCard from '../../ui/pixel-card/pixel-card.jsx'
 import SwitchLanguage from '../switch-language/switch-language.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // Easy leans blue (practice), hard goes full purple.
 export const DIFFICULTY_STYLES = {
@@ -88,9 +89,7 @@ export default function PuzzleCard({ puzzle, onStart, busy, onSwitched }) {
         <PuzzleTags puzzle={puzzle} />
       </div>
       <p className="relative mt-3 line-clamp-2 font-mono text-xs leading-relaxed text-muted wrap-break-word">
-        <span aria-hidden="true" className="font-bold text-primary">
-          &gt;{' '}
-        </span>
+        <PixelGlyph name="bolt" className="mr-1.5 size-3 align-[-1px] text-primary" />
         {puzzle.symptom}
       </p>
       <SwitchLanguage puzzle={puzzle} started={puzzle.status !== 'new'} onSwitched={onSwitched} className="relative mt-3 self-start" />

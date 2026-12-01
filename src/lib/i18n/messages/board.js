@@ -2,7 +2,7 @@
 export default {
   en: {
     // Board page
-    'board.page.prompt': '> case board',
+    'board.page.prompt': 'case board',
     'board.page.title': 'Your case board',
     'board.page.lead': 'Open a card to study it. Press Train this to practice it in the gym.',
     'board.page.hideForm': 'Hide the form',
@@ -86,7 +86,7 @@ export default {
     'board.sheet.nothingWritten': 'Nothing written yet.',
     'board.sheet.linked': { one: '{count} case linked', other: '{count} cases linked' },
     'board.sheet.exported': 'Exported {date}',
-    'board.sheet.prompt': '> case board_',
+    'board.sheet.prompt': 'case board_',
     'board.sheet.title': 'Case board',
     'board.sheet.lead': 'Every error investigated, where it stands, and why it broke.',
     'board.sheet.madeWith': 'Made with StudyQuest',
@@ -146,7 +146,7 @@ export default {
     'board.hints.empty': 'Try it on your own first. Hints get more direct each time.',
 
     // Daily
-    'board.daily.prompt': '> daily cases',
+    'board.daily.prompt': 'daily cases',
     'board.daily.title': 'Daily challenges',
     'board.daily.lead': 'Three fresh bugs every day, the same for every player. A new set lands at midnight, Brasilia time.',
     'board.daily.loading': "Loading today's challenges...",
@@ -185,7 +185,7 @@ export default {
   },
   'pt-BR': {
     // Board page
-    'board.page.prompt': '> board de casos',
+    'board.page.prompt': 'board de casos',
     'board.page.title': 'Seu board de casos',
     'board.page.lead': 'Abra um card para estudar. Clique em Treinar para praticar no gym.',
     'board.page.hideForm': 'Esconder o formulário',
@@ -269,7 +269,7 @@ export default {
     'board.sheet.nothingWritten': 'Nada escrito ainda.',
     'board.sheet.linked': { one: '{count} caso vinculado', other: '{count} casos vinculados' },
     'board.sheet.exported': 'Exportado em {date}',
-    'board.sheet.prompt': '> board de casos_',
+    'board.sheet.prompt': 'board de casos_',
     'board.sheet.title': 'Board de casos',
     'board.sheet.lead': 'Cada erro investigado, em que pé está e por que quebrou.',
     'board.sheet.madeWith': 'Feito com StudyQuest',
@@ -329,7 +329,7 @@ export default {
     'board.hints.empty': 'Tente sozinho primeiro. As dicas ficam mais diretas a cada vez.',
 
     // Daily
-    'board.daily.prompt': '> desafios diários',
+    'board.daily.prompt': 'desafios diários',
     'board.daily.title': 'Desafios diários',
     'board.daily.lead': 'Três bugs novos por dia, os mesmos para todo mundo. Uma nova leva chega à meia-noite, horário de Brasília.',
     'board.daily.loading': 'Carregando os desafios de hoje...',

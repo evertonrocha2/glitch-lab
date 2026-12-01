@@ -5,6 +5,7 @@ import { useLabels } from '../../../lib/i18n/labels.js'
 import PixelButton from '../../ui/pixel-button/pixel-button.jsx'
 import CodeLines from '../code-lines/code-lines.jsx'
 import Countdown from '../countdown/countdown.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // The fixed study timer's height plus its gap from the bottom edge.
 const BOTTOM_CLEARANCE = 96
@@ -71,9 +72,7 @@ export default function HuntRound({ kicker, score, snippet, deadline, totalMs, p
         <div>
           <p className="font-label text-[10px] text-secondary">{t('hunt.symptom')}</p>
           <p className="mt-1 border-2 border-ink bg-mist px-3 py-2 font-mono text-xs leading-relaxed text-ink wrap-break-word">
-            <span aria-hidden="true" className="font-bold text-secondary">
-              &gt;{' '}
-            </span>
+            <PixelGlyph name="bolt" className="mr-1.5 size-3 align-[-1px] text-secondary" />
             {snippet.symptom}
           </p>
         </div>

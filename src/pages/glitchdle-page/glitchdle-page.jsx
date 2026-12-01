@@ -15,6 +15,7 @@ import { useI18n, useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../lib/i18n/labels.js'
 import { useProgress } from '../../lib/progress/progress-provider.jsx'
 import GlitchdlePageSkeleton, { CountdownSkeleton } from './glitchdle-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 // The day as the share text writes it: "23/10" in Portuguese, "Oct 23" in English.
 const SHARE_DATE = { 'pt-BR': { day: '2-digit', month: '2-digit' }, en: { month: 'short', day: 'numeric' } }
@@ -308,7 +309,7 @@ export default function GlitchdlePage() {
     <AppShell>
       <div>
         <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-          <span className="text-gold">&gt;</span> glitchdle<span className="motion-safe:animate-caret">_</span>
+          <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />glitchdle
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           <h1 className="font-pixel text-3xl font-bold text-ink sm:text-4xl">Glitchdle{game ? ` #${game.number}` : ''}</h1>

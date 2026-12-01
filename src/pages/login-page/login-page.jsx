@@ -8,6 +8,7 @@ import PixelLogo, { Wordmark } from '../../components/ui/pixel-logo/pixel-logo.j
 import { useAuth } from '../../lib/auth/auth-provider.jsx'
 import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import DemoLogin from './demo-login.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 // Only paths inside this site: "//evil.example" would leave it.
 function safeNext(next) {
@@ -115,7 +116,7 @@ export default function LoginPage() {
       <main className="mx-auto grid max-w-5xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
         <div>
           <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-            <span className="text-gold">&gt;</span> login_<span className="motion-safe:animate-caret">█</span>
+            <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />login
           </p>
           <h1 className="mt-4 font-pixel text-4xl font-bold leading-tight text-ink sm:text-5xl">{t('landing.login.title')}</h1>
           <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">

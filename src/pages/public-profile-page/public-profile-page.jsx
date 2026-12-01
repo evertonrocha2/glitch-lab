@@ -17,6 +17,7 @@ import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useFormat } from '../../lib/i18n/format.js'
 import { badgeHow, badgeName } from '../../lib/i18n/labels.js'
 import PublicProfileSkeleton, { PublicNotesSkeleton } from './public-profile-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 // The notes this person shared. Each one opens read-only on its own page.
 function PublicNotes({ handle, notes }) {
@@ -149,8 +150,7 @@ export default function PublicProfilePage() {
               </p>
             )}
             <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-              <span className="text-gold">&gt;</span> {t('landing.profile.kicker').replace(/^>\s*/, '')}
-              <span className="motion-safe:animate-caret">_</span>
+              <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{t('landing.profile.kicker').replace(/^>\s*/, '')}
             </p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
               <ProfileCard profile={profile} large headingLevel={1} />

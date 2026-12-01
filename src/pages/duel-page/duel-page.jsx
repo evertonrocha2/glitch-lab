@@ -14,6 +14,7 @@ import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
 import { joinDuel, nudgeDuel } from '../../lib/realtime/index.js'
 import DuelPageSkeleton from './duel-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 // While a duel is on, the page asks for its state about once a second, and right when the next
 // round opens. A finished duel between people is checked every few seconds for a while, so a
@@ -305,7 +306,7 @@ export default function DuelPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-            <span className="text-gold">&gt;</span> duel<span className="motion-safe:animate-caret">_</span>
+            <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />duel
           </p>
           <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{t('duel.title')}</h1>
         </div>

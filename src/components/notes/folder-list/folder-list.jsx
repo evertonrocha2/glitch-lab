@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { folderNameProblem, NO_FOLDER, NOTE_FOLDER_LIMITS, normalizeFolderName } from '../../../../shared/note-folders.js'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import BlockHandle from '../block-handle/block-handle.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // What a drag carries: a note (from the list) or a folder (from this column).
 export const NOTE_DRAG = 'application/x-glitch-note'
@@ -275,9 +276,7 @@ export default function FolderList({ folders, counts, current, linkFor, open, on
           title={t('notes.folders.toggle')}
           className="flex min-h-10 min-w-0 items-center gap-2 font-label text-xs text-ink hover:text-primary"
         >
-          <span aria-hidden="true" className={`inline-block transition-transform ${open ? 'rotate-90' : ''}`}>
-            &gt;
-          </span>
+          <PixelGlyph name="chevron" className={`h-2.5 w-2 transition-transform ${open ? 'rotate-90' : ''}`} />
           {t('notes.folders.title')}
           {!open && currentName && <span className="truncate font-sans text-xs font-normal text-muted">· {currentName}</span>}
         </button>

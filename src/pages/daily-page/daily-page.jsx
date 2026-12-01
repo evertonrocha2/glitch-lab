@@ -15,6 +15,7 @@ import { formatCountdown } from '../../lib/daily.js'
 import { useI18n, useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useFormat } from '../../lib/i18n/format.js'
 import DailyPageSkeleton, { GlobalChallengeSkeleton } from './daily-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 // Ticks once a second for the countdowns.
 function useNow() {
@@ -69,9 +70,7 @@ function GlobalChallenge({ data, onStart, starting, onSwitched }) {
               <SwitchLanguage puzzle={puzzle} started={puzzle.status !== 'new'} onSwitched={onSwitched} />
             </div>
             <p className="mt-4 border-2 border-ink bg-mist px-3 py-2 font-mono text-xs leading-relaxed text-ink wrap-break-word">
-              <span aria-hidden="true" className="font-bold text-secondary">
-                &gt;{' '}
-              </span>
+              <PixelGlyph name="bolt" className="mr-1.5 size-3 align-[-1px] text-secondary" />
               {puzzle.symptom}
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3">

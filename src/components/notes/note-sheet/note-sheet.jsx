@@ -7,6 +7,7 @@ import PixelLogo from '../../ui/pixel-logo/pixel-logo.jsx'
 import InlineText from '../inline-text/inline-text.jsx'
 import NoteTags from '../note-tags/note-tags.jsx'
 import RichBlocks from '../rich-blocks/rich-blocks.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 const STRIPE = { new: 'bg-muted', training: 'bg-secondary', solved: 'bg-primary' }
 
@@ -105,7 +106,7 @@ export default function NoteSheet({ note, cases, date }) {
       </header>
 
       <main className="px-14 pt-11 pb-12">
-        <p className="font-label text-xs text-secondary">&gt; {t('notes.sheet.prompt')}_</p>
+        <p className="font-label text-xs text-secondary"><PixelGlyph name="rune" className="mr-2 size-3 align-[-1px]" />{t('notes.sheet.prompt').replace(/^>\s*/, '').replace(/_$/, '')}</p>
         <h1 className="mt-3 font-pixel text-[44px] leading-[1.1] font-bold wrap-break-word text-ink">{note.title || t('notes.untitled')}</h1>
         <NoteTags tags={note.tags} large className="mt-4" />
         {line && <p className="mt-3 font-label text-[10px] text-muted">{line}</p>}

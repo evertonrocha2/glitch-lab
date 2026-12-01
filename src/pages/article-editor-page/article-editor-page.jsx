@@ -13,6 +13,7 @@ import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../lib/i18n/labels.js'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
 import ArticleEditorPageSkeleton from './article-editor-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 const INPUT = 'w-full border-2 border-ink bg-white px-3 py-2.5 text-ink placeholder:text-muted/70 focus:outline-none focus-visible:shadow-pixel'
 const LABEL = 'font-label text-xs text-ink'
@@ -112,8 +113,7 @@ export default function ArticleEditorPage() {
         &lt; {id ? t('notes.editorPage.back') : t('notes.article.all')}
       </Link>
       <p className="mt-6 font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-        <span className="text-gold">&gt;</span> {id ? t('notes.editorPage.promptEdit') : t('notes.editorPage.promptNew')}
-        <span className="motion-safe:animate-caret">_</span>
+        <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{id ? t('notes.editorPage.promptEdit') : t('notes.editorPage.promptNew')}
       </p>
       <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{id ? t('notes.editorPage.titleEdit') : t('notes.articles.write')}</h1>
       <p className="mt-2 max-w-xl text-muted">{t('notes.editorPage.lede')}</p>

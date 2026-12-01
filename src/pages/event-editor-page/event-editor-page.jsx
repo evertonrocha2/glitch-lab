@@ -10,6 +10,7 @@ import { AuthError, createEvent, getEvent, updateEvent } from '../../lib/api.js'
 import { useAuth } from '../../lib/auth/auth-provider.jsx'
 import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import EventEditorPageSkeleton from './event-editor-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 const INPUT = 'w-full border-2 border-ink bg-white px-3 py-2.5 text-ink placeholder:text-muted/70 focus:outline-none focus-visible:shadow-pixel'
 const LABEL = 'font-label text-xs text-ink'
@@ -181,8 +182,7 @@ export default function EventEditorPage() {
         &lt; {id ? t('events.editor.back') : t('events.page.all')}
       </Link>
       <p className="mt-6 font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-        <span className="text-gold">&gt;</span> {id ? t('events.editor.promptEdit') : t('events.editor.promptNew')}
-        <span className="motion-safe:animate-caret">_</span>
+        <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{id ? t('events.editor.promptEdit') : t('events.editor.promptNew')}
       </p>
       <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{id ? t('events.editor.titleEdit') : t('events.editor.titleNew')}</h1>
       <p className="mt-2 max-w-xl text-muted">{t('events.editor.lede')}</p>

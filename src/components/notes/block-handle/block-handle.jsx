@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // The handle beside a block: a menu to move, duplicate or delete it. Deleting takes two steps (open
 // the menu, pick "Delete block") and can be undone, so no single click ever wipes what was written.
@@ -125,9 +126,9 @@ export default function BlockHandle({ actions, label, buttonProps = {} }) {
               onClick={() => choose(action)}
               className={`flex min-h-10 w-full items-center gap-2 px-3 text-left text-sm disabled:text-muted/50 ${action.back ? 'border-b-2 border-line font-label text-[10px] text-muted' : ''} ${action.danger ? 'text-primary hover:bg-primary-soft' : 'text-ink hover:bg-mist'} focus-visible:bg-mist focus-visible:outline-none`}
             >
-              {action.back && <span aria-hidden="true">&lt;</span>}
+              {action.back && <PixelGlyph name="chevronLeft" className="h-2.5 w-2" />}
               <span className="min-w-0 flex-1 truncate">{action.label}</span>
-              {action.items && <span aria-hidden="true">&gt;</span>}
+              {action.items && <PixelGlyph name="chevron" className="h-2.5 w-2 text-muted" />}
             </button>
           ))}
         </div>

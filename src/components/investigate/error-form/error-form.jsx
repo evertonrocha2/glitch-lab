@@ -8,6 +8,7 @@ import CodeEditor from '../../ui/code-editor/code-editor.jsx'
 import Attachments from '../attachments/attachments.jsx'
 import ScanStrip from '../scan-strip/scan-strip.jsx'
 import PixelButton from '../../ui/pixel-button/pixel-button.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 const labelClass = 'font-label text-xs text-ink'
 // Each box shows focus on its frame, so the textarea itself drops the outline.
@@ -100,9 +101,7 @@ export default function ErrorForm({ onSubmit, loading, initialError = '', initia
             console
           </p>
           <div className="flex gap-2.5 px-3 py-3">
-            <span aria-hidden="true" className="select-none font-mono text-sm font-bold leading-relaxed text-primary">
-              &gt;
-            </span>
+            <PixelGlyph name="cursor" className="mt-1.5 h-3.5 w-1.5 motion-safe:animate-caret text-primary" />
             <textarea
               id="error-input"
               value={error}

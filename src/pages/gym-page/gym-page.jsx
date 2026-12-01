@@ -17,6 +17,7 @@ import { useI18n } from '../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../lib/i18n/labels.js'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
 import GymPageSkeleton from './gym-page-skeleton.jsx'
+import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
 
 export default function GymPage() {
   const { id } = useParams()
@@ -144,8 +145,7 @@ export default function GymPage() {
         &lt; {back.text}
       </Link>
       <p className="mt-6 font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
-        <span className="text-gold">&gt;</span> {t(prompt)}
-        <span className="motion-safe:animate-caret">_</span>
+        <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{t(prompt)}
       </p>
       <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{puzzle ? puzzle.title : t('board.gym.title')}</h1>
       {challenge?.concept && (
@@ -199,9 +199,7 @@ export default function GymPage() {
                 {t('board.gym.symptom')}
               </h2>
               <p className="flex gap-2.5 px-4 py-3 font-mono text-sm leading-relaxed text-ink">
-                <span aria-hidden="true" className="select-none font-bold text-primary">
-                  &gt;
-                </span>
+                <PixelGlyph name="bolt" className="mt-1 size-3.5 text-primary" />
                 <span className="min-w-0 wrap-break-word">{challenge.symptom}</span>
               </p>
             </section>
