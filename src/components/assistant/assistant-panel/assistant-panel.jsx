@@ -111,7 +111,7 @@ function Dialog() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex">
+    <div className="fixed inset-0 z-50 grid place-items-center sm:p-6">
       {/* Clicking the dimmed page closes the panel; keyboard users have Escape and the Close button. */}
       <button type="button" tabIndex={-1} aria-label={t('app.assistant.closeBackdrop')} onClick={close} className="absolute inset-0 cursor-default bg-void/75" />
       <aside
@@ -122,7 +122,7 @@ function Dialog() {
         // Focusable, so clicking plain text keeps focus inside and Escape still reaches the panel.
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="relative flex h-full w-full flex-col border-ink bg-mist sm:w-105 sm:border-r-2 sm:shadow-[6px_0_0_var(--color-primary)] motion-safe:animate-panel-in"
+        className="relative flex h-full w-full flex-col border-ink bg-mist sm:h-[min(46rem,calc(100dvh-3rem))] sm:max-w-2xl sm:border-2 sm:shadow-pixel-ink motion-safe:animate-panel-in"
       >
         {/* The title shrinks and truncates; the two square buttons never do, so they can't cover it. */}
         <header className="flex items-center gap-3 border-b-2 border-ink bg-primary px-4 py-3 text-white">

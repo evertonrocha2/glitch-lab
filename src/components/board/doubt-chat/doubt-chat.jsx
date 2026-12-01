@@ -38,7 +38,7 @@ function TutorBubble({ text, streaming = false, stopped = false, children }) {
   )
 }
 
-// "Ask a question": a side panel (the whole screen on a phone) where the student talks a doubt
+// "Ask a question": a window in the middle of the screen where the student talks a doubt
 // through with the tutor. A tutor answer that knows the topic carries a card proposal.
 // onCreated(case) when a card lands on the board; onOpenCase(id) to show it there.
 export default function DoubtChat({ onClose, onCreated, onOpenCase }) {
@@ -106,7 +106,7 @@ export default function DoubtChat({ onClose, onCreated, onOpenCase }) {
       : [announcement.text, announcement.card && t('question.card.announce', { title: announcement.card.title })].filter(Boolean).join(' ')
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end">
+    <div className="fixed inset-0 z-40 grid place-items-center p-3 sm:p-6">
       <button type="button" tabIndex={-1} aria-label={t('question.close')} onClick={onClose} className="absolute inset-0 cursor-default bg-void/75" />
       <aside
         ref={panel}
@@ -115,7 +115,7 @@ export default function DoubtChat({ onClose, onCreated, onOpenCase }) {
         aria-labelledby="doubt-title"
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="relative flex h-full w-full max-w-xl flex-col border-l-2 border-ink bg-mist focus-visible:outline-none"
+        className="relative flex h-[min(46rem,calc(100dvh-1.5rem))] w-full max-w-2xl flex-col border-2 border-ink bg-mist shadow-pixel-ink focus-visible:outline-none sm:h-[min(46rem,calc(100dvh-3rem))]"
       >
         <header className="flex items-center gap-3 border-b-2 border-ink bg-secondary px-4 py-3 text-white">
           <span aria-hidden="true" className="hidden size-10 shrink-0 place-items-center border-2 border-ink bg-white font-pixel text-xl font-bold text-secondary sm:grid">

@@ -16,7 +16,7 @@ const STATUS = {
   solved: { style: 'bg-primary text-white' },
 }
 
-// A side panel to study one case, with the way into the gym at the bottom.
+// A window in the middle of the screen to study one case, with the way into the gym at the bottom.
 // children: extra sections the page adds under the gym card (the board puts the interrogation there).
 export default function CaseDrawer({ item, onClose, onTrain, training, notes = [], onWriteNote, writing = false, children }) {
   const t = useT()
@@ -46,7 +46,7 @@ export default function CaseDrawer({ item, onClose, onTrain, training, notes = [
   }, [onClose])
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end">
+    <div className="fixed inset-0 z-40 grid place-items-center p-3 sm:p-6">
       {/* Clicking the dimmed page closes the panel; keyboard users have Escape and the Close button. */}
       <button
         type="button"
@@ -61,7 +61,7 @@ export default function CaseDrawer({ item, onClose, onTrain, training, notes = [
         aria-modal="true"
         aria-labelledby="case-title"
         tabIndex={-1}
-        className="relative h-full w-full max-w-2xl overflow-y-auto border-l-2 border-ink bg-mist focus-visible:outline-none"
+        className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto border-2 border-ink bg-mist shadow-pixel-ink focus-visible:outline-none sm:max-h-[calc(100dvh-3rem)]"
       >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-2 border-ink bg-white px-6 py-3 sm:px-8">
           <p className="flex flex-wrap items-center gap-1.5">
