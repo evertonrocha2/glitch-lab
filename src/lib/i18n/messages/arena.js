@@ -30,6 +30,9 @@ const en = {
   'arena.kind.snippetLanguage': 'Which language is this code in?',
   'arena.kind.bugType': 'What kind of bug is this?',
   'arena.kind.enem': 'ENEM {year}, question {number}',
+  'arena.teaser.kicker': 'Never runs out',
+  'arena.teaser.title': 'Endless arena',
+  'arena.teaser.lead': 'Done with the dailies? Keep going: one question after another, as long as you want.',
 }
 
 const ptBR = {
@@ -62,6 +65,9 @@ const ptBR = {
   'arena.kind.snippetLanguage': 'Esse código é de qual linguagem?',
   'arena.kind.bugType': 'Que tipo de bug é esse?',
   'arena.kind.enem': 'ENEM {year}, questão {number}',
+  'arena.teaser.kicker': 'Nunca acaba',
+  'arena.teaser.title': 'Arena sem fim',
+  'arena.teaser.lead': 'Acabou os diários? Continue: uma pergunta atrás da outra, quanto você quiser.',
 }
 
 export default { en, 'pt-BR': ptBR }

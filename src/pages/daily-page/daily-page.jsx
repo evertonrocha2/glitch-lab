@@ -6,6 +6,7 @@ import Leaderboard from '../../components/daily/leaderboard/leaderboard.jsx'
 import PuzzleCard, { PuzzleStatus, PuzzleTags, StartButton, xpFor } from '../../components/daily/puzzle-card/puzzle-card.jsx'
 import SwitchLanguage from '../../components/daily/switch-language/switch-language.jsx'
 import ErrorNotice from '../../components/ui/error-notice/error-notice.jsx'
+import ArenaTeaser from '../../components/arena/arena-teaser/arena-teaser.jsx'
 import HuntTeaser from '../../components/hunt/hunt-teaser/hunt-teaser.jsx'
 import PageHeader from '../../components/ui/page-header/page-header.jsx'
 import ReviewToday from '../../components/review/review-today/review-today.jsx'
@@ -239,6 +240,9 @@ export default function DailyPage() {
           <HuntTeaser className="order-last lg:col-span-2" />
         </div>
       )}
+
+      {/* When the dailies run out: the endless arena (see pages/arena-page). */}
+      <ArenaTeaser className="mt-8" />
 
       {/* Spaced review of the bug types already met (see components/review). */}
       <ReviewToday className="mt-14" />
