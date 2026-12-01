@@ -33,6 +33,7 @@ export const TRAIL_SCHEMA = {
           caseId: { type: 'STRING' },
           concept: { type: 'STRING', enum: CONCEPTS.map((concept) => concept.id) },
           minutes: { type: 'INTEGER' },
+          count: { type: 'INTEGER' },
         },
         required: ['kind', 'title', 'description'],
       },
@@ -47,7 +48,7 @@ export function buildTrailPrompt(facts, locale = 'en', boundary = createBoundary
 
 ${fence('student_data', facts, boundary)}
 
-Build a study trail of 5 to 7 missions that helps this student stop making the bugs they make most.
+Build a study trail of 6 to 8 missions that helps this student stop making the bugs they make most.
 - The first mission works on the weak spot.
 - Mix at least 3 different kinds of mission. Each kind:
   - train: pass a gym challenge on one case. Set caseId. Prefer cases that are not solved yet.
@@ -55,6 +56,11 @@ Build a study trail of 5 to 7 missions that helps this student stop making the b
   - study: study with the timer. Set minutes (between 10 and 45).
   - investigate: investigate a new error. Set concept only if it should be a certain bug type.
   - reflect: a question to think about and answer in their own words, about a concept from their cases.
+  - arena: get right answers in the endless arena (quick questions on errors, code and bug types). Set count (between 5 and 30).
+  - daily: solve one of the day's shared code challenges.
+  - hunt: play the day's line hunt (find the buggy line in 8 short snippets).
+  - review: finish the day's spaced review of the bug types they already met.
+- Use at least one of arena, daily, hunt or review: they keep the trail moving between cases.
 - caseId must be copied exactly from a case id in the data. Never make one up.
 - concept, when set, is one of: ${CONCEPTS.map((concept) => concept.id).join(', ')}.
 - Mission title: at most 60 characters, starts with a verb. Description: one or two short sentences saying what to do and why it helps.

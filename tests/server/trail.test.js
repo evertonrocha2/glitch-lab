@@ -4,7 +4,6 @@ import { parseTrail } from '../../server/modules/trails/trails.model.js'
 import { api, geminiAnswer, useTempStore } from './helpers.js'
 import { CASE, challengeFor, SECRET } from './store-contract.js'
 
-const NO_CASES = 'Investigate an error on your board first: your trail is built from your cases.'
 const AI_FAILED = 'Something went wrong talking to the AI. Please try again.'
 
 const getTrail = (options) => api('/api/trails', { method: 'GET', ...options })
@@ -57,10 +56,13 @@ it('has no trail yet, and says what a new one would be built from', async () => 
   expect(await res.json()).toEqual({ trail: null, history: [], sources: { cases: 1, notes: 1 } })
 })
 
-it('needs at least one case before building, without spending the AI limit', async () => {
+it('builds a starter trail before the first case, without the AI', async () => {
   const res = await buildTrail()
-  expect(res.status).toBe(400)
-  expect(await res.json()).toEqual({ message: NO_CASES })
+  expect(res.status).toBe(201)
+  const { trail } = await res.json()
+  expect(trail.title).toBe('Your first trail')
+  expect(trail.missions.map((mission) => mission.kind)).toEqual(['arena', 'daily', 'investigate', 'study', 'hunt', 'reflect'])
+  expect(trail.missions[0]).toMatchObject({ count: 10, right: 0, status: 'next' })
   expect(fetch).not.toHaveBeenCalled()
   expect(await store.countUsage('alice', today())).toBe(0)
 })
@@ -272,7 +274,7 @@ describe('parseTrail', () => {
     expect(parsed.missions.filter((mission) => mission.kind === 'study').map((mission) => mission.minutes)).toEqual([5, 60, 13])
   })
 
-  it('trims and caps text, keeps only the fields each kind uses, and caps the trail at seven missions', () => {
+  it('trims and caps text, keeps only the fields each kind uses, and caps the trail at eight missions', () => {
     const many = Array.from({ length: 10 }, (_, index) => ({
       kind: 'train',
       title: `  Train ${index} ${'x'.repeat(200)}`,
@@ -286,7 +288,7 @@ describe('parseTrail', () => {
     const parsed = parseTrail({ title: ` ${'T'.repeat(300)} `, summary: 'S'.repeat(900), missions: many }, cases)
     expect(parsed.title.length).toBeLessThanOrEqual(80)
     expect(parsed.summary.length).toBeLessThanOrEqual(300)
-    expect(parsed.missions).toHaveLength(7)
+    expect(parsed.missions).toHaveLength(8)
     const [first] = parsed.missions
     expect(first.title.startsWith('Train 0')).toBe(true)
     expect(first.title.length).toBeLessThanOrEqual(80)

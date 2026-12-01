@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../../lib/i18n/labels.js'
@@ -33,6 +34,7 @@ function Node({ number, status }) {
     >
       {number}
       {status === 'next' && <span aria-hidden="true" className="absolute -inset-1.75 border-2 border-dashed border-secondary motion-safe:animate-blink" />}
+      {status === 'next' && <span aria-hidden="true" className="trail-ping absolute inset-0 border-2 border-secondary" />}
     </span>
   )
 }
@@ -76,6 +78,30 @@ function MissionAction({ mission, actions, busy, timerRunning }) {
           {t('notes.trail.toBoard')}
         </PixelButton>
       )
+    case 'arena':
+      return (
+        <PixelButton as={Link} to="/arena" className={small}>
+          {t('notes.trail.toArena')}
+        </PixelButton>
+      )
+    case 'daily':
+      return (
+        <PixelButton as={Link} to="/daily" variant="secondary" className={small}>
+          {t('notes.trail.toDaily')}
+        </PixelButton>
+      )
+    case 'hunt':
+      return (
+        <PixelButton as={Link} to="/hunt" variant="secondary" className={small}>
+          {t('notes.trail.toHunt')}
+        </PixelButton>
+      )
+    case 'review':
+      return (
+        <PixelButton as={Link} to="/daily" variant="ghost" className={small}>
+          {t('notes.trail.toReview')}
+        </PixelButton>
+      )
     default:
       return null
   }
@@ -103,10 +129,11 @@ function MissionCard({ mission, side, ...props }) {
         </div>
         <h3 className={`mt-3 font-pixel text-xl leading-tight ${mission.status === 'done' ? 'text-muted' : 'text-ink'}`}>{mission.title}</h3>
         <p className="mt-1.5 text-sm text-muted">{mission.description}</p>
-        {(mission.concept || mission.kind === 'study') && (
+        {(mission.concept || mission.kind === 'study' || mission.kind === 'arena') && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {mission.concept && <span className="bg-mist px-1.5 py-0.5 font-label text-[10px] text-ink">{labels.concept(mission.concept)}</span>}
             {mission.kind === 'study' && <StudyMeter studied={mission.studiedMinutes ?? 0} goal={mission.minutes} />}
+            {mission.kind === 'arena' && <StudyMeter studied={mission.right ?? 0} goal={mission.count} label={t('notes.trail.arenaMeter', { right: mission.right ?? 0, count: mission.count })} />}
           </div>
         )}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-line pt-3">
@@ -118,7 +145,8 @@ function MissionCard({ mission, side, ...props }) {
   )
 }
 
-function StudyMeter({ studied, goal }) {
+// Blocks filling toward a goal: study minutes, or right answers in the arena (label overrides "min").
+function StudyMeter({ studied, goal, label }) {
   const blocks = 10
   const filled = Math.round((studied / goal) * blocks)
   return (
@@ -129,9 +157,7 @@ function StudyMeter({ studied, goal }) {
           <span key={index} className={`h-2 w-1.5 ${index < filled ? 'bg-secondary' : 'bg-mist'}`} />
         ))}
       </span>
-      <span className="font-label text-[10px] text-secondary">
-        {studied}/{goal} min
-      </span>
+      <span className="font-label text-[10px] text-secondary">{label ?? `${studied}/${goal} min`}</span>
     </span>
   )
 }
@@ -141,18 +167,44 @@ function StudyMeter({ studied, goal }) {
 // each card tucked up beside the one before so the path reads as one climb.
 export default function TrailMap({ missions, ...props }) {
   const t = useT()
+  const list = useRef(null)
+  const [reach, setReach] = useState(0)
+  const statuses = missions.map((mission) => mission.status).join()
+  // The gold fill runs down the path to the next mission's node (or the last one when all are done),
+  // measured, since the cards zig-zag and the nodes are not evenly spaced.
+  useLayoutEffect(() => {
+    const root = list.current
+    if (!root) return undefined
+    const measure = () => {
+      const nodes = [...root.querySelectorAll('[data-node]')]
+      const target = nodes.find((node) => node.dataset.node !== 'done') ?? nodes.at(-1)
+      if (!target) return
+      // Layout offsets, not screen boxes: the missions slide in as they scroll into view.
+      const item = target.closest('li')
+      setReach(Math.max(0, item.offsetTop + target.offsetTop + target.offsetHeight / 2 - 24))
+    }
+    measure()
+    const watcher = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
+    watcher?.observe(root)
+    return () => watcher?.disconnect()
+  }, [statuses])
   return (
-    <ol aria-label={t('notes.trail.missions')} className="relative mt-10 flex flex-col gap-8">
+    <ol ref={list} aria-label={t('notes.trail.missions')} className="relative mt-10 flex flex-col gap-8">
       <span aria-hidden="true" className={`absolute top-6 bottom-6 left-5.5 w-1 ${DASHED_DOWN} md:left-1/2 md:-translate-x-1/2`} />
+      <span
+        aria-hidden="true"
+        className="trail-fill absolute top-6 left-5.5 w-1 bg-gold shadow-[0_0_10px_rgb(242_193_78/0.7)] md:left-1/2 md:-translate-x-1/2"
+        style={{ height: `${Math.round(reach)}px` }}
+      />
       {missions.map((mission, index) => {
         const side = index % 2 === 0 ? 'left' : 'right'
         return (
           <li
             key={mission.id}
             aria-label={t('notes.trail.missionLabel', { number: index + 1, status: t(`notes.trail.statusName.${(STATUS[mission.status] ?? STATUS.todo).id}`) })}
-            className={`relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)] md:gap-6 ${index > 0 ? 'md:-mt-18' : ''}`}
+            className={`reveal-up relative grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 md:grid-cols-[minmax(0,1fr)_48px_minmax(0,1fr)] md:gap-6 ${index > 0 ? 'md:-mt-18' : ''}`}
           >
-            <div className="col-start-1 row-start-1 pt-1 md:col-start-2">
+            <div data-node={mission.status} className="col-start-1 row-start-1 pt-1 md:col-start-2">
               <Node number={index + 1} status={mission.status} />
             </div>
             <div className={`col-start-2 row-start-1 ${side === 'left' ? 'md:col-start-1' : 'md:col-start-3'}`}>

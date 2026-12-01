@@ -77,7 +77,7 @@ export function computeProgress({ cases, challenges, notes, study, today, trails
   const solved = cases.filter((item) => item.status === 'solved').length
   const totalSeconds = study.reduce((sum, entry) => sum + entry.seconds, 0)
   const { current, longest } = streaks(study, today)
-  const trailViews = [...viewTrails(trails, { cases, challenges, notes, study }).values()]
+  const trailViews = [...viewTrails(trails, { cases, challenges, notes, study, arena, daily, hunt, review }).values()]
 
   const xp =
     cases.length * XP.case +

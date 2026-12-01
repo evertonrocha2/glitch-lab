@@ -5,19 +5,16 @@ import { withAi } from '../../infra/ai/failure.js'
 import { createBoundary, findLeak } from '../../infra/ai/guard/index.js'
 import { spendAiCall } from '../../infra/ai/quota.js'
 import { buildTrailPrompt, TRAIL_SCHEMA, trailSystem } from './trail.prompt.js'
-import { parseTrail, trailFacts } from './trails.model.js'
+import { loadProgressInputs } from '../progress/progress.service.js'
+import { parseTrail, starterTrail, trailFacts } from './trails.model.js'
 
 const HISTORY = 5
 
+// Everything a mission can be done by: the board, notes and the clock, and the modes that never
+// run out (the arena, the dailies, the line hunt, the review), read the way progress reads them.
 async function loadData(store, userId) {
-  const [cases, challenges, notes, study, trails] = await Promise.all([
-    store.listCases(userId),
-    store.listChallenges(userId),
-    store.listNotes(userId),
-    store.listStudyTime(userId),
-    store.listTrails(userId),
-  ])
-  return { cases, challenges, notes, study, trails }
+  const { cases, challenges, notes, study, trails, daily, hunt, review, arena } = await loadProgressInputs(store, userId)
+  return { cases, challenges, notes, study, trails, daily, hunt, review, arena }
 }
 
 // The newest trail is the active one, worked out against the data; older ones come back short.
@@ -37,9 +34,13 @@ export async function getTrailPage(store, user) {
 }
 
 // Builds a new trail with the AI from the student's cases and notes. It becomes the active one.
+// Before the first case there is nothing to plan with: a starter trail (no AI) shows every mode.
 export async function buildTrail({ store, ai }, user, today, locale) {
   const data = await loadData(store, user.id)
-  if (!data.cases.length) throw badRequest('Investigate an error on your board first: your trail is built from your cases.')
+  if (!data.cases.length) {
+    const created = await store.createTrail(user.id, { ...starterTrail(locale), done: [] })
+    return trailPage({ ...data, trails: [created, ...data.trails] })
+  }
   await spendAiCall(store, user)
 
   const progress = computeProgress({ ...data, today })

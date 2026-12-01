@@ -1,5 +1,7 @@
-// Study trails: an AI-built list of missions from the student's own cases and notes.
-// Only the hand-ticked "reflect" missions are stored; every other mission is done when the data says so.
+// Study trails: an AI-built list of missions from the student's own cases and notes (or, before
+// there are any cases, a starter trail). Only the hand-ticked "reflect" missions are stored; every
+// other mission is done when the data says so.
+import { HUNT_ROUNDS } from './hunt/game.js'
 
 export const TRAIL_KINDS = [
   { id: 'train', label: 'Train', xp: 40, how: 'Pass a gym challenge on this case.' },
@@ -7,7 +9,15 @@ export const TRAIL_KINDS = [
   { id: 'study', label: 'Study', xp: 20, how: 'Study with the timer.' },
   { id: 'investigate', label: 'Investigate', xp: 15, how: 'Investigate a new error.' },
   { id: 'reflect', label: 'Reflect', xp: 10, how: 'Think it over, then mark it done.' },
+  // The modes that never run out: the endless arena, the daily challenge, the line hunt, the review.
+  { id: 'arena', label: 'Arena', xp: 25, how: 'Get right answers in the endless arena.' },
+  { id: 'daily', label: 'Daily', xp: 30, how: 'Solve a daily challenge.' },
+  { id: 'hunt', label: 'Hunt', xp: 20, how: "Finish a day's line hunt." },
+  { id: 'review', label: 'Review', xp: 15, how: "Finish a day's spaced review." },
 ]
+
+// Right answers an arena mission asks for when it doesn't say.
+export const ARENA_MISSION_COUNT = 10
 
 // XP is fixed per kind on the server; the AI never decides it.
 export const MISSION_XP = Object.fromEntries(TRAIL_KINDS.map((kind) => [kind.id, kind.xp]))
@@ -27,6 +37,25 @@ const studiedSeconds = (trail, study, until = null) => {
     .reduce((sum, entry) => sum + entry.seconds, 0)
 }
 
+// The days a trail counts (from its first day until the next trail starts).
+const dayInTrail = (trail, day, until) => {
+  const lastDay = until === null ? null : new Date(until).toISOString().slice(0, 10)
+  return typeof day === 'string' && day >= startDay(trail) && (lastDay === null || day < lastDay)
+}
+
+// Right answers in the arena during the trail. Arena missions share them like study missions
+// share the clock: each needs its own count on top of the ones before it.
+const arenaRight = (trail, arena, until) => (arena?.days ?? []).filter((row) => dayInTrail(trail, row.day, until)).reduce((sum, row) => sum + Math.max(0, row.right), 0)
+function arenaGoal(mission, trail) {
+  let total = 0
+  for (const item of trail.missions) {
+    if (item.kind !== 'arena') continue
+    total += item.count ?? ARENA_MISSION_COUNT
+    if (item.id === mission.id) break
+  }
+  return total
+}
+
 // Study missions share the same clock, so each one needs its own minutes on top of the ones before it.
 function studyGoalSeconds(mission, trail) {
   let total = 0
@@ -38,7 +67,9 @@ function studyGoalSeconds(mission, trail) {
   return total
 }
 
-export function missionDone(mission, trail, { cases, challenges, notes, study }, until = null) {
+// data: { cases, challenges, notes, study } and, when known, { arena, daily, hunt, review } (the
+// same shapes computeProgress reads). A mode whose data is missing simply isn't done yet.
+export function missionDone(mission, trail, { cases, challenges, notes, study, arena, daily, hunt, review }, until = null) {
   const since = Date.parse(trail.createdAt)
   // Supabase and the JSON file write timestamps differently, so compare times, not strings.
   const inWindow = (iso) => {
@@ -57,6 +88,14 @@ export function missionDone(mission, trail, { cases, challenges, notes, study },
       return cases.some((item) => inWindow(item.createdAt) && (!mission.concept || item.concept === mission.concept))
     case 'reflect':
       return trail.done.includes(mission.id)
+    case 'arena':
+      return arenaRight(trail, arena, until) >= arenaGoal(mission, trail)
+    case 'daily':
+      return (daily?.solved ?? []).some((item) => item.kind === 'daily' && dayInTrail(trail, item.day, until))
+    case 'hunt':
+      return (hunt?.runs ?? []).some((run) => run.answered >= HUNT_ROUNDS && dayInTrail(trail, run.day, until))
+    case 'review':
+      return (review?.days ?? []).some((item) => item.completed && dayInTrail(trail, item.day, until))
     default:
       return false
   }
@@ -76,6 +115,12 @@ export function trailView(trail, data, until = null) {
       // Minutes counted toward this mission: what's left after the study missions before it.
       const before = studyGoalSeconds(mission, trail) - (mission.minutes ?? 0) * 60
       view.studiedMinutes = Math.min(mission.minutes ?? 0, Math.max(0, Math.floor((studied - before) / 60)))
+    }
+    if (mission.kind === 'arena') {
+      const goal = mission.count ?? ARENA_MISSION_COUNT
+      const before = arenaGoal(mission, trail) - goal
+      view.count = goal
+      view.right = Math.min(goal, Math.max(0, arenaRight(trail, data.arena, until) - before))
     }
     return view
   })

@@ -139,8 +139,8 @@ it('summarizes a trail for the history list', () => {
 })
 
 it('lists every kind with its xp', () => {
-  expect(TRAIL_KINDS.map((kind) => kind.id)).toEqual(['train', 'note', 'study', 'investigate', 'reflect'])
-  expect(MISSION_XP).toEqual({ train: 40, note: 15, study: 20, investigate: 15, reflect: 10 })
+  expect(TRAIL_KINDS.map((kind) => kind.id)).toEqual(['train', 'note', 'study', 'investigate', 'reflect', 'arena', 'daily', 'hunt', 'review'])
+  expect(MISSION_XP).toEqual({ train: 40, note: 15, study: 20, investigate: 15, reflect: 10, arena: 25, daily: 30, hunt: 20, review: 15 })
   expect(TRAIL_BONUS_XP).toBe(100)
 })
 
@@ -162,5 +162,44 @@ describe('trails over time', () => {
     const views = trailViews([current, old], data([pass]))
     expect(views.get('t2').complete).toBe(true)
     expect(views.get('t1').complete).toBe(false)
+  })
+})
+
+describe('the modes that never run out', () => {
+  const trail = {
+    id: 't1',
+    title: 'T',
+    summary: '',
+    createdAt: '2026-12-01T10:00:00.000Z',
+    done: [],
+    missions: [
+      { id: 'm1', kind: 'arena', title: 'A', description: 'x', count: 5 },
+      { id: 'm2', kind: 'arena', title: 'B', description: 'x', count: 5 },
+      { id: 'm3', kind: 'daily', title: 'D', description: 'x' },
+      { id: 'm4', kind: 'hunt', title: 'H', description: 'x' },
+      { id: 'm5', kind: 'review', title: 'R', description: 'x' },
+    ],
+  }
+  const base = { cases: [], challenges: [], notes: [], study: [] }
+
+  it('counts arena answers from the trail on, each arena mission on top of the one before', () => {
+    const view = trailView(trail, { ...base, arena: { days: [{ day: '2026-11-30', right: 50, answered: 50 }, { day: '2026-12-01', right: 7, answered: 9 }] } })
+    expect(view.missions[0]).toMatchObject({ status: 'done', right: 5, count: 5 })
+    expect(view.missions[1]).toMatchObject({ status: 'next', right: 2, count: 5 })
+  })
+
+  it('ticks the daily, the hunt and the review from their own days', () => {
+    const data = {
+      ...base,
+      daily: { solved: [{ kind: 'daily', day: '2026-12-01', difficulty: 'easy' }] },
+      hunt: { runs: [{ day: '2026-12-02', correct: 3, answered: 8 }] },
+      review: { days: [{ day: '2026-11-30', cards: 5, right: 5, completed: true }] },
+    }
+    const view = trailView(trail, data)
+    expect(view.missions.map((mission) => mission.status)).toEqual(['next', 'todo', 'done', 'done', 'todo'])
+  })
+
+  it('is not done when a mode has no data', () => {
+    expect(trailView(trail, base).missions.every((mission) => mission.status !== 'done')).toBe(true)
   })
 })

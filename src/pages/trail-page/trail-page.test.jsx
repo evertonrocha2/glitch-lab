@@ -73,10 +73,10 @@ it('says what a new trail is built from and builds one', async () => {
   expect(screen.getAllByRole('listitem', { name: /Mission \d/ })).toHaveLength(6)
 })
 
-it('sends a student without cases to the board first', async () => {
+it('offers a first trail to a student without cases, and the board', async () => {
   vi.mocked(getTrail).mockResolvedValue(page(null, { sources: { cases: 0, notes: 0 } }))
   renderAt('/trail', { user: 'alice' })
-  expect(await screen.findByRole('button', { name: 'Build my study trail' })).toBeDisabled()
+  expect(await screen.findByRole('button', { name: 'Start my first trail' })).toBeEnabled()
   expect(screen.getByRole('link', { name: 'Go to the board' })).toHaveAttribute('href', '/board')
 })
 

@@ -10,6 +10,14 @@ const GLYPHS = {
   investigate: ['..####...', '.#oooo#..', '#oo..oo#.', '#o....o#.', '#oo..oo#.', '.#oooo#..', '..####.#.', '.......##', '........#'],
   // A light bulb.
   reflect: ['..#####..', '.#ooooo#.', '#ooooooo#', '#ooo#ooo#', '.#oo#oo#.', '..#ooo#..', '..#####..', '..#####..', '...###...'],
+  // A sword: the endless arena.
+  arena: ['.......##', '......#o#', '.....#o#.', '....#o#..', '.#.#o#...', '..#o#....', '..##.....', '.#..#....', '#........'],
+  // A calendar page: the daily challenge.
+  daily: ['.#.....#.', '#########', '#ooooooo#', '#########', '#o.o.o.o#', '#.o.o.o.#', '#o.o#o.o#', '#.o.o.o.#', '#########'],
+  // A target: the line hunt.
+  hunt: ['..#####..', '.#ooooo#.', '#oo###oo#', '#o#ooo#o#', '#o#o#o#o#', '#o#ooo#o#', '#oo###oo#', '.#ooooo#.', '..#####..'],
+  // Two cards: the spaced review.
+  review: ['.######..', '.#oooo#..', '.#o####..', '.#o#oooo#', '.#o#o##o#', '.###oooo#', '...#o##o#', '...#oooo#', '...######'],
 }
 
 function cells(rows, char) {

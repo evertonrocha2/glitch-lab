@@ -97,6 +97,10 @@ const TRAIL_EN = {
   study: ['Study', 'Study with the timer.'],
   investigate: ['Investigate', 'Investigate a new error.'],
   reflect: ['Reflect', 'Think it over, then mark it done.'],
+  arena: ['Arena', 'Get right answers in the endless arena.'],
+  daily: ['Daily', 'Solve a daily challenge.'],
+  hunt: ['Hunt', "Finish a day's line hunt."],
+  review: ['Review', "Finish a day's spaced review."],
 }
 const TRAIL_PT = {
   train: ['Treinar', 'Passe num desafio do gym sobre este caso.'],
@@ -104,6 +108,10 @@ const TRAIL_PT = {
   study: ['Estudar', 'Estude com o cronômetro.'],
   investigate: ['Investigar', 'Investigue um erro novo.'],
   reflect: ['Refletir', 'Pense a respeito e marque como feita.'],
+  arena: ['Arena', 'Acerte perguntas na Arena sem fim.'],
+  daily: ['Diário', 'Resolva um desafio diário.'],
+  hunt: ['Caça', 'Termine a caça ao bug do dia.'],
+  review: ['Revisão', 'Termine a revisão espaçada do dia.'],
 }
 
 const TRAITS_PT = {

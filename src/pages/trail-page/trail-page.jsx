@@ -70,9 +70,7 @@ function EmptyState({ sources, onBuild }) {
         </ul>
         <p className="mt-3 text-sm text-muted">{t('notes.trail.bonus', { xp: TRAIL_BONUS_XP, badge: labels.badgeName('trailblazer') })}</p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <PixelButton onClick={onBuild} disabled={!ready}>
-            {t('notes.trail.build')}
-          </PixelButton>
+          <PixelButton onClick={onBuild}>{ready ? t('notes.trail.build') : t('notes.trail.buildFirst')}</PixelButton>
           {!ready && (
             <PixelButton as={Link} to="/board" variant="ghost">
               {t('notes.trail.toBoard')}
