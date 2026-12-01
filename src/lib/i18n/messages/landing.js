@@ -68,7 +68,7 @@ export default {
     // Features
     'landing.features.kicker': 'Inside the app',
     'landing.features.title': 'Your debugging kit',
-    'landing.features.body': 'Everything you need to turn the errors you hit into skills you keep.',
+    'landing.features.body': 'Small tools that work together: the board, the gym, your notes and the timer.',
     'landing.features.list': 'Features',
     'landing.features.board.title': 'A board of your own bugs',
     'landing.features.board.body':
@@ -335,7 +335,7 @@ export default {
 
     'landing.features.kicker': 'Dentro do app',
     'landing.features.title': 'Seu kit de debug',
-    'landing.features.body': 'Tudo o que você precisa para transformar os erros que aparecem em habilidades que ficam.',
+    'landing.features.body': 'Ferramentas pequenas que trabalham juntas: o board, o gym, suas notas e o cronômetro.',
     'landing.features.list': 'Recursos',
     'landing.features.board.title': 'Um board com os seus bugs',
     'landing.features.board.body':

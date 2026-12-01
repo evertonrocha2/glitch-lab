@@ -41,7 +41,7 @@ export default {
     'landing.v2.mode.daily.stat2': 'A global challenge every week',
     'landing.v2.mode.daily.stat3': 'Glitchdle: guess the language',
     'landing.v2.mode.daily.flavor': '"A little every day beats the exam."',
-    'landing.v2.mode.daily.cta': 'Open the dailies',
+    'landing.v2.mode.daily.cta': "See today's challenges",
 
     'landing.v2.mode.duel.slot': 'Arena',
     'landing.v2.mode.duel.name': 'Duels 1v1',
@@ -52,7 +52,7 @@ export default {
     'landing.v2.mode.duel.stat2': 'Practice against the Glitch Bot',
     'landing.v2.mode.duel.stat3': 'Private duels with a code',
     'landing.v2.mode.duel.flavor': '"Mistakes teach. Fast answers win."',
-    'landing.v2.mode.duel.cta': 'Challenge someone',
+    'landing.v2.mode.duel.cta': 'Find a duel',
 
     'landing.v2.mode.world.slot': 'World',
     'landing.v2.mode.world.name': 'Glitch World',
@@ -136,7 +136,7 @@ export default {
     'landing.v2.mode.daily.stat2': 'Um desafio global por semana',
     'landing.v2.mode.daily.stat3': 'Glitchdle: adivinhe a linguagem',
     'landing.v2.mode.daily.flavor': '"Um pouco por dia vence a prova."',
-    'landing.v2.mode.daily.cta': 'Abrir os diários',
+    'landing.v2.mode.daily.cta': 'Ver os desafios de hoje',
 
     'landing.v2.mode.duel.slot': 'Arena',
     'landing.v2.mode.duel.name': 'Duelos 1v1',
@@ -147,7 +147,7 @@ export default {
     'landing.v2.mode.duel.stat2': 'Treino contra o Glitch Bot',
     'landing.v2.mode.duel.stat3': 'Duelo privado com código',
     'landing.v2.mode.duel.flavor': '"Quem erra aprende. Quem acerta rápido vence."',
-    'landing.v2.mode.duel.cta': 'Desafiar alguém',
+    'landing.v2.mode.duel.cta': 'Achar um duelo',
 
     'landing.v2.mode.enem.slot': 'Prova',
     'landing.v2.mode.enem.name': 'ENEM',
@@ -158,7 +158,7 @@ export default {
     'landing.v2.mode.enem.stat2': 'Seu acerto em cada tema',
     'landing.v2.mode.enem.stat3': 'Cada acerto fortalece seu herói',
     'landing.v2.mode.enem.flavor': '"Cada questão é um passo até a prova."',
-    'landing.v2.mode.enem.cta': 'Treinar pro ENEM',
+    'landing.v2.mode.enem.cta': 'Abrir as questões',
 
     'landing.v2.mode.world.slot': 'Mundo',
     'landing.v2.mode.world.name': 'Glitch World',

@@ -74,7 +74,7 @@ it('lays the modes out as item cards, with ENEM only in Portuguese', () => {
   const { unmount } = renderAt('/', { locale: 'pt-BR' })
   const modes = () => within(screen.getByRole('list', { name: /modos do studyquest|studyquest modes/i }))
   expect(modes().getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Diários', 'Duelos 1v1', 'ENEM', 'Glitch World'])
-  expect(modes().getByRole('link', { name: /Treinar pro ENEM/ })).toHaveAttribute('href', '/exams/enem')
+  expect(modes().getByRole('link', { name: /Abrir as questões/ })).toHaveAttribute('href', '/exams/enem')
   unmount()
 
   renderAt('/')

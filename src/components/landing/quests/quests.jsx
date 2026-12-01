@@ -4,6 +4,7 @@ import { DUEL_XP } from '../../../../shared/duel.js'
 import { LEVELS, XP } from '../../../../shared/progress.js'
 import { useI18n } from '../../../lib/i18n/I18nProvider.jsx'
 import { levelTitle } from '../../../lib/i18n/labels.js'
+import ShaderBackdrop from '../../ui/shader/shader-backdrop.jsx'
 import { PixelArt, TICK } from '../pixel-art/pixel-art.jsx'
 import SectionHead, { WRAP } from '../section-head/section-head.jsx'
 
@@ -71,8 +72,10 @@ export default function Quests() {
   }
 
   return (
-    <section id="quests" aria-labelledby="quests-title" className="relative scroll-mt-16 py-20 sm:py-28">
-      <div className={WRAP}>
+    <section id="quests" aria-labelledby="quests-title" className="relative scroll-mt-16 overflow-hidden border-y border-[rgb(169_195_221/0.12)] py-20 sm:py-28">
+      <ShaderBackdrop kind="arcana" />
+      <div aria-hidden="true" className="lp-quests-scrim pointer-events-none absolute inset-0 z-1" />
+      <div className={`${WRAP} relative z-2`}>
         <SectionHead id="quests-title" kicker={t('landing.v2.quests.kicker')} title={t('landing.v2.quests.title')} body={t('landing.levels.body')} />
         <div className="mt-12 grid items-start gap-7 sm:mt-14 lg:grid-cols-[1.25fr_0.75fr]">
           <div className="lp-frame lp-reveal">
