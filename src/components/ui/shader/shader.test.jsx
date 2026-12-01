@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createLoop, MAX_DPR, mountShader, webglContext } from './gl-runner.js'
+import { createLoop, MAX_DPR, mountShader, RENDER_SCALE, webglContext } from './gl-runner.js'
 import ShaderBackdrop from './shader-backdrop.jsx'
 import { SHADERS } from './shaders.js'
 
@@ -173,9 +173,9 @@ describe('mountShader', () => {
     const shader = mountShader(el, { fragment: 'x', t0: 7, onReady, env: { getContext: () => gl, reducedQuery: query(false) } })
     const canvas = el.querySelector('canvas')
     expect(canvas).not.toBeNull()
-    expect(canvas.width).toBe(400 * MAX_DPR)
-    expect(canvas.height).toBe(200 * MAX_DPR)
-    expect(calls.viewport).toEqual([0, 0, 600, 300])
+    expect(canvas.width).toBe(400 * MAX_DPR * RENDER_SCALE)
+    expect(canvas.height).toBe(200 * MAX_DPR * RENDER_SCALE)
+    expect(calls.viewport).toEqual([0, 0, 300, 150])
     expect(calls.draws).toBeGreaterThan(0)
     expect(calls.uniforms).toContainEqual(['u_time', 7])
     expect(onReady).toHaveBeenCalled()

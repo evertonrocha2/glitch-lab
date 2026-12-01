@@ -5,6 +5,13 @@
 // Phones with 3x screens would paint 9x the pixels for no visible gain behind text.
 export const MAX_DPR = 1.5
 
+// The backdrops are soft fog and glow: painted at half the CSS size and stretched, they look the
+// same and cost a quarter of the GPU, which keeps scrolling and the next sections' paint smooth.
+export const RENDER_SCALE = 0.5
+
+// 30 frames a second is plenty for drifting fog, and halves the work again.
+export const FRAME_MS = 1000 / 30
+
 // The longest step a frame may take, so a tab coming back never jumps the animation forward.
 const MAX_STEP = 0.05
 
@@ -13,7 +20,7 @@ const VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'
 // The frame loop on its own, so the pause and resume rules can be tested without a GPU.
 // It runs only while visible, the tab is shown and motion is allowed. `step(dt)` advances the clock;
 // `draw()` paints. `request`/`cancel` default to requestAnimationFrame.
-export function createLoop({ step, draw, request, cancel }) {
+export function createLoop({ step, draw, request, cancel, frameMs = 0 }) {
   const raf = request ?? ((cb) => globalThis.requestAnimationFrame(cb))
   const caf = cancel ?? ((id) => globalThis.cancelAnimationFrame(id))
   const state = { visible: false, hidden: false, reduced: false }
@@ -22,6 +29,11 @@ export function createLoop({ step, draw, request, cancel }) {
   let stopped = false
 
   const frame = (now) => {
+    // Under the frame budget, skip this one: the clock catches up on the next.
+    if (last && frameMs && now - last < frameMs - 2) {
+      id = raf(frame)
+      return
+    }
     const dt = last ? Math.min(MAX_STEP, (now - last) / 1000) : 0
     last = now
     step(dt)
@@ -99,6 +111,9 @@ export function mountShader(host, { fragment, t0 = 10, onReady, onLost, env = {}
   const win = doc.defaultView ?? globalThis
   const canvas = doc.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
+  // No size yet, so the first resize always sets the viewport and u_res.
+  canvas.width = 0
+  canvas.height = 0
   const gl = (env.getContext ?? webglContext)(canvas)
   if (!gl) return null
   const prog = program(gl, fragment)
@@ -139,10 +154,10 @@ export function mountShader(host, { fragment, t0 = 10, onReady, onLost, env = {}
     pointer.x += (pointer.tx - pointer.x) * k
     pointer.y += (pointer.ty - pointer.y) * k
   }
-  const loop = createLoop({ step, draw })
+  const loop = createLoop({ step, draw, frameMs: env.frameMs ?? FRAME_MS })
 
   const resize = () => {
-    const dpr = Math.min(win.devicePixelRatio || 1, MAX_DPR)
+    const dpr = Math.min(win.devicePixelRatio || 1, MAX_DPR) * (env.scale ?? RENDER_SCALE)
     const w = Math.max(1, Math.round(host.clientWidth * dpr))
     const h = Math.max(1, Math.round(host.clientHeight * dpr))
     if (canvas.width !== w || canvas.height !== h) {
