@@ -14,6 +14,8 @@ vi.mock('../../lib/api.js', () => ({
   getNote: vi.fn().mockResolvedValue(null),
   listNotes: vi.fn().mockResolvedValue([]),
   listCases: vi.fn().mockResolvedValue([]),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
 }))
 
 const AT = '2026-10-23T10:00:00.000Z'

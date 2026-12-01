@@ -27,6 +27,8 @@ vi.mock('../../lib/api.js', () => ({
   addStudyTime: vi.fn(),
   listNotes: vi.fn(),
   listCases: vi.fn(),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   createNote: vi.fn(),
   updateNote: vi.fn(),
   deleteNote: vi.fn(),

@@ -188,6 +188,15 @@ export function noteAi(id, { action, blockIds }, token, { signal } = {}) {
   return request(`/api/notes/${encodeURIComponent(id)}/ai`, { method: 'POST', body: blockIds ? { action, blockIds } : { action }, token, signal })
 }
 
+// The board's columns and pinned cards (shared/board-layout.js).
+export async function getBoardLayout(token) {
+  return (await request('/api/board/layout', { token })).layout
+}
+
+export async function saveBoardLayout(layout, token) {
+  return (await request('/api/board/layout', { method: 'PUT', body: { layout }, token })).layout
+}
+
 export async function listNoteFolders(token) {
   return (await request('/api/note-folders', { token })).folders
 }

@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { expect, it, vi } from 'vitest'
+import { DEFAULT_LAYOUT } from '../../../../shared/board-layout.js'
 import { makeCase } from '../../../test/fixtures.js'
 import Board from './board.jsx'
 import BoardStats from '../board-stats/board-stats.jsx'
@@ -58,4 +60,43 @@ it('sums up the board and names the weak spot', () => {
 it('has no weak spot when everything is solved', () => {
   render(<BoardStats cases={[makeCase({ status: 'solved', passedCount: 2 })]} />)
   expect(screen.getByText('None yet')).toBeInTheDocument()
+})
+
+// The student's own columns: an edit runner like useBoardLayout's, over a plain state.
+function EditableBoard({ cases }) {
+  const [layout, setLayout] = useState(DEFAULT_LAYOUT)
+  return <Board cases={cases} onOpen={vi.fn()} layout={layout} onLayout={(fn) => setLayout((current) => fn(current))} />
+}
+
+it('adds a named column, moves a card into it and back, and deletes it', async () => {
+  render(<EditableBoard cases={CASES} />)
+  await userEvent.click(screen.getByRole('button', { name: 'New column' }))
+  await userEvent.type(screen.getByRole('textbox', { name: 'Column name' }), 'To review{Enter}')
+  const review = screen.getByRole('region', { name: 'To review' })
+  expect(within(review).getByText('Drag a card here, or use the arrow on a card.')).toBeInTheDocument()
+
+  const card = screen.getByRole('button', { name: /IndexError: list index out of range/ }).closest('li')
+  await userEvent.click(within(card).getByRole('button', { name: 'Move card' }))
+  await userEvent.click(within(card).getByRole('button', { name: 'To review' }))
+  expect(within(screen.getByRole('region', { name: 'To review' })).getAllByRole('listitem')).toHaveLength(1)
+  expect(within(screen.getByRole('region', { name: 'New' })).getAllByRole('listitem')).toHaveLength(1)
+
+  await userEvent.click(screen.getByRole('button', { name: 'Options for To review' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Delete column' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Delete' }))
+  expect(screen.queryByRole('region', { name: 'To review' })).not.toBeInTheDocument()
+  expect(within(screen.getByRole('region', { name: 'New' })).getAllByRole('listitem')).toHaveLength(2)
+})
+
+it('renames a status column and moves it', async () => {
+  render(<EditableBoard cases={CASES} />)
+  await userEvent.click(screen.getByRole('button', { name: 'Options for Solved' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Rename' }))
+  const field = screen.getByRole('textbox', { name: 'Solved' })
+  await userEvent.type(field, 'Done for good{Enter}')
+  expect(screen.getByRole('region', { name: 'Done for good' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Options for New' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Move right' }))
+  const names = screen.getAllByRole('region').map((region) => region.getAttribute('data-column'))
+  expect(names).toEqual(['training', 'new', 'solved'])
 })

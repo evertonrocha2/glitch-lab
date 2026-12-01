@@ -13,6 +13,8 @@ vi.mock('../../lib/api.js', () => ({
   checkFix: vi.fn(),
   switchPuzzleLanguage: vi.fn(),
   listCases: vi.fn().mockResolvedValue([]),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   listNotes: vi.fn().mockResolvedValue([]),
 }))
 

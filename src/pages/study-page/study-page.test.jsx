@@ -17,6 +17,8 @@ vi.mock('../../lib/api.js', () => ({
   updateStudySession: vi.fn(),
   deleteStudySession: vi.fn(),
   listCases: vi.fn(),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   listNotes: vi.fn(),
 }))
 

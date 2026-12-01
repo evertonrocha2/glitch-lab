@@ -11,6 +11,8 @@ vi.mock('../../lib/api.js', () => ({
   AuthError: class AuthError extends Error {},
   analyzeError: vi.fn(),
   listCases: vi.fn(),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   startChallenge: vi.fn(),
   listNotes: vi.fn(),
   createNote: vi.fn(),

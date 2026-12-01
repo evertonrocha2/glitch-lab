@@ -12,6 +12,8 @@ vi.mock('../../../lib/api.js', () => ({
   streamAssistant: vi.fn(),
   startChallenge: vi.fn(),
   listCases: vi.fn(),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   listNotes: vi.fn(),
   createNote: vi.fn(),
   analyzeError: vi.fn(),

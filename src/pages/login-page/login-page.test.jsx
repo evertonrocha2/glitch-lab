@@ -7,6 +7,8 @@ import { currentLocation, renderAt } from '../../test/render.jsx'
 vi.mock('../../lib/api.js', () => ({
   AuthError: class extends Error {},
   listCases: vi.fn().mockResolvedValue([]),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   listNotes: vi.fn().mockResolvedValue([]),
   signIn: vi.fn(),
   signUp: vi.fn(),

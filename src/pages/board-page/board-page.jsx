@@ -17,6 +17,7 @@ import Working from '../../components/ui/working/working.jsx'
 import { AuthError, analyzeError, createNote, listCases, listNotes, startChallenge } from '../../lib/api.js'
 import { useAssistantFocus } from '../../lib/assistant/assistant-provider.jsx'
 import { useAuth } from '../../lib/auth/auth-provider.jsx'
+import { useBoardLayout } from '../../lib/board/use-board-layout.js'
 import { caseHeading } from '../../lib/case-info.js'
 import { saveDraft, takeDraft } from '../../lib/draft.js'
 import { exportBoardImage, exportBoardMarkdown, exportBoardPdf } from '../../lib/export-board.js'
@@ -50,6 +51,7 @@ export default function BoardPage() {
   const navigate = useNavigate()
   // Guard against double clicks even before the disabled buttons re-render.
   const busy = useRef(false)
+  const { layout, edit: editLayout, error: boardError } = useBoardLayout(getToken)
   const trainBusy = useRef(false)
 
   // An expired session signs out; the route guard then sends the person to login and back here.
@@ -268,7 +270,12 @@ export default function BoardPage() {
                 <BoardStats cases={cases} />
               </div>
             )}
-            <Board cases={cases} onOpen={openCaseCard} />
+            {boardError ? (
+              <div className="mb-4">
+                <ErrorNotice message={t('board.columns.saveFailed')} />
+              </div>
+            ) : null}
+            <Board cases={cases} onOpen={openCaseCard} layout={layout} onLayout={editLayout} />
           </>
         )}
       </div>

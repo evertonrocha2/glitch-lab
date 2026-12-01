@@ -6,6 +6,8 @@ import { isEmbedded, STUDY_FRAME_NAME, withEmbed } from './embed.js'
 vi.mock('../lib/api.js', () => ({
   AuthError: class extends Error {},
   listCases: vi.fn().mockResolvedValue([]),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   listNotes: vi.fn().mockResolvedValue([]),
 }))
 

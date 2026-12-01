@@ -22,7 +22,8 @@ export function ProgressBlocks({ passed }) {
   )
 }
 
-export default function CaseCard({ item, onOpen }) {
+// roomForMenu: leaves the top right corner free for the board's move button.
+export default function CaseCard({ item, onOpen, roomForMenu = false }) {
   const t = useT()
   const { since } = useFormat()
   const { type, message } = caseHeading(item)
@@ -42,7 +43,7 @@ export default function CaseCard({ item, onOpen }) {
     >
       <span aria-hidden="true" className={`w-1.5 shrink-0 ${STRIPE[item.status]}`} />
       <span className="min-w-0 flex-1 p-3.5">
-        <span className="flex flex-wrap items-center gap-1.5">
+        <span className={`flex flex-wrap items-center gap-1.5 ${roomForMenu ? 'pr-9' : ''}`}>
           {question && <QuestionBadge topic={item.topic} />}
           <span className="bg-primary-soft px-1.5 py-0.5 text-xs font-semibold text-primary">{concept}</span>
           {!(question && item.language === 'unknown') && <span className="border border-line px-1.5 py-0.5 font-mono text-xs text-muted">{item.language}</span>}

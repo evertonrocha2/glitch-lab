@@ -13,6 +13,8 @@ vi.mock('../../lib/api.js', () => ({
   getMyProfile: vi.fn().mockResolvedValue(null),
   listNotifications: vi.fn().mockResolvedValue({ notifications: [], unread: 0 }),
   listCases: vi.fn(),
+  getBoardLayout: vi.fn().mockResolvedValue(null),
+  saveBoardLayout: vi.fn().mockResolvedValue(null),
   getArticle: vi.fn(),
   createArticle: vi.fn(),
   updateArticle: vi.fn(),
