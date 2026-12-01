@@ -22,13 +22,13 @@ export default function CommunityShell({ children }) {
             <Wordmark />
           </Link>
           <nav aria-label={t('notes.articles.nav')} className="flex items-center gap-2 sm:gap-4">
-            <Link to="/articles" className="hidden font-mono text-[13px] uppercase tracking-[0.06em] text-muted hover:text-ink sm:inline">
+            <Link to="/articles" className="hidden text-sm text-muted hover:text-ink sm:inline">
               {t('notes.articles.title')}
             </Link>
-            <Link to="/events" className="hidden font-mono text-[13px] uppercase tracking-[0.06em] text-muted hover:text-ink sm:inline">
+            <Link to="/events" className="hidden text-sm text-muted hover:text-ink sm:inline">
               {t('events.nav')}
             </Link>
-            <Link to="/communities" className="hidden font-mono text-[13px] uppercase tracking-[0.06em] text-muted hover:text-ink sm:inline">
+            <Link to="/communities" className="hidden text-sm text-muted hover:text-ink sm:inline">
               {t('chat.nav.communities')}
             </Link>
             <LanguageSelect compact />

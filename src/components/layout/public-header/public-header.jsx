@@ -15,7 +15,7 @@ export function TryLink() {
 }
 
 const peopleClass = ({ isActive }) =>
-  `border-b-2 py-1.5 font-mono text-[13px] uppercase tracking-[0.06em] transition-colors ${isActive ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'}`
+  `border-b-2 py-1.5 text-sm transition-colors ${isActive ? 'border-gold text-ink' : 'border-transparent text-muted hover:text-ink'}`
 
 // Top bar for the pages anyone can open signed out: public profiles, shared notes and the people search.
 export default function PublicHeader({ showTry = true }) {

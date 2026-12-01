@@ -6,7 +6,7 @@ import PixelLogo from '../../ui/pixel-logo/pixel-logo.jsx'
 import { WRAP } from '../section-head/section-head.jsx'
 
 const navLink =
-  'block whitespace-nowrap border-b-2 border-transparent px-2.5 py-2 font-mono text-[13px] uppercase tracking-[0.06em] text-(--lp-muted) transition-colors hover:border-(--lp-gold) hover:text-(--lp-text)'
+  'block whitespace-nowrap border-b-2 border-transparent px-2.5 py-2 text-sm text-(--lp-muted) transition-colors hover:border-(--lp-gold) hover:text-(--lp-text)'
 
 // The wordmark: "Study" in the text color, "Quest" in gold.
 export function Wordmark({ className = 'text-[22px]' }) {

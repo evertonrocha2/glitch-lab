@@ -1,4 +1,4 @@
-import { memo, useEffect } from 'react'
+import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { isEmbedded } from '../../../app/embed.js'
 import { useAuth } from '../../../lib/auth/auth-provider.jsx'
@@ -19,18 +19,48 @@ import StudyTimer from '../study-timer/study-timer.jsx'
 import AppNav from '../app-nav/app-nav.jsx'
 import { prefetchWorld } from '../../world/world-prefetch.js'
 
-// The width every row of the signed-in pages shares: the header's two rows and the page.
-const COLUMN = 'mx-auto max-w-[88rem] px-5 sm:px-10 lg:px-16'
+// The page's column: roomy side margins, and wide screens stop at 88rem.
+const COLUMN = 'mx-auto max-w-[88rem] px-5 sm:px-8 xl:px-12'
 
-// Top bar for the signed-in pages, plus the study timer, message and badge toasts and the assistant.
-// The bar and the corner widgets take no props and are memoized: a page re-rendering its own
+// The sidebar stays hidden on a desktop when the reader hid it (remembered per browser; storage can
+// be missing or blocked, then it just shows).
+const HIDDEN_KEY = 'sq:nav-hidden'
+function readHidden() {
+  try {
+    return window.localStorage.getItem(HIDDEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+// The signed-in pages: the sidebar with the pages on the left, and beside it the top bar (language,
+// assistant, notifications, your account) over the page. Plus the study timer, the message and badge
+// toasts and the assistant. The bars and the corner widgets are memoized: a page re-rendering its own
 // content (opening a drawer, typing) doesn't redraw them.
-// The bar and the page share one centered column with roomy side margins; wide screens stop at 88rem.
+// From 1280px the sidebar sits beside the page and a button hides it (the game likes the room);
+// below that it is a drawer the menu button opens.
 // Inside the game's study window (embed mode, src/app/embed.js) the page shows alone.
 export default function AppShell({ children }) {
-  const { search } = useLocation()
+  const { search, pathname } = useLocation()
   const embedded = isEmbedded(search)
   useWorldPrefetch(!embedded)
+  const [hidden, setHidden] = useState(readHidden)
+  // The page the drawer was opened on: going to another page closes it.
+  const [openAt, setOpenAt] = useState(null)
+  const open = openAt === pathname
+  const closeDrawer = useCallback(() => setOpenAt(null), [])
+  const openDrawer = useCallback(() => setOpenAt(pathname), [pathname])
+  const toggleHidden = useCallback(() => {
+    setHidden((was) => {
+      try {
+        window.localStorage.setItem(HIDDEN_KEY, was ? '0' : '1')
+      } catch {
+        // Remembered for this page only.
+      }
+      return !was
+    })
+  }, [])
+
   if (embedded) {
     return (
       <div className="min-h-screen bg-mist">
@@ -39,11 +69,12 @@ export default function AppShell({ children }) {
     )
   }
   return (
-    <div className="min-h-screen bg-mist">
-      <AppHeader />
-      <main className={`${COLUMN} pt-10 pb-28 sm:pt-14`}>
-        {children}
-      </main>
+    <div className="min-h-screen bg-mist xl:flex">
+      <AppSidebar open={open} hidden={hidden} onClose={closeDrawer} />
+      <div className="min-w-0 flex-1">
+        <AppHeader hidden={hidden} open={open} onOpen={openDrawer} onToggle={toggleHidden} />
+        <main className={`${COLUMN} pt-8 pb-28 sm:pt-10`}>{children}</main>
+      </div>
       <ShellWidgets />
     </div>
   )
@@ -95,7 +126,7 @@ function LevelChip({ avatar, progress }) {
         <span aria-hidden="true" className="block size-8 border-2 border-ink bg-line motion-safe:animate-skeleton" />
       )}
       <span aria-hidden="true" className="hidden gap-1.5 sm:grid">
-        <span className="font-pixel text-xs leading-none text-gold">{progress ? t('app.nav.levelChip', { level: progress.level }) : ' '}</span>
+        <span className="font-pixel text-xs leading-none text-gold">{progress ? t('app.nav.levelChip', { level: progress.level }) : ' '}</span>
         <span className="block h-[5px] w-[72px] bg-void shadow-[0_0_0_1px_#363e4c]">
           <span className="block h-full bg-linear-to-r from-arcane to-arcane-hi" style={{ width: `${Math.round(share * 100)}%` }} />
         </span>
@@ -104,21 +135,92 @@ function LevelChip({ avatar, progress }) {
   )
 }
 
-const AppHeader = memo(function AppHeader() {
+// The three bars of a menu button, in pixels.
+function MenuIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 7 5" shapeRendering="crispEdges" className="h-3.5 w-5 fill-current">
+      <rect x="0" y="0" width="7" height="1" />
+      <rect x="0" y="2" width="7" height="1" />
+      <rect x="0" y="4" width="7" height="1" />
+    </svg>
+  )
+}
+
+const MENU_BUTTON = 'size-10 shrink-0 cursor-pointer items-center justify-center text-muted transition-colors hover:text-ink'
+
+// full: the name always shows (the sidebar has the room).
+function Brand({ className = '', full = false }) {
+  return (
+    <Link to="/" className={`min-w-0 items-center gap-2 whitespace-nowrap font-pixel text-lg text-ink sm:gap-2.5 sm:text-[22px] ${className}`}>
+      <PixelLogo className="size-7 shrink-0 sm:size-8" />
+      {/* In the top bar of a narrow phone the right side fills the row, so only the logo shows; the name stays for screen readers. */}
+      <Wordmark className={full ? 'truncate' : 'sr-only min-[440px]:not-sr-only min-[440px]:truncate'} />
+    </Link>
+  )
+}
+
+// The sidebar: the brand over the pages. Below 1280px it is a drawer over the page (open), with a
+// dimmed backdrop that closes it; from 1280px it sits beside the page unless hidden.
+const AppSidebar = memo(function AppSidebar({ open, hidden, onClose }) {
+  const progress = useProgressData()
+  const unread = useUnreadMessages()
+  const t = useT()
+  const panel = useRef(null)
+
+  // Open, the drawer takes the focus, and Escape closes it.
+  useEffect(() => {
+    if (!open) return undefined
+    panel.current?.querySelector('nav a[aria-current="page"], nav a')?.focus()
+    const onKey = (event) => event.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  return (
+    <>
+      {open && <button type="button" aria-label={t('app.nav.close')} onClick={onClose} className="fixed inset-0 z-40 cursor-default bg-void/70 xl:hidden" />}
+      <aside
+        ref={panel}
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-arcane-hi/15 bg-[#14171d] transition-[translate,visibility] duration-200 xl:sticky xl:top-0 xl:z-auto xl:h-screen xl:w-56 xl:shrink-0 xl:translate-x-0 xl:transition-none ${
+          open ? 'translate-x-0' : 'max-xl:invisible max-xl:-translate-x-full'
+        } ${hidden ? 'xl:hidden' : 'xl:visible'}`}
+      >
+        <div className="flex h-16 shrink-0 items-center px-5">
+          <Brand full className="flex" />
+        </div>
+        <div className="gw-scroll min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-6">
+          <AppNav level={progress?.level ?? null} unread={unread} onNavigate={onClose} />
+        </div>
+      </aside>
+    </>
+  )
+})
+
+// The top bar: the menu button (and the brand, while the sidebar is out of sight) on the left; the
+// language, the assistant, notifications and your account on the right.
+const AppHeader = memo(function AppHeader({ hidden, open, onOpen, onToggle }) {
   const { signOut } = useAuth()
   const progress = useProgressData()
   const avatar = useMyProfile()?.profile.avatar
-  const unread = useUnreadMessages()
   const t = useT()
   return (
     <header className="border-b border-arcane-hi/15 bg-[#14171d]">
-      {/* Top row: the brand on the left; the language, the assistant, notifications and your account on the right. */}
-      <div className={`${COLUMN} flex items-center justify-between gap-2 py-3 sm:gap-3`}>
-        <Link to="/" className="flex min-w-0 items-center gap-2 whitespace-nowrap font-pixel text-lg text-ink sm:gap-2.5 sm:text-[22px]">
-          <PixelLogo className="size-7 shrink-0 sm:size-8" />
-          {/* On narrow phones the right side fills the row, so only the logo shows; the name stays for screen readers. */}
-          <Wordmark className="sr-only min-[440px]:not-sr-only min-[440px]:truncate" />
-        </Link>
+      <div className={`${COLUMN} flex h-16 items-center justify-between gap-2 sm:gap-3`}>
+        <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+          <button type="button" aria-label={t('app.nav.open')} aria-expanded={open} onClick={onOpen} className={`-ml-2.5 flex xl:hidden ${MENU_BUTTON}`}>
+            <MenuIcon />
+          </button>
+          <button
+            type="button"
+            aria-label={t(hidden ? 'app.nav.show' : 'app.nav.hide')}
+            aria-expanded={!hidden}
+            onClick={onToggle}
+            className={`-ml-2.5 hidden xl:flex ${MENU_BUTTON}`}
+          >
+            <MenuIcon />
+          </button>
+          <Brand className={`flex ${hidden ? '' : 'xl:hidden'}`} />
+        </div>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
           <LanguageSelect compact className="shrink-0" />
           <AssistantButton />
@@ -129,12 +231,6 @@ const AppHeader = memo(function AppHeader() {
             <CommunityIcon name="exit" className="size-4 sm:hidden" />
             <span className="hidden sm:inline">{t('app.shell.signOut')}</span>
           </PixelButton>
-        </div>
-      </div>
-      {/* Second row: the pages, on one line; the ones that don't fit go in a "More" menu. */}
-      <div className="border-t border-arcane-hi/10">
-        <div className={`${COLUMN} flex items-center`}>
-          <AppNav level={progress?.level ?? null} unread={unread} />
         </div>
       </div>
     </header>
