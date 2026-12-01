@@ -3,6 +3,15 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { loadingLogoSvg } from './src/components/ui/pixel-logo/logo-pixels.js'
+
+// index.html's splash gets its mark from the same pixels the app draws.
+function splashLogo() {
+  return {
+    name: 'splash-logo',
+    transformIndexHtml: (html) => html.replace('<!--splash-logo-->', loadingLogoSvg()),
+  }
+}
 
 // Dev only: the Express API (server/app.js) runs inside Vite's dev server under /api, so
 // `bun run dev` is the whole app. The env (with the API key) stays in this Node process; the
@@ -45,7 +54,7 @@ function localApi() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localApi()],
+  plugins: [react(), tailwindcss(), localApi(), splashLogo()],
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],

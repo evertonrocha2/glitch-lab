@@ -52,3 +52,19 @@ export function logoRuns(rows) {
   })
   return runs
 }
+
+// The loading mark (brand-loading.jsx, and the splash vite.config.js writes into index.html): the
+// detailed cut in two groups, so the rune can float over the book. Rows 0 to 3 are the rune.
+const RUNE_ROWS = 4
+const rects = (runs) => runs.map(({ x, y, width, fill }) => `<rect x="${x}" y="${y}" width="${width}" height="1" fill="${fill}"/>`).join('')
+
+export function logoParts() {
+  const runs = logoRuns(LOGO_ROWS_DETAILED)
+  return { rune: runs.filter((run) => run.y < RUNE_ROWS), book: runs.filter((run) => run.y >= RUNE_ROWS) }
+}
+
+// The same mark as an SVG string, for the static splash.
+export function loadingLogoSvg() {
+  const { rune, book } = logoParts()
+  return `<svg class="sq-load__logo" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><g class="sq-load__rune">${rects(rune)}</g>${rects(book)}</svg>`
+}

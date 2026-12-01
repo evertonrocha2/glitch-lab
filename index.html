@@ -17,8 +17,47 @@
     <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-pixel-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- The loading screen (the splash below and src/components/ui/brand-loading): here, so it
+         shows before any other file arrives. -->
+    <style>
+      /* The name's font, declared here too (as in src/fonts.css) so the splash never waits on a stylesheet. */
+      @font-face { font-family: "Geist Pixel"; font-weight: 400; font-display: block; src: url(/fonts/geist-pixel-latin.woff2) format("woff2"); unicode-range: U+0000-00FF; }
+      html { background: #181c24; }
+      .sq-load { display: grid; place-items: center; background: #181c24; color: #e8eaee; }
+      .sq-load--page { position: fixed; inset: 0; z-index: 100; transition: opacity 240ms ease-out; }
+      .sq-load--out { opacity: 0; pointer-events: none; }
+      .sq-load__in { display: grid; justify-items: center; gap: 18px; }
+      .sq-load__logo { width: 72px; height: 72px; overflow: visible; }
+      .sq-load__rune { animation: sq-rune 1.6s steps(1, end) infinite; animation-delay: var(--sq-t, 0ms); }
+      .sq-load__name { font: 400 26px/1 "Geist Pixel", "Geist", ui-sans-serif, system-ui, sans-serif; }
+      .sq-load__name b { font-weight: inherit; color: #f2c14e; }
+      .sq-load__bar { width: 132px; height: 6px; overflow: hidden; background: #12151b; box-shadow: 0 0 0 2px #363e4c; }
+      .sq-load__bar i { display: block; width: 33.34%; height: 100%; background: #f2c14e; animation: sq-bar 1.2s steps(12, end) infinite; animation-delay: var(--sq-t, 0ms); }
+      .sq-load__label { font: 400 13px/1.2 "Geist", ui-sans-serif, system-ui, sans-serif; color: #b0b6c1; }
+      @keyframes sq-bar { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+      @keyframes sq-rune { 50% { transform: translateY(-1px); } }
+      @media (prefers-reduced-motion: reduce) {
+        .sq-load__rune, .sq-load__bar i { animation: none; }
+        .sq-load__bar i { width: 100%; opacity: 0.45; }
+      }
+    </style>
   </head>
   <body>
+    <!-- The splash: up until the app's first screen is ready (src/lib/splash.js). The mark is
+         written in by vite.config.js from logo-pixels.js. -->
+    <div id="splash" class="sq-load sq-load--page" role="status" aria-label="StudyQuest">
+      <div class="sq-load__in" aria-hidden="true">
+        <!--splash-logo-->
+        <div class="sq-load__name">Study<b>Quest</b></div>
+        <div class="sq-load__bar"><i></i></div>
+      </div>
+    </div>
+    <script>
+      // The game's study window (an iframe of this app, src/app/embed.js) opens without the splash.
+      try {
+        if (window.name === 'studyquest-study-window' || /[?&]embed=1(&|$)/.test(location.search)) document.getElementById('splash').remove()
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

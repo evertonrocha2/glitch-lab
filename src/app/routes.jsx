@@ -1,8 +1,9 @@
-import { Suspense } from 'react'
+import { Suspense, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router'
-import AppShell from '../components/layout/app-shell/app-shell.jsx'
-import CommunityShell from '../components/layout/community-shell/community-shell.jsx'
+import BrandLoading from '../components/ui/brand-loading/brand-loading.jsx'
 import { useAuth } from '../lib/auth/auth-provider.jsx'
+import { useT } from '../lib/i18n/I18nProvider.jsx'
+import { holdSplash, splashShowing } from '../lib/splash.js'
 import LandingPage from '../pages/landing-page/landing-page.jsx'
 import LoginPage from '../pages/login-page/login-page.jsx'
 import { pages } from './lazy-pages.js'
@@ -53,13 +54,14 @@ function AtHandle() {
 }
 
 // Shown only on a first load while that page's chunk arrives (moving between pages is a transition,
-// so the old page stays until the new one is ready): the page's own frame, without its content.
+// so the old page stays until the new one is ready). It keeps index.html's splash up until the page
+// is there, so the first thing after the logo is the page itself; with the splash already gone, it
+// shows the same screen.
 function PageLoading() {
-  const { user } = useAuth()
-  const { pathname } = useLocation()
-  if (pathname.startsWith('/u/')) return null
-  if (/^\/(articles|events|people|communities)(\/|$)/.test(pathname)) return <CommunityShell />
-  return user ? <AppShell /> : null
+  const t = useT()
+  const [covered] = useState(splashShowing)
+  useLayoutEffect(() => holdSplash(), [])
+  return covered ? null : <BrandLoading page label={t('app.loading')} />
 }
 
 export function AppRoutes() {
