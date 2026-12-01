@@ -14,8 +14,7 @@ import AwayDialog, { useCounts } from './away-dialog.jsx'
 import GameHud from './hud/game-hud.jsx'
 import { gearOf } from './hero/gear.js'
 import GameIcon from './icons/game-icon.jsx'
-import HeroLoading from './loading/hero-loading.jsx'
-import { rememberHero } from './loading/hero-memory.js'
+import GameLoading from './loading/game-loading.jsx'
 import LookDialog from './look-dialog.jsx'
 import { npcTarget } from './npc/npcs.js'
 import GamePanel, { TAB_GRID, TAB_LOOK, TABS } from './panel/game-panel.jsx'
@@ -693,26 +692,21 @@ function GameScreen({ start, initialView = null, api, onSave, onWorldChange, onN
   // GameScene compares playback.fights by identity: a new array would restart the fight.
   const replayFight = replay?.fight
   const gear = useMemo(() => gearOf(view?.hero.items), [view?.hero.items])
-  // The loading screen walks this hero next time.
-  const heroLook = view?.hero.look
-  useEffect(() => {
-    if (heroLook) rememberHero(heroLook, gear)
-  }, [heroLook, gear])
   const replayFights = useMemo(() => (replayFight ? [replayFight] : null), [replayFight])
   const samplesKey = view?.huntPreview?.samples ? JSON.stringify(view.huntPreview.samples) : ''
   const samples = useMemo(() => (samplesKey ? JSON.parse(samplesKey) : null), [samplesKey])
 
   if (!view || !here || !world) {
+    // Still asking for the hero: the same loading box the page showed, so nothing moves.
+    if (!conflict && !error) return <GameLoading label={t('world.page.loading')} />
     return (
-      <div className="mt-8 grid gap-3">
+      <div className="mt-6 grid gap-3">
         {conflict ? (
           <Conflict t={t} />
-        ) : error ? (
+        ) : (
           <p role="alert" className="border-2 border-ink bg-white p-3 text-sm text-danger">
             {error}
           </p>
-        ) : (
-          <HeroLoading className="aspect-[16/10] border-2 border-ink" />
         )}
       </div>
     )
