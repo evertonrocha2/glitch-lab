@@ -123,7 +123,7 @@ export default function CaseDrawer({ item, onClose, onTrain, training, notes = [
             </details>
           ))}
 
-          <ResultCards analysis={item.analysis} question={question} />
+          <ResultCards analysis={item.analysis} question={question} described={described} />
 
           <div className="mt-10 border-2 border-ink bg-secondary-soft p-5 shadow-pixel-secondary">
             <div className="flex items-center justify-between gap-3">

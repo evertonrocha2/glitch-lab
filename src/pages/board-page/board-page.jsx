@@ -5,7 +5,7 @@ import Board from '../../components/board/board/board.jsx'
 import BoardStats from '../../components/board/board-stats/board-stats.jsx'
 import CaseDrawer from '../../components/board/case-drawer/case-drawer.jsx'
 import DoubtChat from '../../components/board/doubt-chat/doubt-chat.jsx'
-import ErrorForm from '../../components/investigate/error-form/error-form.jsx'
+import InvestigationChat from '../../components/investigate/investigation-chat/investigation-chat.jsx'
 import ErrorNotice from '../../components/ui/error-notice/error-notice.jsx'
 import CaseInterrogation from '../../components/interrogation/case-interrogation/case-interrogation.jsx'
 import ExportMenu from '../../components/notes/export-menu/export-menu.jsx'
@@ -43,8 +43,8 @@ export default function BoardPage() {
   const [openId, setOpenId] = useState(null)
   // The assistant reads "this case" as the one open here.
   useAssistantFocus({ caseId: openId })
-  const [formKey, setFormKey] = useState(0)
-  const [formOpen, setFormOpen] = useState(Boolean(draft))
+  // "New investigation": the chat with the investigator. With an empty board it is always open.
+  const [formOpen, setFormOpen] = useState(false)
   const [training, setTraining] = useState(false)
   // "Ask a question": the doubt chat panel. Opening it calls nothing; only a sent question does.
   const [asking, setAsking] = useState(false)
@@ -75,8 +75,6 @@ export default function BoardPage() {
         const saved = await analyzeError(input, await getToken())
         setCases((current) => [saved, ...(current ?? [])])
         setOpenId(saved.id)
-        setFormKey((key) => key + 1)
-        setFormOpen(false)
         refreshProgress()
       } catch (err) {
         if (!(await recoverFromAuth(err, input))) setMessage(err.message)
@@ -196,12 +194,24 @@ export default function BoardPage() {
     setOpenId(id)
   }, [])
 
+  // A card confirmed in the investigation chat lands in New and opens, and the chat folds away.
+  const addInvestigatedCase = useCallback(
+    (made) => {
+      setCases((current) => [made, ...(current ?? []).filter((item) => item.id !== made.id)])
+      setOpenId(made.id)
+      setFormOpen(false)
+      refreshProgress()
+    },
+    [refreshProgress],
+  )
+
   const closeDrawer = useCallback(() => setOpenId(null), [])
   const openCaseCard = useCallback((item) => setOpenId(item.id), [])
   const openCase = cases?.find((item) => item.id === openId)
   const hasCases = (cases?.length ?? 0) > 0
-  // With an empty board the form is the whole point; once there are cards it folds away.
-  const showForm = formOpen || investigating || cases?.length === 0
+  // With an empty board the chat is the whole point; once there are cards it folds away. The error
+  // pasted on the landing is investigated straight away instead.
+  const showForm = !investigating && (formOpen || cases?.length === 0)
 
   return (
     <AppShell>
@@ -235,15 +245,8 @@ export default function BoardPage() {
       />
 
       {showForm && (
-        <PixelCard className="mt-8 p-5 sm:p-6">
-          <h2 className="mb-5 font-label text-sm text-primary">{t('board.page.formTitle')}</h2>
-          <ErrorForm
-            key={formKey}
-            onSubmit={investigate}
-            loading={investigating}
-            initialError={formKey === 0 ? draft?.error : ''}
-            initialCode={formKey === 0 ? draft?.code : ''}
-          />
+        <PixelCard className="mt-8">
+          <InvestigationChat onCreated={addInvestigatedCase} onOpenCase={setOpenId} />
         </PixelCard>
       )}
 

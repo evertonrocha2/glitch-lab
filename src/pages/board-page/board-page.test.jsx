@@ -1,8 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
-import { AuthError, analyzeError, createNote, listCases, listNotes, startChallenge } from '../../lib/api.js'
-import { saveDraft, takeDraft } from '../../lib/draft.js'
+import { AuthError, analyzeError, createCaseFromChat, createNote, investigateTurn, listCases, listNotes, startChallenge } from '../../lib/api.js'
+import { saveDraft } from '../../lib/draft.js'
 import { exportBoardImage, exportBoardPdf } from '../../lib/export-board.js'
 import { makeCase } from '../../test/fixtures.js'
 import { currentLocation, renderAt } from '../../test/render.jsx'
@@ -10,6 +10,8 @@ import { currentLocation, renderAt } from '../../test/render.jsx'
 vi.mock('../../lib/api.js', () => ({
   AuthError: class AuthError extends Error {},
   analyzeError: vi.fn(),
+  investigateTurn: vi.fn(),
+  createCaseFromChat: vi.fn(),
   listCases: vi.fn(),
   getBoardLayout: vi.fn().mockResolvedValue(null),
   saveBoardLayout: vi.fn().mockResolvedValue(null),
@@ -30,6 +32,8 @@ vi.mock('../../lib/export-board.js', async (importOriginal) => ({
 beforeEach(() => {
   vi.mocked(listCases).mockReset().mockResolvedValue([])
   vi.mocked(analyzeError).mockReset()
+  vi.mocked(investigateTurn).mockReset()
+  vi.mocked(createCaseFromChat).mockReset()
   vi.mocked(startChallenge).mockReset()
   vi.mocked(listNotes).mockReset().mockResolvedValue([])
   vi.mocked(createNote).mockReset()
@@ -39,10 +43,22 @@ beforeEach(() => {
 
 const newColumn = () => screen.getByRole('region', { name: 'New' })
 
-async function investigate(error) {
-  await userEvent.type(await screen.findByLabelText('Error message'), error)
-  await userEvent.click(screen.getByRole('button', { name: 'Investigate' }))
+// The investigation chat: say what goes wrong and send it.
+async function tellBug(text) {
+  await userEvent.type(await screen.findByRole('textbox', { name: 'Describe the bug' }), text)
+  await userEvent.click(screen.getByRole('button', { name: 'Send' }))
 }
+
+const PROPOSAL = {
+  title: 'Loop skips the last item',
+  concept: 'off-by-one',
+  language: 'python',
+  context: 'sum the prices in a list',
+  error: '',
+  summary: 'The loop stops one item early.',
+  cause: 'range leaves its end out.',
+}
+const proposed = { reply: 'Got it, an off-by-one.', proposal: PROPOSAL, token: 'signed-card', turns: 1, turnsLeft: 2 }
 
 it('shows a skeleton of the board while my cases load', async () => {
   let resolve
@@ -64,11 +80,12 @@ it('loads my cases', async () => {
   expect(listCases).toHaveBeenCalledWith('token-alice')
 })
 
-it('folds the form behind New investigation once I have cases', async () => {
+it('folds the investigation chat behind New investigation once I have cases', async () => {
   vi.mocked(listCases).mockResolvedValue([makeCase()])
   renderAt('/board', { user: 'alice' })
   await userEvent.click(await screen.findByRole('button', { name: 'New investigation' }))
-  expect(screen.getByLabelText('Error message')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Describe the bug' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Hide the chat' })).toHaveAttribute('aria-expanded', 'true')
 })
 
 it('Train this opens the gym', async () => {
@@ -93,18 +110,31 @@ it('Train this cannot be clicked twice', async () => {
   expect(startChallenge).toHaveBeenCalledTimes(1)
 })
 
-it('says the board is empty at first', async () => {
+it('says the board is empty at first, with the investigation chat open', async () => {
   renderAt('/board', { user: 'alice' })
-  expect(await screen.findByText('No cases yet. Paste your first error above.')).toBeInTheDocument()
+  expect(await screen.findByText('No cases yet. Tell me about your first bug above.')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Describe the bug' })).toBeInTheDocument()
 })
 
-it('investigating adds a card to New and opens it', async () => {
-  vi.mocked(analyzeError).mockResolvedValue(makeCase({ id: 'fresh' }))
+it('turns a bug told in my own words into a card in New, and opens it', async () => {
+  const made = makeCase({ id: 'fresh', error: '', title: PROPOSAL.title, context: PROPOSAL.context, concept: 'off-by-one', language: 'python' })
+  vi.mocked(investigateTurn).mockResolvedValue(proposed)
+  vi.mocked(createCaseFromChat).mockResolvedValue(made)
   renderAt('/board', { user: 'alice' })
-  await investigate('TypeError: x')
-  expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  await tellBug('my for skips the last item')
+  expect(investigateTurn).toHaveBeenCalledWith({ messages: [{ role: 'user', content: 'my for skips the last item' }] }, 'token-alice')
+
+  const card = await screen.findByRole('region', { name: 'Case card' })
+  expect(within(card).getByText('Loop skips the last item')).toBeInTheDocument()
+  expect(within(card).getByText('Off by one')).toBeInTheDocument()
+  // Nothing goes on the board until I confirm.
+  expect(createCaseFromChat).not.toHaveBeenCalled()
+
+  await userEvent.click(within(card).getByRole('button', { name: 'Add to board' }))
+  expect(createCaseFromChat).toHaveBeenCalledWith('signed-card', 'token-alice')
+  const drawer = await screen.findByRole('dialog')
+  expect(within(drawer).getByRole('heading', { name: 'Loop skips the last item' })).toBeInTheDocument()
   expect(within(newColumn()).getByText('01')).toBeInTheDocument()
-  expect(analyzeError).toHaveBeenCalledWith({ error: 'TypeError: x', code: '' }, 'token-alice')
 })
 
 it('investigates the draft from the landing right away', async () => {
@@ -116,30 +146,32 @@ it('investigates the draft from the landing right away', async () => {
   )
 })
 
-it('shows the message when the AI fails', async () => {
-  vi.mocked(analyzeError).mockRejectedValue(new Error('The AI is busy right now. Try again in a minute.'))
+it('shows the message when the AI fails, and tries again', async () => {
+  vi.mocked(investigateTurn).mockRejectedValueOnce(new Error('The AI is busy right now. Try again in a minute.')).mockResolvedValueOnce(proposed)
   renderAt('/board', { user: 'alice' })
-  await investigate('TypeError: x')
+  await tellBug('dá undefined quando clico')
   expect(await screen.findByRole('alert')).toHaveTextContent('The AI is busy right now. Try again in a minute.')
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByRole('region', { name: 'Case card' })).toBeInTheDocument()
+  expect(investigateTurn).toHaveBeenCalledTimes(2)
 })
 
-it('sends me to login when my session expired, keeping what I pasted', async () => {
-  vi.mocked(analyzeError).mockRejectedValue(new AuthError('Sign in to continue.'))
+it('sends me to login when my session expired, keeping the chat', async () => {
+  vi.mocked(investigateTurn).mockRejectedValue(new AuthError('Sign in to continue.'))
   renderAt('/board', { user: 'alice' })
-  await investigate('TypeError: x')
+  await tellBug('my loop skips one')
   await waitFor(() => expect(currentLocation()).toBe('/login?next=%2Fboard'))
-  expect(takeDraft()).toEqual({ error: 'TypeError: x', code: '' })
+  expect(JSON.parse(sessionStorage.getItem('gd:investigate:alice'))).toMatchObject([{ role: 'user', content: 'my loop skips one' }])
 })
 
-it('Investigate cannot be sent twice while waiting', async () => {
-  vi.mocked(analyzeError).mockReturnValue(new Promise(() => {}))
+it('cannot send twice while the investigator is answering', async () => {
+  vi.mocked(investigateTurn).mockReturnValue(new Promise(() => {}))
   renderAt('/board', { user: 'alice' })
-  await userEvent.type(await screen.findByLabelText('Error message'), 'TypeError: x')
-  const button = screen.getByRole('button', { name: 'Investigate' })
-  await userEvent.click(button)
-  await userEvent.click(button)
-  expect(await screen.findByText('Investigating your error')).toBeInTheDocument()
-  expect(analyzeError).toHaveBeenCalledTimes(1)
+  await tellBug('my loop skips one')
+  expect(await screen.findByText('Looking into it')).toBeInTheDocument()
+  await userEvent.type(screen.getByRole('textbox', { name: 'Describe the bug' }), 'again{Enter}')
+  expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
+  expect(investigateTurn).toHaveBeenCalledTimes(1)
 })
 
 it('opens the case a note linked to', async () => {

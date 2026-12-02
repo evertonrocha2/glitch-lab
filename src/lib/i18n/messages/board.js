@@ -4,12 +4,11 @@ export default {
     // Board page
     'board.page.prompt': 'case board',
     'board.page.title': 'Your case board',
-    'board.page.hideForm': 'Hide the form',
+    'board.page.hideForm': 'Hide the chat',
     'board.page.newInvestigation': 'New investigation',
-    'board.page.formTitle': 'Investigate a new error',
     'board.page.investigating': 'Investigating your error',
     'board.page.loading': 'Loading your cases...',
-    'board.page.empty': 'No cases yet. Paste your first error above.',
+    'board.page.empty': 'No cases yet. Tell me about your first bug above.',
     'board.page.noteTitle': 'Notes on {type}',
     'board.export.failed.md': "Couldn't make the Markdown file. Try again.",
     'board.export.failed.png': "Couldn't make the image. Try again.",
@@ -77,6 +76,7 @@ export default {
 
     // Result cards and reveal
     'board.result.clues': 'Clues from the error',
+    'board.result.cluesDescribed': 'Clues to check',
     'board.result.likelySpot': 'Likely spot',
     'board.result.whatHappened': 'What happened',
     'board.result.whyLead': 'Why',
@@ -206,12 +206,11 @@ export default {
     // Board page
     'board.page.prompt': 'board de casos',
     'board.page.title': 'Seu board de casos',
-    'board.page.hideForm': 'Esconder o formulário',
+    'board.page.hideForm': 'Esconder o chat',
     'board.page.newInvestigation': 'Nova investigação',
-    'board.page.formTitle': 'Investigue um erro novo',
     'board.page.investigating': 'Investigando seu erro',
     'board.page.loading': 'Carregando seus casos...',
-    'board.page.empty': 'Nenhum caso ainda. Cole seu primeiro erro aí em cima.',
+    'board.page.empty': 'Nenhum caso ainda. Me conta seu primeiro bug aí em cima.',
     'board.page.noteTitle': 'Notas sobre {type}',
     'board.export.failed.md': 'Não deu para gerar o arquivo Markdown. Tente de novo.',
     'board.export.failed.png': 'Não deu para gerar a imagem. Tente de novo.',
@@ -279,6 +278,7 @@ export default {
 
     // Result cards and reveal
     'board.result.clues': 'Pistas do erro',
+    'board.result.cluesDescribed': 'Pistas pra conferir',
     'board.result.likelySpot': 'Local provável',
     'board.result.whatHappened': 'O que aconteceu',
     'board.result.whyLead': 'Por que',
