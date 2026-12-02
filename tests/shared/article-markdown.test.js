@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest'
-import { bodyText, inlineText, parseBody, parseInline, safeHref } from '../../shared/article-markdown.js'
+import { bodyText, inlineText, linkAddress, parseBody, parseInline, safeHref } from '../../shared/article-markdown.js'
 
 const text = (value) => ({ type: 'text', text: value })
 
@@ -103,4 +103,14 @@ it('never lets markup through as anything but text', () => {
 it('gives the plain words of a body', () => {
   expect(inlineText(parseInline('**a** [b](https://c.dev) `d`'))).toBe('a b d')
   expect(bodyText('## Head\n\n- one\n    - two\n\n```\ncode\n```\n\n> quote')).toBe('Head one two quote')
+})
+
+it('turns what was typed in the link box into a safe address', () => {
+  expect(linkAddress('https://x.dev/a?b=1#c')).toBe('https://x.dev/a?b=1#c')
+  expect(linkAddress(' example.com/guide ')).toBe('https://example.com/guide')
+  expect(linkAddress('ada@mail.com')).toBe('mailto:ada@mail.com')
+  expect(linkAddress('javascript:alert(1)')).toBeNull()
+  expect(linkAddress('data:text/html,x')).toBeNull()
+  expect(linkAddress('just words')).toBeNull()
+  expect(linkAddress('https://')).toBeNull()
 })

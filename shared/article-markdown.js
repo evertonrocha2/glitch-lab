@@ -143,7 +143,7 @@ const CHAR_REF = /^&#(?:(\d{1,7})|[xX]([\da-fA-F]{1,6}));/
 const SPECIAL = /[\\&`[*_~]/
 const isSpace = (char) => char === undefined || /\s/u.test(char)
 const isPunct = (char) => char !== undefined && /[\p{P}\p{S}]/u.test(char)
-const SAFE_LINK = /^(https?:\/\/|mailto:)/i
+const SAFE_LINK = /^(https?:\/\/[^\s/?#]+|mailto:[^\s@]+@\S+)/i
 
 function charRef(digits, hex) {
   const code = digits !== undefined ? Number(digits) : Number.parseInt(hex, 16)
@@ -159,6 +159,16 @@ function unescape(text) {
 export function safeHref(value) {
   const href = String(value ?? '').trim()
   return SAFE_LINK.test(href) && !/[\s<>"]/.test(href) ? href : null
+}
+
+// What someone typed in the link box, as an address to save, or null: example.com gets https://,
+// a bare email gets mailto:.
+export function linkAddress(value) {
+  const typed = String(value ?? '').trim()
+  if (/^[a-z][a-z\d+.-]*:/i.test(typed)) return safeHref(typed)
+  if (/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(typed)) return safeHref(`mailto:${typed}`)
+  if (/^[\w-]+(\.[\w-]+)+(:\d+)?([/?#]\S*)?$/.test(typed)) return safeHref(`https://${typed}`)
+  return null
 }
 
 // [label](address "title") starting at `start` (a "["), or null.
