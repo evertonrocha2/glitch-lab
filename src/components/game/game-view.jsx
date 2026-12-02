@@ -874,7 +874,7 @@ function GameScreen({ start, initialView = null, api, onSave, onWorldChange, onN
               aria-expanded={drawer}
               aria-label={drawer ? t('game.view.closePanel') : t('game.view.openPanel')}
               onClick={() => setDrawer((open) => !open)}
-              className="flex min-h-11 cursor-pointer items-center justify-center gap-2.5 font-pixel text-[11px] uppercase tracking-[0.08em] text-[#a89fd0] hover:text-white focus-visible:rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f2c14e]"
+              className="flex min-h-11 cursor-pointer items-center justify-center gap-2.5 font-pixel text-[11px] uppercase tracking-[0.08em] text-[#a89fd0] hover:text-white focus-visible:rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
               <Chevron up={!drawer} />
               {t('game.view.panel')}

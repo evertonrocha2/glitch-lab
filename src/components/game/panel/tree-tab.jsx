@@ -392,7 +392,7 @@ function TalentCard({ node, icon, state, why, requirement, busy, text, headingRe
       <div className="mb-2 flex items-center gap-2 border-b-2 border-[#0a0818] pb-2 shadow-[0_2px_0_#3e3170]">
         <GameIcon name={icon ?? node.icon} size={node.kind === 'keystone' ? 2 : 1} />
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 id={titleId} ref={headingRef} tabIndex={-1} className="m-0 font-pixel text-[12px] font-normal leading-tight text-white focus-visible:outline-2 focus-visible:outline-[#f2c14e]">
+          <h3 id={titleId} ref={headingRef} tabIndex={-1} className="m-0 font-pixel text-[12px] font-normal leading-tight text-white focus-visible:outline-2 focus-visible:outline-focus">
             {text.name(node)}
           </h3>
           <small className="text-[#a89fd0]">{text.kind(node)}</small>

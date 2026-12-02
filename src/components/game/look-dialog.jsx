@@ -30,7 +30,7 @@ const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), [href], [tabin
 // Tab stops: a radio group is one stop (its checked radio), as the browser does it.
 const tabStops = (root) => [...root.querySelectorAll(FOCUSABLE)].filter((el) => !(el.type === 'radio' && !el.checked))
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2c14e]'
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 // The character creator: six pickers beside a big live preview. Saving goes through onSave; the
 // dialog closes when it resolves and shows the error inline when it rejects.

@@ -185,7 +185,7 @@ function Doll({ view, worn, scope, openId, onOpen, tip, peekedId, onEditLook, te
             type="button"
             tone="raised"
             onClick={onEditLook}
-            className="mt-2 cursor-pointer px-3 pb-1.5 pt-2 font-pixel text-[10px] leading-none text-[#e9e4ff] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2c14e]"
+            className="mt-2 cursor-pointer px-3 pb-1.5 pt-2 font-pixel text-[10px] leading-none text-[#e9e4ff] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t('game.look.edit')}
           </Frame>

@@ -14,7 +14,7 @@ const LAYER = 'z-[45]'
 // One arrow key press moves or resizes this far; with Shift, four times as far.
 const STEP = 16
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f2c14e]'
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
 
 function useWide() {
   const read = () => {

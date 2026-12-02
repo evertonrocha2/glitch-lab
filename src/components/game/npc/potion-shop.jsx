@@ -43,7 +43,7 @@ export default function PotionShop({ view, actions, runner, text }) {
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             onBlur={() => setTyped(String(count))}
-            className="h-11 w-16 border-2 border-[#0e1116] bg-[#12151b] px-2 font-pixel text-[11px] text-white shadow-[inset_2px_2px_0_#0e1116,inset_-2px_-2px_0_#2c3340] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#f2c14e]"
+            className="h-11 w-16 border-2 border-[#0e1116] bg-[#12151b] px-2 font-pixel text-[11px] text-white shadow-[inset_2px_2px_0_#0e1116,inset_-2px_-2px_0_#2c3340] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus"
           />
         </label>
         <ActionButton

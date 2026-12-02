@@ -190,7 +190,7 @@ export default function GamePanel({ view, tab = 'hero', onTab, npc: npcProp, onN
               hidden={id !== active}
               // biome-ignore lint/a11y/noNoninteractiveTabindex: the tabs pattern makes a panel focusable when its first content may not be.
               tabIndex={0}
-              className="flex flex-col gap-2.5 focus-visible:rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f2c14e]"
+              className="flex flex-col gap-2.5 focus-visible:rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
               {id === active ? content[id] : null}
             </div>

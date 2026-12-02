@@ -42,7 +42,7 @@ export default function ItemCell({ item, label, selected = false, pressed, onCli
       disabled={disabled}
       onClick={onClick}
       {...peek}
-      className={`${CELL}${ring} cursor-pointer focus-visible:outline-2 focus-visible:outline-[#f2c14e] disabled:cursor-not-allowed disabled:opacity-60`}
+      className={`${CELL}${ring} cursor-pointer focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60`}
       style={{ borderColor: trim, backgroundColor: `color-mix(in srgb, ${trim} 10%, ${UI.inset})`, boxShadow: glowOf(trim, item.rarity) }}
     >
       <GameIcon name={iconOf(item)} size={2} />

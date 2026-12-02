@@ -62,7 +62,7 @@ function Slot({ label, icon, keyHint, cooldown, count, onClick, disabled = false
         type: 'button',
         'aria-disabled': disabled,
         onClick: disabled ? undefined : onClick,
-        className: `grid size-11 shrink-0 cursor-pointer place-items-center aria-disabled:cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#f2c14e] ${className}`,
+        className: `grid size-11 shrink-0 cursor-pointer place-items-center aria-disabled:cursor-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus ${className}`,
       }
     : { role: 'group', className: `grid size-11 shrink-0 place-items-center ${className}` }
   return (
