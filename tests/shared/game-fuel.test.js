@@ -21,8 +21,13 @@ describe('levels', () => {
   })
   it('caps at the max level', () => {
     const top = heroLevel(10 ** 9)
+    expect(MAX_LEVEL).toBe(400)
     expect(top.level).toBe(MAX_LEVEL)
     expect(top.needed).toBe(0)
+    // One XP short of the cap stays at 399, with the last level still to fill.
+    const below = heroLevel(xpForLevel(400) - 1)
+    expect(below.level).toBe(399)
+    expect(below.needed).toBe(xpForLevel(400) - xpForLevel(399))
   })
 })
 

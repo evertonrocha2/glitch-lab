@@ -88,7 +88,8 @@ export function studyLedger({ examDays = [], cases = [], challenges = [], daily,
 // The XP study alone used to give. Only seeds a hero saved before XP was stored (startingXp).
 export const heroXp = (appXp, ledger) => appXp + 12 * ledger.totals.examCorrect + 3 * ledger.totals.examWrong
 
-export const MAX_LEVEL = 60
+// The level cap. The curve keeps its shape all the way up: 60 is about 46k XP, 400 about 1.4M.
+export const MAX_LEVEL = 400
 export const xpForLevel = (n) => (n <= 1 ? 0 : Math.round(30 * (n - 1) ** 1.8))
 
 export function heroLevel(xp) {
