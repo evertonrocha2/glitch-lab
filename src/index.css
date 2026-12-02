@@ -464,10 +464,24 @@
   box-shadow: none;
 }
 
-:is(input, textarea, select).bg-white:focus-visible {
-  outline: 2px solid var(--color-gold);
-  outline-offset: 2px;
-  border-radius: 0;
+/* Typing fields don't take the detached square ring the buttons get: their own edge turns gold with a
+   soft halo, keeping the rounded corner. A hover lifts the edge a little. Unlayered, so it wins over
+   the focus-visible utilities still written on some fields. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select) {
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select):is(.bg-white, .border-ink):hover:not(:disabled, :focus) {
+  border-color: rgb(255 255 255 / 0.28);
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select):focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--color-gold) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-gold) 16%, transparent);
+}
+:is(input, textarea, select):is(.bg-white, .border-ink):focus-visible {
+  border-radius: 6px;
 }
 
 :is(input, textarea).bg-white::placeholder {
