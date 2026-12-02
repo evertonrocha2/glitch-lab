@@ -157,42 +157,6 @@ void main(){
   gl_FragColor = vec4(col, 1.);
 }`
 
-// Portal: an arcane ring turning on the left (where the hero creator's stage stands), violet and
-// steel light swirling through it, gold motes orbiting, a slow fog behind.
-export const PORTAL = `${COMMON}
-void main(){
-  vec2 uv = gl_FragCoord.xy / u_res;
-  vec2 p = (gl_FragCoord.xy - .5*u_res) / u_res.y;
-  float t = u_time;
-  float aspect = u_res.x / u_res.y;
-  vec2 c = vec2((.27 - .5) * aspect, .02);
-  if (aspect < 1.) c = vec2(0., .28);
-  vec2 d = p - c;
-  d.y *= 1.15;
-  float r = length(d);
-  float a = atan(d.y, d.x);
-  float fog = fbm3(p*1.6 + vec2(t*.03, -t*.05));
-  vec3 col = mix(vec3(.065, .07, .105), vec3(.12, .11, .19), fog);
-  float sw = fbm3(vec2(a*1.6 + t*.22 - r*3., r*4. - t*.3));
-  float ring = exp(-pow((r - .34)*9., 2.));
-  col += vec3(.40, .34, .86) * ring * (.3 + .7*sw);
-  col += vec3(.30, .56, .86) * exp(-pow((r - .23)*15., 2.)) * .38 * (.5 + .5*sin(a*6. + t*1.1));
-  col += vec3(.30, .26, .62) * smoothstep(.75, 0., r) * .22;
-  col += vec3(.95, .74, .34) * smoothstep(.24, 0., r) * .1;
-  for (int i = 0; i < 14; i++){
-    float fi = float(i);
-    float ang = fi*.4488 + t*(.14 + .06*hash(vec2(fi, 2.)));
-    float rr = .3 + .12*hash(vec2(fi, 5.)) + .02*sin(t + fi);
-    vec2 m = c + vec2(cos(ang), sin(ang)*.8)*rr;
-    float dd = length(p - m);
-    col += vec3(1., .82, .4) * (smoothstep(.01, .0, dd)*.9 + smoothstep(.05, 0., dd)*.1);
-  }
-  col *= mix(.72, 1., smoothstep(1.2, .3, length((uv - .5)*vec2(1.3, 1.))));
-  float g = hash(gl_FragCoord.xy + fract(t*7.13)*vec2(97.1, 41.3)) - .5;
-  col += g * .03;
-  gl_FragColor = vec4(col, 1.);
-}`
-
 // Abyss: a cave where toxic green mist rolls along the floor, spores drift up, a violet haze hangs
 // above and a few pairs of eyes blink in the dark corners.
 export const ABYSS = `${COMMON}
@@ -243,12 +207,6 @@ export const SHADERS = {
     t0: 18,
     fallback:
       'radial-gradient(70% 38% at 50% 0%, rgba(150, 180, 212, .3), transparent 70%), radial-gradient(60% 70% at 72% 42%, #3c5470 0%, transparent 60%), radial-gradient(50% 60% at 18% 88%, rgba(160, 104, 34, .38) 0%, transparent 60%), linear-gradient(180deg, #222833, #1d222b)',
-  },
-  portal: {
-    fragment: PORTAL,
-    t0: 12,
-    fallback:
-      'radial-gradient(40% 55% at 27% 50%, rgba(102, 86, 220, .35), transparent 70%), radial-gradient(60% 70% at 80% 40%, rgba(60, 70, 120, .3), transparent 70%), linear-gradient(180deg, #14131f, #191c28)',
   },
   abyss: {
     fragment: ABYSS,

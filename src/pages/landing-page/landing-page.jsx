@@ -4,7 +4,6 @@ import Compare from '../../components/landing/compare/compare.jsx'
 import CtaBand from '../../components/landing/cta-band/cta-band.jsx'
 import Faq from '../../components/landing/faq/faq.jsx'
 import Features from '../../components/landing/features/features.jsx'
-import Forge from '../../components/landing/forge/forge.jsx'
 import Hero from '../../components/landing/hero/hero.jsx'
 import HowItWorks from '../../components/landing/how-it-works/how-it-works.jsx'
 import Marquee from '../../components/landing/marquee/marquee.jsx'
@@ -25,7 +24,6 @@ export default function LandingPage() {
         <Marquee />
         <Modes />
         <HowItWorks />
-        <Forge />
         <Bestiary />
         <Compare />
         <Features />

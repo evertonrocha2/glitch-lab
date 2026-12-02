@@ -16,7 +16,6 @@ import { useAuth } from '../../lib/auth/auth-provider.jsx'
 import { localDay } from '../../lib/day.js'
 import { useI18n } from '../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../lib/i18n/labels.js'
-import { readLandingLook } from '../../lib/landing-look.js'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
 
 const DEFAULT_LOOK = { skin: 1, hairStyle: 2, hairColor: 3, eyeStyle: 1, eyeColor: 1, outfit: 0 }
@@ -167,7 +166,6 @@ export default function ArenaPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [best, setBest] = useState(readBest)
-  const [look] = useState(() => readLandingLook() ?? DEFAULT_LOOK)
   const beat = useRef({ current: null, clock: performance.now() }).current
   const prevFoe = useRef(FOES[0].sprite)
   const loading = useRef(false)
@@ -342,7 +340,7 @@ export default function ArenaPage() {
             <Hearts hearts={run.hearts} label={t('arena.hearts', { hearts: run.hearts, max: ARENA_HEARTS })} />
           </div>
           <div className="relative mt-3 overflow-hidden border-2 border-ink">
-            <Stage run={run} beat={beat} prevFoe={prevFoe} look={look} />
+            <Stage run={run} beat={beat} prevFoe={prevFoe} look={DEFAULT_LOOK} />
             {result?.xp ? (
               <p key={run.right} aria-hidden="true" className="arena-pop absolute top-[18%] right-[14%] font-pixel text-xl text-gold [text-shadow:2px_2px_0_#000]">
                 +{result.xp} XP
