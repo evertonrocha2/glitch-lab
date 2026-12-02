@@ -83,7 +83,7 @@ function SkillsBody({ view, actions, runner }) {
         <ol aria-labelledby={loadoutId} className="m-0 flex list-none flex-col gap-1 p-0">
           {slots.map((id, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: slots are positions.
-            <li key={i} className="flex min-h-11 items-center gap-2 border-2 border-[#120c22] bg-[#100c20] py-0.5 pl-1.5 pr-0.5 shadow-[inset_2px_2px_0_#0a0818]">
+            <li key={i} className="flex min-h-11 items-center gap-2 rounded-md border border-white/10 bg-[#100c20] py-0.5 pl-1.5 pr-0.5">
               <Chip tone="ink" aria-hidden="true">
                 {i + 1}
               </Chip>

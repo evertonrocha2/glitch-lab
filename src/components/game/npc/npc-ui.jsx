@@ -46,7 +46,7 @@ export function GoButton({ href, onClick, children }) {
 // A line that warns before something is lost (socketed gems on a sale): a dark ember box, not an alert.
 export function Warning({ children }) {
   return (
-    <p className="m-0 border-2 border-[#0e1116] bg-[#2e1d16] px-2 py-1.5 text-[11px] leading-snug text-[#ffc9a8] shadow-[inset_2px_2px_0_#5a3322]">
+    <p className="m-0 rounded-md border border-white/10 bg-[#2e1d16] px-2 py-1.5 text-[11px] leading-snug text-[#ffc9a8]">
       <span aria-hidden="true" className="mr-1 font-pixel text-[#e07a45]">
         !
       </span>

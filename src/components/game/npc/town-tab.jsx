@@ -109,7 +109,7 @@ function NpcScreen({ id, t, onBack, children }) {
       <Frame className="flex items-center gap-3 p-2" style={{ '--f-hi': `color-mix(in srgb, ${NPCS[id].accent} 55%, #363e4c)` }}>
         <NpcPortrait id={id} scale={3} />
         <div className="flex min-w-0 flex-col gap-1.5">
-          <h3 id={headId} className="m-0 font-pixel text-[14px] font-normal uppercase leading-none tracking-[0.06em] [text-shadow:2px_2px_0_#0e1116]" style={{ color: NPCS[id].accent }}>
+          <h3 id={headId} className="m-0 font-pixel text-[14px] font-normal leading-none tracking-[0.06em]" style={{ color: NPCS[id].accent }}>
             {t(`gameNpc.name.${id}`)}
           </h3>
           <p className="m-0 text-[11px] leading-snug text-[#e8eaee]">{t(`gameNpc.hello.${id}`)}</p>

@@ -2,8 +2,8 @@ import { UI } from './tokens.js'
 
 const clamp = (n, min, max) => Math.min(Math.max(n, min), max)
 
-// A pixel bar (life, mana, XP, power...): ink outline, a sunk track, the fill with a light row on top
-// and a dark row under it, the numbers inside. It is a meter for screen readers.
+// A bar (life, mana, XP, power...): a dark track with a hairline edge, the fill a little lighter on
+// top, the numbers inside in the pixel font. It is a meter for screen readers.
 //
 // Props:
 // - value, max: the amount (clamped to 0..max; a missing or zero max reads as empty).
@@ -25,15 +25,14 @@ export default function Bar({ value, max, label, text, color = UI.gold, segments
       aria-valuemin={0}
       aria-valuemax={top}
       aria-valuetext={text}
-      className={`relative min-w-0 overflow-hidden border-2 border-[#120c22] bg-[#100c20] shadow-[inset_0_2px_0_#0a0818] ${className}`}
+      className={`relative min-w-0 overflow-hidden rounded-[4px] border border-white/10 bg-[#0c0e12] ${className}`}
     >
       <i
         data-part="fill"
-        className="absolute inset-y-0 left-0 block"
+        className="absolute inset-y-0 left-0 block transition-[width] duration-300 motion-reduce:transition-none"
         style={{
           width: `${pct}%`,
-          background: color,
-          boxShadow: `inset 0 2px 0 color-mix(in srgb, ${color} 55%, white), inset 0 -2px 0 color-mix(in srgb, ${color} 60%, black)`,
+          background: `linear-gradient(180deg, color-mix(in srgb, ${color} 80%, white), ${color} 55%)`,
         }}
       />
       {segments > 1 &&

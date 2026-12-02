@@ -166,7 +166,7 @@ export function ItemPopover({ label, anchor, onClose, closeLabel, children }) {
           data-sheet="true"
           className="relative flex max-h-[80dvh] w-full max-w-[560px] flex-col p-1 font-mono text-xs text-[#e9e4ff] shadow-[0_-4px_0_rgba(5,4,12,.45)] focus-visible:outline-none"
         >
-          <header className="flex items-center justify-between gap-2 border-b-2 border-[#0a0818] px-1.5 pb-1.5 pt-1 shadow-[0_2px_0_#3e3170]">
+          <header className="flex items-center justify-between gap-2 border-b border-white/8 px-1.5 pb-1.5 pt-1">
             <i aria-hidden="true" className="ml-1 block h-1 w-10 bg-[#574a96]" />
             <ActionButton onClick={onClose}>{closeLabel}</ActionButton>
           </header>
@@ -187,7 +187,7 @@ export function ItemPopover({ label, anchor, onClose, closeLabel, children }) {
       onKeyDown={onKeyDown}
       data-side={side}
       style={style}
-      className="z-50 flex flex-col p-1 font-mono text-xs text-[#e9e4ff] shadow-[4px_4px_0_rgba(5,4,12,.55)] focus-visible:outline-none"
+      className="z-50 flex flex-col p-1 font-mono text-xs text-[#e9e4ff] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)] focus-visible:outline-none"
     >
       <div className="gw-scroll flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-0.5">{children}</div>
     </Frame>,
@@ -221,7 +221,7 @@ export function ItemTip({ id, item, anchor, equipped, worn = false, hint }) {
       data-side={side}
       tone="raised"
       style={{ ...style, '--f-hi': trim, '--f-lo': `color-mix(in srgb, ${trim} 40%, #0a0818)` }}
-      className="pointer-events-none z-50 flex flex-col gap-1 px-2.5 py-2 font-mono text-[11px] leading-[1.35] text-[#e9e4ff] shadow-[3px_3px_0_rgba(5,4,12,.55)]"
+      className="pointer-events-none z-50 flex flex-col gap-1 px-2.5 py-2 font-mono text-[11px] leading-[1.35] text-[#e9e4ff] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)]"
     >
       <b className="font-pixel text-[11px] font-normal leading-tight" style={{ color }}>
         {text.name(item)}
@@ -241,7 +241,7 @@ export function ItemTip({ id, item, anchor, equipped, worn = false, hint }) {
         </ul>
       )}
       {diffs && (
-        <div className="border-t-2 border-[#0a0818] pt-1 shadow-[inset_0_2px_0_#3e3170]">
+        <div className="border-t border-white/8 pt-1">
           <span className="text-[#a89fd0]">{t('game.item.compare')}</span>
           {diffs.length === 0 ? (
             <span> {t('game.item.same')}</span>

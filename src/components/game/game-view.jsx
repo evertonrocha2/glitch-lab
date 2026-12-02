@@ -874,7 +874,7 @@ function GameScreen({ start, initialView = null, api, onSave, onWorldChange, onN
               aria-expanded={drawer}
               aria-label={drawer ? t('game.view.closePanel') : t('game.view.openPanel')}
               onClick={() => setDrawer((open) => !open)}
-              className="flex min-h-11 cursor-pointer items-center justify-center gap-2.5 font-pixel text-[11px] uppercase tracking-[0.08em] text-[#a89fd0] hover:text-white focus-visible:rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+              className="flex min-h-11 cursor-pointer items-center justify-center gap-2.5 font-pixel text-[11px] tracking-[0.08em] text-[#a89fd0] hover:text-white focus-visible:rounded-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             >
               <Chevron up={!drawer} />
               {t('game.view.panel')}
@@ -1013,7 +1013,7 @@ function StageFrame({ children }) {
   const ref = useRef(null)
   const fullscreen = useFullscreen(ref)
   return (
-    <div ref={ref} className="relative flex items-center justify-center border-2 border-[#120c22] bg-[#05040c] shadow-[-2px_-2px_0_#0a0818,2px_2px_0_#3e3170]">
+    <div ref={ref} className="relative flex items-center justify-center rounded-md border border-white/10 bg-[#05040c] shadow-[-2px_-2px_0_#0a0818,2px_2px_0_#3e3170]">
       {children(fullscreen)}
     </div>
   )
@@ -1114,7 +1114,7 @@ function ResultBanner({ replay, t, counts, onClose }) {
     lines.push(line)
   }
   return (
-    <output className="absolute inset-x-2 top-1/2 flex -translate-y-1/2 flex-col items-center gap-2 border-2 border-[#0a0818] bg-[rgba(16,12,36,0.92)] p-3 text-center font-pixel text-white shadow-[inset_0_0_0_1px_rgba(160,130,255,0.35)]">
+    <output className="absolute inset-x-2 top-1/2 flex -translate-y-1/2 flex-col items-center gap-2 rounded-md border border-white/8 bg-[rgba(16,12,36,0.92)] p-3 text-center font-pixel text-white shadow-[inset_0_0_0_1px_rgba(160,130,255,0.35)]">
       {lines.map((line, i) => (
         <p key={line} className={`m-0 ${i === 0 ? `text-sm font-bold ${fight.won ? 'text-[#ffd76a]' : 'text-[#ff9aa6]'}` : 'text-xs text-[#c3b2ff]'}`}>
           {line}

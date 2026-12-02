@@ -164,7 +164,7 @@ function Combine({ view, actions, runner, text }) {
             })}
           </ul>
           {picked ? (
-            <section aria-label={t('gameNpc.jeweler.preview')} className="flex flex-col gap-1.5 border-2 border-[#0e1116] bg-[#141c26] p-2 shadow-[inset_2px_2px_0_#0e1116,inset_-2px_-2px_0_#2c3a4c]">
+            <section aria-label={t('gameNpc.jeweler.preview')} className="flex flex-col gap-1.5 rounded-md border border-white/10 bg-[#141c26] p-2">
               <p className="m-0 flex flex-wrap items-center gap-1.5 text-[11px]">
                 <span className="text-[#b0b6c1]">
                   {count} × {text.gemName(picked.gem, picked.tier)}

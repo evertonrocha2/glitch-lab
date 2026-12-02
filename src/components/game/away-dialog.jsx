@@ -69,7 +69,7 @@ export default function AwayDialog({ away, studyClaimed, onClose, onStudy }) {
 function Line({ icon, gold = false, children }) {
   return (
     <Frame as="p" tone={gold ? 'gold' : 'raised'} className="m-0 flex items-center gap-2.5 p-2">
-      <span className="grid size-10 shrink-0 place-items-center border-2 border-[#120c22] bg-[#100c20] shadow-[inset_2px_2px_0_#0a0818]">
+      <span className="grid size-10 shrink-0 place-items-center rounded-md border border-white/10 bg-[#100c20]">
         <GameIcon name={icon} size={2} />
       </span>
       <span className="min-w-0">{children}</span>

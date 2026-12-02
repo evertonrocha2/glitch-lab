@@ -105,7 +105,7 @@ export default function QuestsView({ view, actions, runner, text, onTab, studyHr
           )
         })}
       </ul>
-      <p className={`m-0 flex items-center gap-2 border-t-2 border-[#0e1116] pt-2 text-[11px] shadow-[inset_0_2px_0_#2c3340] ${bonus.collected ? 'text-[#6fe39a]' : 'text-[#efe3c2]'}`}>
+      <p className={`m-0 flex items-center gap-2 border-t-2 border-[#0e1116] pt-2 text-[11px] ${bonus.collected ? 'text-[#6fe39a]' : 'text-[#efe3c2]'}`}>
         <GameIcon name="chest" size={1} />
         {bonus.collected
           ? t('gameNpc.quest.bonusDone')

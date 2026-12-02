@@ -3,19 +3,18 @@ import { gemTierOf } from '../../../../shared/game/items.js'
 import { gemColors, iconOf, tierMark } from '../item-tooltip/item-text.js'
 import { RARITY_TRIM, UI } from '../ui/tokens.js'
 
-const CELL = 'relative grid aspect-square w-full min-h-11 min-w-11 place-items-center border-2'
-// A sunk square: dark bevel top-left, light bottom-right, the same as an inset Frame.
-const SUNK = `inset 2px 2px 0 ${UI.bevelDark}, inset -2px -2px 0 #2a2250`
+const CELL = 'relative grid aspect-square w-full min-h-11 min-w-11 place-items-center rounded-md'
+// An empty square: a hairline edge and a faint shade at the top, sunk into the panel.
+const SUNK = `inset 0 1px 0 rgb(0 0 0 / 0.35)`
 
-// The glow inside a filled square: two hard 2px steps of the trim color, stronger for the top
-// rarities. Pixel steps, not a blur, so it stays in the game's look.
+// The glow inside a filled square: a soft light of the trim color, stronger for the top rarities.
 function glowOf(trim, rarity) {
-  const [near, far] = rarity === 'legendary' ? [55, 22] : rarity === 'epic' ? [42, 16] : [30, 12]
-  return `inset 0 0 0 2px color-mix(in srgb, ${trim} ${near}%, transparent), inset 0 0 0 4px color-mix(in srgb, ${trim} ${far}%, transparent)`
+  const near = rarity === 'legendary' ? 55 : rarity === 'epic' ? 42 : 28
+  return `inset 0 0 14px -4px color-mix(in srgb, ${trim} ${near}%, transparent)`
 }
 
-// One item square (bag, forge, the Hero tab's doll): its icon on a flat sunk fill tinted by the
-// rarity trim (the color the hero's gear wears), a 2px trim border and a stepped inner glow. A button,
+// One item square (bag, forge, the Hero tab's doll): its icon on a flat fill tinted by the rarity
+// trim (the color the hero's gear wears), a 2px trim border and a soft inner glow. A button,
 // so the whole grid is keyboard reachable. pressed: aria-pressed for multi-select; selected: the white ring.
 // onPeek(on): the pointer or the keyboard focus came onto the cell (true) or left it (false), for the
 // hover tooltip; a touch never peeks (it has no hover, and its tap opens the popover).
@@ -42,7 +41,7 @@ export default function ItemCell({ item, label, selected = false, pressed, onCli
       disabled={disabled}
       onClick={onClick}
       {...peek}
-      className={`${CELL}${ring} cursor-pointer focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60`}
+      className={`${CELL} border-2${ring} cursor-pointer focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60`}
       style={{ borderColor: trim, backgroundColor: `color-mix(in srgb, ${trim} 10%, ${UI.inset})`, boxShadow: glowOf(trim, item.rarity) }}
     >
       <GameIcon name={iconOf(item)} size={2} />
@@ -72,7 +71,7 @@ function keyboardFocus(element) {
 export function EmptyCell({ label, icon, name }) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }
   return (
-    <span {...a11y} className={`${CELL} border-[#2a2250] bg-[#100c20]`} style={{ boxShadow: SUNK }}>
+    <span {...a11y} className={`${CELL} border border-white/8 bg-[#0f1115]`} style={{ boxShadow: SUNK }}>
       {icon && <GameIcon name={icon} size={2} className={`opacity-20 [filter:brightness(0)_invert(1)] ${name ? '-translate-y-1' : ''}`} />}
       {name && (
         <span aria-hidden="true" className="absolute inset-x-0.5 bottom-1 truncate text-center font-pixel text-[8px] leading-none text-[#9a8fd0]">

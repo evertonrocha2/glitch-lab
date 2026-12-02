@@ -33,7 +33,7 @@ export default function GameLoading({ label }) {
         <BrandLoading
           label={label ?? t('game.view.loading')}
           showLabel
-          className="absolute inset-1.5 border-2 border-[#120c22] !bg-[#0d1017] shadow-[-2px_-2px_0_#0a0818,2px_2px_0_#3e3170] lg:inset-2"
+          className="absolute inset-1.5 rounded-md border border-white/10 !bg-[#0d1017] shadow-[-2px_-2px_0_#0a0818,2px_2px_0_#3e3170] lg:inset-2"
         />
       </Frame>
     </div>

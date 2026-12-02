@@ -266,13 +266,15 @@
   }
 }
 
-/* Glitch World UI kit (src/components/game/ui/frame.jsx): the fill sits behind the children
-   (::before) and the ink outline with its bevel on top of them (::after), both cut to 2px stepped
-   corners. The tone colors come in as --f-bg, --f-hi, --f-lo, --f-ink from tokens.js. */
+/* Glitch World UI kit (src/components/game/ui/frame.jsx), flat like the site: the fill sits behind
+   the children (::before) and a hairline edge on top of them (::after), both with a small radius and a
+   faint light on the top edge. The tone colors come in as --f-bg and --f-hi (the edge) from tokens.js.
+   gw-pill rounds a frame fully (the panel buttons). */
 @layer components {
   .gw-frame {
     position: relative;
     isolation: isolate;
+    border-radius: var(--f-radius, 8px);
   }
 
   .gw-frame::before,
@@ -281,20 +283,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    clip-path: polygon(
-      0 2px,
-      2px 2px,
-      2px 0,
-      calc(100% - 2px) 0,
-      calc(100% - 2px) 2px,
-      100% 2px,
-      100% calc(100% - 2px),
-      calc(100% - 2px) calc(100% - 2px),
-      calc(100% - 2px) 100%,
-      2px 100%,
-      2px calc(100% - 2px),
-      0 calc(100% - 2px)
-    );
+    border-radius: inherit;
   }
 
   .gw-frame::before {
@@ -303,23 +292,48 @@
   }
 
   .gw-frame::after {
-    border: 2px solid var(--f-ink);
-    box-shadow:
-      inset 2px 2px 0 var(--f-hi),
-      inset -2px -2px 0 var(--f-lo);
+    border: 1px solid var(--f-hi);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
   }
 
-  /* A pressed button sinks: the bevel flips. */
-  .gw-frame:is(button, a):not(:disabled):active::after {
+  .gw-pill {
+    --f-radius: 999px;
+  }
+
+  /* The game's small tag: square with notched pixel corners (four 2px shadows in its own color). */
+  .gw-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 2px;
+    padding: 3px 5px 2px;
+    background: var(--chip);
     box-shadow:
-      inset 2px 2px 0 var(--f-lo),
-      inset -2px -2px 0 var(--f-hi);
+      0 -2px 0 0 var(--chip),
+      0 2px 0 0 var(--chip),
+      -2px 0 0 0 var(--chip),
+      2px 0 0 0 var(--chip);
+    font: 400 10px/1 var(--font-pixel);
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+
+  /* A pressed button sinks a pixel. */
+  .gw-frame:is(button, a):not(:disabled) {
+    transition:
+      translate 0.12s ease,
+      filter 0.16s ease;
+  }
+  .gw-frame:is(button, a):not(:disabled):hover {
+    filter: brightness(1.12);
+  }
+  .gw-frame:is(button, a):not(:disabled):active {
+    translate: 0 1px;
   }
 
   .gw-frame:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
-    border-radius: 0;
   }
 }
 

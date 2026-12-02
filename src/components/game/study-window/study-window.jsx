@@ -159,10 +159,10 @@ export default function StudyWindow({ href, minimized, opener, onNavigate, onMin
       as="section"
       tone="panel"
       {...shared}
-      className={`fixed ${LAYER} ${minimized ? 'hidden' : 'flex'} flex-col gap-1 p-1 font-mono text-xs text-[#e9e4ff] shadow-[6px_6px_0_rgba(5,4,12,.55)]`}
+      className={`fixed ${LAYER} ${minimized ? 'hidden' : 'flex'} flex-col gap-1 p-1 font-mono text-xs text-[#e9e4ff] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)]`}
       style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h }}
     >
-      <header className="flex items-center gap-1.5 border-b-2 border-[#0a0818] px-1 pt-1 pb-1.5 shadow-[0_2px_0_#3e3170]">
+      <header className="flex items-center gap-1.5 border-b border-white/8 px-1 pt-1 pb-1.5">
         <button
           ref={bar}
           type="button"
@@ -172,7 +172,7 @@ export default function StudyWindow({ href, minimized, opener, onNavigate, onMin
         >
           <Grip />
           <GameIcon name="book" size={1} />
-          <span className="font-pixel text-[13px] uppercase leading-none tracking-[0.06em] text-[#f2c14e] [text-shadow:2px_2px_0_#120c22]">
+          <span className="font-pixel text-[13px] leading-none tracking-[0.06em] text-[#f2c14e]">
             {title}
           </span>
           <Chip tone="ok" className="ml-1 hidden truncate min-[1280px]:inline-flex">
@@ -201,11 +201,11 @@ export default function StudyWindow({ href, minimized, opener, onNavigate, onMin
       className={`fixed inset-x-0 bottom-0 ${LAYER} ${minimized ? 'hidden' : 'flex'} h-[75dvh] flex-col gap-1 px-1.5 pb-1.5 font-mono text-xs text-[#e9e4ff] shadow-[0_-4px_0_rgba(5,4,12,.45)]`}
     >
       <button ref={bar} type="button" aria-label={t('studyWindow.handle')} onClick={onMinimize} className={`flex min-h-9 shrink-0 cursor-pointer items-center justify-center ${FOCUS_RING}`}>
-        <i aria-hidden="true" className="block h-1.5 w-14 border-2 border-[#0a0818] bg-[#574a96]" />
+        <i aria-hidden="true" className="block h-1.5 w-14 rounded-md border border-white/8 bg-[#574a96]" />
       </button>
       <header className="flex items-center gap-1.5 px-1 pb-1">
         <GameIcon name="book" size={1} />
-        <span className="font-pixel text-[12px] uppercase leading-none tracking-[0.06em] text-[#f2c14e]">
+        <span className="font-pixel text-[12px] leading-none tracking-[0.06em] text-[#f2c14e]">
           {title}
         </span>
         <span className="ml-auto flex min-w-0 items-center gap-1.5">
@@ -264,11 +264,11 @@ function Pill({ ref, title, t, onRestore, onClose }) {
   return (
     <Frame
       tone="gold"
-      className={`fixed right-3 ${LAYER} flex items-center gap-1 p-1 shadow-[4px_4px_0_rgba(5,4,12,.55)]`}
+      className={`fixed right-3 ${LAYER} flex items-center gap-1 p-1 shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)]`}
       style={{ bottom: 'calc(var(--dock-h, 0px) + 12px)' }}
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <button ref={ref} type="button" aria-label={t('studyWindow.restore')} onClick={onRestore} className={`flex min-h-10 cursor-pointer items-center gap-2 px-2 font-pixel text-[11px] uppercase text-[#f2c14e] hover:text-white ${FOCUS_RING}`}>
+      <button ref={ref} type="button" aria-label={t('studyWindow.restore')} onClick={onRestore} className={`flex min-h-10 cursor-pointer items-center gap-2 px-2 font-pixel text-[11px] text-[#f2c14e] hover:text-white ${FOCUS_RING}`}>
         <GameIcon name="book" size={1} />
         {title}
       </button>

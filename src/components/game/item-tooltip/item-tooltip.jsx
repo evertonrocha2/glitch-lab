@@ -24,8 +24,8 @@ export default function ItemTooltip({ item, equipped, worn = [], className = '' 
       className={`px-3 py-2.5 font-mono text-[11px] leading-[1.4] text-[#e9e4ff] ${className}`}
       style={{ '--f-hi': colors.border, '--f-lo': `color-mix(in srgb, ${colors.border} 40%, #0a0818)` }}
     >
-      <div className="mb-2 flex items-center gap-2.5 border-b-2 border-[#0a0818] pb-2 shadow-[0_2px_0_#3e3170]">
-        <span className="grid size-10 shrink-0 place-items-center border-2 border-[#120c22] bg-[#100c20] shadow-[inset_2px_2px_0_#0a0818]">
+      <div className="mb-2 flex items-center gap-2.5 border-b border-white/8 pb-2">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md border border-white/10 bg-[#100c20]">
           <GameIcon name={iconOf(item)} size={2} />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
@@ -95,14 +95,14 @@ function GearBody({ item, equipped, worn, text }) {
               <li key={at} className="flex items-center gap-1.5">
                 {socketed ? (
                 <>
-                  <span className="grid size-[22px] place-items-center border-2 border-[#4fd1c5] bg-[#0b1f2a]">
+                  <span className="grid size-[22px] place-items-center rounded-md border border-[#4fd1c5]/60 bg-[#0b1f2a]">
                     <GameIcon name="gem" size={1} />
                   </span>
                   {t('game.item.socketGem', { gem: socketed.name, line: socketed.line })}
                 </>
               ) : (
                 <>
-                  <span aria-hidden="true" className="size-[22px] border-2 border-[#2a2250] bg-[#100c20] shadow-[inset_2px_2px_0_#0a0818]" />
+                  <span aria-hidden="true" className="size-[22px] rounded-md border border-white/10 bg-[#100c20]" />
                   {t('game.item.socketEmpty')}
                 </>
               )}
@@ -117,7 +117,7 @@ function GearBody({ item, equipped, worn, text }) {
       {unique && <p className="m-0 mb-1.5 text-[#ffb347]">{text.effect(unique.effect)}</p>}
 
       {diffs && (
-        <p className="m-0 border-t-2 border-[#0a0818] pt-1.5 shadow-[inset_0_2px_0_#3e3170]">
+        <p className="m-0 border-t border-white/8 pt-1.5">
           <span className="text-[#a89fd0]">{t('game.item.compare')}</span>{' '}
           {diffs.length === 0
             ? t('game.item.same')

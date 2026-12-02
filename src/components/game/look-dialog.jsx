@@ -114,10 +114,10 @@ export default function LookDialog({ look, gear, first = false, onSave, onClose,
         aria-describedby={introId}
         tabIndex={-1}
         onKeyDown={onKeyDown}
-        className="relative flex max-h-[calc(100dvh-16px)] w-[min(940px,100%)] flex-col p-1 font-mono text-xs text-[#e9e4ff] shadow-[6px_6px_0_rgba(0,0,0,.5)] focus-visible:outline-none"
+        className="relative flex max-h-[calc(100dvh-16px)] w-[min(940px,100%)] flex-col p-1 font-mono text-xs text-[#e9e4ff] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)] focus-visible:outline-none"
       >
-        <header className="flex flex-col gap-1 border-b-2 border-[#0a0818] px-3 pb-2.5 pt-3 shadow-[0_2px_0_#3e3170]">
-          <h2 id={titleId} className="m-0 font-pixel text-[17px] font-normal uppercase leading-none tracking-[0.06em] text-[#f2c14e] [text-shadow:2px_2px_0_#120c22]">
+        <header className="flex flex-col gap-1 border-b border-white/8 px-3 pb-2.5 pt-3">
+          <h2 id={titleId} className="m-0 font-pixel text-[17px] font-normal leading-none tracking-[0.06em] text-[#f2c14e]">
             {first ? t('game.look.titleFirst') : t('game.look.title')}
           </h2>
           <p id={introId} className="m-0 text-[11px] leading-snug text-[#a89fd0]">
@@ -143,7 +143,7 @@ export default function LookDialog({ look, gear, first = false, onSave, onClose,
 
         <footer className="flex flex-col gap-2 border-t-2 border-[#3e3170] px-2 pb-1.5 pt-2.5 shadow-[0_-2px_0_#0a0818]">
           {notice?.kind === 'error' && (
-            <p role="alert" className="m-0 border-2 border-[#120c22] bg-[#2e0f1a] px-2 py-1.5 text-[11px] text-[#ffd3d9]">
+            <p role="alert" className="m-0 rounded-md border border-white/10 bg-[#2e0f1a] px-2 py-1.5 text-[11px] text-[#ffd3d9]">
               {notice.text}
             </p>
           )}
@@ -235,10 +235,8 @@ function GearSwitch({ on, onChange, label }) {
       onClick={() => onChange(!on)}
       className={`flex min-h-11 cursor-pointer items-center gap-2.5 px-1 font-pixel text-[11px] text-[#e9e4ff] hover:text-white ${FOCUS_RING}`}
     >
-      <span aria-hidden="true" className={`relative block h-4 w-8 border-2 border-[#120c22] ${on ? 'bg-[#3a2c10]' : 'bg-[#100c20]'}`}>
-        <span
-          className={`absolute top-0 block size-3 ${on ? 'left-4 bg-[#f2c14e] shadow-[inset_-2px_-2px_0_#9a6a1c]' : 'left-0 bg-[#6a5bb0] shadow-[inset_-2px_-2px_0_#3e3170]'}`}
-        />
+      <span aria-hidden="true" className={`relative block h-5 w-9 rounded-full border border-white/12 transition-colors ${on ? 'bg-[#3a2c10]' : 'bg-[#0f1115]'}`}>
+        <span className={`absolute top-0.5 block size-3.5 rounded-full transition-[left] motion-reduce:transition-none ${on ? 'left-[18px] bg-[#f2c14e]' : 'left-0.5 bg-[#6b7587]'}`} />
       </span>
       {label}
     </button>
@@ -297,7 +295,7 @@ function Swatch({ ramp, radio, name }) {
       <input {...radio} aria-label={name} className="sr-only" />
       <span
         aria-hidden="true"
-        className="block size-8 border-2 border-[#120c22]"
+        className="block size-8 rounded-md border border-white/10"
         style={{
           background: light,
           boxShadow: `inset 2px 2px 0 ${hi}, inset -2px -2px 0 ${shadow}, inset -4px -4px 0 ${mid}${radio.checked ? ', 0 0 0 2px #f2c14e' : ''}`,
@@ -336,7 +334,7 @@ function KitButton({ primary = false, onClick, disabled, children }) {
       onClick={onClick}
       disabled={disabled}
       style={primary ? { '--f-bg': '#f2c14e', '--f-hi': '#fff1b0', '--f-lo': '#9a6a1c' } : undefined}
-      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 font-pixel text-[11px] uppercase leading-none tracking-[0.06em] disabled:cursor-not-allowed disabled:opacity-60 ${primary ? 'text-[#120c22]' : 'text-[#e9e4ff] hover:text-white'}`}
+      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 px-4 font-pixel text-[11px] leading-none tracking-[0.06em] disabled:cursor-not-allowed disabled:opacity-60 ${primary ? 'text-[#120c22]' : 'text-[#e9e4ff] hover:text-white'}`}
     >
       {children}
     </Frame>
@@ -346,8 +344,8 @@ function KitButton({ primary = false, onClick, disabled, children }) {
 // A pixel die for the random button: a bone tile with three pips on the diagonal.
 function Die() {
   return (
-    <span aria-hidden="true" className="relative block size-3.5 border-2 border-[#120c22] bg-[#e9e4ff]">
-      <i className="absolute left-px top-px block size-0.5 bg-[#120c22] shadow-[3px_3px_0_#120c22,6px_6px_0_#120c22]" />
+    <span aria-hidden="true" className="relative block size-3.5 rounded-md border border-white/10 bg-[#e9e4ff]">
+      <i className="absolute left-px top-px block size-0.5 bg-[#120c22] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)]" />
     </span>
   )
 }

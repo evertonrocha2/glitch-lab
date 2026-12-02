@@ -162,10 +162,10 @@ export default function GamePanel({ view, tab = 'hero', onTab, npc: npcProp, onN
       </div>
 
       <Frame tone="inset" className={`flex min-w-0 flex-col p-1 ${fill ? 'min-h-0 flex-1' : ''}`}>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b-2 border-[#0a0818] px-1.5 pb-2 pt-1.5 shadow-[0_2px_0_#2a2250]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-white/8 px-1.5 pb-2 pt-1.5 shadow-[0_2px_0_#2a2250]">
           <ul aria-label={t('game.cur.wallet')} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {WALLET.map(({ field, icon }) => (
-              <li key={field} className="flex items-center gap-1 border-2 border-[#120c22] bg-[#1b1433] py-0.5 pl-1 pr-1.5 shadow-[inset_2px_2px_0_#2e2560]">
+              <li key={field} className="flex items-center gap-1 rounded-md border border-white/10 bg-[#1b1433] py-0.5 pl-1 pr-1.5">
                 <GameIcon name={icon} size={1} label={t(`game.cur.${field}`)} />
                 <b className="font-pixel text-[11px] font-normal text-white">{fmt.format(view.hero[field] ?? 0)}</b>
               </li>

@@ -40,7 +40,7 @@ export default function AlchemistView({ view, actions, runner, text }) {
         ) : (
           <ul aria-labelledby={activeId} className="m-0 flex list-none flex-wrap gap-1.5 p-0">
             {active.map((each) => (
-              <li key={each.type} className="flex items-center gap-1.5 border-2 border-[#0e1116] bg-[#1a2a1f] py-1 pl-1 pr-2 shadow-[inset_2px_2px_0_#2f4a35]">
+              <li key={each.type} className="flex items-center gap-1.5 rounded-md border border-white/10 bg-[#1a2a1f] py-1 pl-1 pr-2">
                 <GameIcon name={`elixir-${each.type}`} size={1} />
                 <b className="font-pixel text-[10px] font-normal text-[#cfe8c9]">{name(each.type)}</b>
                 <span className="font-pixel text-[10px] text-[#8fbf8a]">{t('gameNpc.alchemist.left', { time: countdown(each.left) })}</span>

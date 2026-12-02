@@ -1,8 +1,8 @@
 import { TONES, UI } from './tokens.js'
 
-// The game's box: a 2px ink outline with stepped corners and a 2px bevel (light top-left, dark
-// bottom-right; inset swaps them). The fill and the outline are drawn by ::before / ::after
-// (`.gw-frame` in src/index.css), so children are never clipped and the outline stays on top.
+// The game's box: a flat fill with a hairline edge and a small radius, like the site's panels. The
+// fill and the edge are drawn by ::before / ::after (`.gw-frame` in src/index.css), so children are
+// never clipped and the edge stays on top. `--f-hi` tints the edge (a branch or rarity color).
 //
 // Props:
 // - as: the element to render ('div' by default; 'button', 'section', 'li'...).
@@ -20,33 +20,35 @@ export default function Frame({ as: Tag = 'div', tone = 'panel', className = '',
   )
 }
 
+// Each tone: the tag's color (--chip) and its text.
 const CHIP = {
-  gold: 'bg-[#f2c14e] text-[#120c22]',
-  danger: 'bg-[#ff5a6e] text-white',
-  ok: 'bg-[#6fe39a] text-[#120c22]',
-  muted: 'bg-[#2a2250] text-[#e9e4ff]',
-  ink: 'bg-[#120c22] text-[#e9e4ff]',
+  gold: { '--chip': '#f2c14e', color: '#2a1606' },
+  danger: { '--chip': '#ff5a6e', color: '#ffffff' },
+  ok: { '--chip': '#6fe39a', color: '#0e1a12' },
+  muted: { '--chip': '#2a3040', color: '#e8eaee' },
+  ink: { '--chip': '#0f1115', color: '#e8eaee' },
 }
 
-// A small pixel tag: a key hint, a count badge, a level. tone: 'gold' | 'danger' | 'ok' | 'muted' | 'ink'.
-export function Chip({ tone = 'muted', className = '', children, ...rest }) {
+// A small pixel tag (a key hint, a count badge, a level), with notched pixel corners like the
+// landing's element tags (`.gw-chip` in src/index.css). tone: 'gold' | 'danger' | 'ok' | 'muted' | 'ink'.
+export function Chip({ tone = 'muted', className = '', style, children, ...rest }) {
   return (
-    <span className={`inline-flex items-center border-2 border-[#120c22] px-1 py-px font-pixel text-[9px] font-bold leading-none ${CHIP[tone] ?? CHIP.muted} ${className}`} {...rest}>
+    <span className={`gw-chip ${className}`} style={{ ...(CHIP[tone] ?? CHIP.muted), ...style }} {...rest}>
       {children}
     </span>
   )
 }
 
-// A block heading inside a panel: pixel caps in gold-muted, with a bevelled rule running to the
-// right edge. level: the heading level (3 by default). id: for aria-labelledby.
+// A block heading inside a panel: the pixel font in normal case, with a hairline running to the right
+// edge. level: the heading level (3 by default). id: for aria-labelledby.
 export function SectionTitle({ level = 3, id, className = '', children }) {
   const Heading = `h${level}`
   return (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <Heading id={id} className="m-0 shrink-0 font-pixel text-[10px] font-normal uppercase tracking-[0.08em] text-[#d8b45a]">
+    <div className={`flex items-center gap-2.5 ${className}`}>
+      <Heading id={id} className="m-0 shrink-0 font-pixel text-[13px] font-normal leading-none text-[#c9cfd8]">
         {children}
       </Heading>
-      <i aria-hidden="true" className="block h-1 min-w-4 flex-1 border-y-2 border-t-[#0a0818] border-b-[#3e3170]" />
+      <i aria-hidden="true" className="block h-px min-w-4 flex-1 bg-white/8" />
     </div>
   )
 }

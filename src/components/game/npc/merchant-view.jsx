@@ -103,7 +103,7 @@ function Stock({ view, actions, runner, text }) {
           })}
         </ul>
       )}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t-2 border-[#0e1116] pt-2 shadow-[inset_0_2px_0_#2c3340]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t-2 border-[#0e1116] pt-2">
         <ActionButton busy={runner.busy} why={rerollWhy} onClick={() => runner.run(() => actions.rerollMarket(market.tier), () => t('gameNpc.merchant.rerolled'))}>
           {t('gameNpc.merchant.reroll', { fragments: text.number(market.reroll.fragments) })}
         </ActionButton>

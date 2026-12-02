@@ -401,7 +401,7 @@ function TalentCard({ node, icon, state, why, requirement, busy, text, headingRe
       className="p-2.5"
       style={{ '--f-hi': color, '--f-lo': `color-mix(in srgb, ${color} 40%, #0a0818)` }}
     >
-      <div className="mb-2 flex items-center gap-2 border-b-2 border-[#0a0818] pb-2 shadow-[0_2px_0_#3e3170]">
+      <div className="mb-2 flex items-center gap-2 border-b border-white/8 pb-2">
         <GameIcon name={icon ?? node.icon} size={node.kind === 'keystone' ? 2 : 1} />
         <div className="flex min-w-0 flex-col gap-1">
           <h3 id={titleId} ref={headingRef} tabIndex={-1} className="m-0 font-pixel text-[12px] font-normal leading-tight text-white focus-visible:outline-2 focus-visible:outline-focus">
@@ -451,7 +451,7 @@ function SocketPicker({ taken, held, socketed, bag, busy, text, onPut, onRemove 
   // One row per kind: copies of a gem are the same choice.
   const kinds = [...new Map(bag.map((gem) => [gem.support, gem])).values()]
   return (
-    <div className="mt-2 flex flex-col gap-1.5 border-t-2 border-[#0a0818] pt-2 shadow-[inset_0_2px_0_#3e3170]">
+    <div className="mt-2 flex flex-col gap-1.5 border-t border-white/8 pt-2">
       <p className="m-0 flex items-center gap-2 text-white">
         <SocketSlot support={held?.support} />
         {held ? t('game.tree.socket.holds', { gem: name(held) }) : t('game.tree.socket.empty')}
@@ -475,7 +475,7 @@ function SocketPicker({ taken, held, socketed, bag, busy, text, onPut, onRemove 
           ) : (
             <ul aria-labelledby={listId} className="m-0 flex list-none flex-col gap-1.5 p-0">
               {kinds.map((gem) => (
-                <li key={gem.support} className="flex items-start gap-2 border-2 border-[#120c22] bg-[#100c20] p-1.5 shadow-[inset_2px_2px_0_#0a0818]">
+                <li key={gem.support} className="flex items-start gap-2 rounded-md border border-white/10 bg-[#100c20] p-1.5">
                   <GameIcon name={supportIcon(gem.support)} size={1} className="mt-0.5" />
                   <span className="flex min-w-0 flex-1 flex-col gap-1">
                     <b className="font-pixel text-[10px] font-normal leading-tight" style={{ color: supportColor(gem.support) }}>
