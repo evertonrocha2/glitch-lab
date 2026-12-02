@@ -113,12 +113,13 @@
       0 0 24px -6px rgb(242 193 78 / 0.45);
   }
 
-  /* Buttons: a raised pixel slab that lifts on hover and sinks when pressed. */
+  /* Buttons: flat, rounded, in plain text. They lift a little on hover and settle when pressed;
+     the pixel art lives in the scenes, not on the controls. */
   .lp-btn {
-    --bg: var(--lp-raised);
-    --hi: var(--lp-line-hi);
-    --lo: var(--lp-void);
+    --bg: rgb(255 255 255 / 0.06);
+    --line: rgb(255 255 255 / 0.14);
     --fg: var(--lp-text);
+    --glow: transparent;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -127,44 +128,36 @@
     justify-content: center;
     gap: 10px;
     min-height: 48px;
-    padding: 14px 22px 13px;
-    border: 2px solid var(--lp-void);
+    padding: 12px 22px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
     background: var(--bg);
     color: var(--fg);
-    font: 15px/1 var(--font-pixel);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 15px/1 var(--font-sans);
+    letter-spacing: 0;
     text-decoration: none;
     white-space: nowrap;
-    box-shadow:
-      inset 2px 2px 0 var(--hi),
-      inset -3px -3px 0 var(--lo),
-      0 4px 0 0 var(--lp-void);
     transition:
       transform 0.16s var(--lp-ease),
-      box-shadow 0.16s var(--lp-ease);
+      box-shadow 0.2s var(--lp-ease),
+      background-color 0.15s,
+      border-color 0.15s;
   }
   .lp-btn:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      inset 2px 2px 0 var(--hi),
-      inset -3px -3px 0 var(--lo),
-      0 6px 0 0 var(--lp-void),
-      0 0 28px -4px var(--glow, transparent);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 30px -10px var(--glow);
   }
   .lp-btn:active {
-    transform: translateY(2px);
-    box-shadow:
-      inset 2px 2px 0 var(--lo),
-      inset -2px -2px 0 var(--hi),
-      0 2px 0 0 var(--lp-void);
+    transform: translateY(0) scale(0.98);
   }
   .lp-btn-gold {
-    --bg: linear-gradient(180deg, #ffd56e, var(--lp-gold) 55%, #e0a83a);
-    --hi: var(--lp-gold-hi);
-    --lo: var(--lp-gold-dark);
+    --bg: var(--lp-gold);
+    --line: transparent;
     --fg: #2a1606;
-    --glow: rgb(242 193 78 / 0.7);
+    --glow: rgb(242 193 78 / 0.65);
+  }
+  .lp-btn-gold:hover {
+    --bg: #f6cd66;
   }
   /* A slow shine across the gold button. */
   .lp-btn-gold::after {
@@ -173,33 +166,34 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 48%, transparent 60%);
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 48%, transparent 60%);
     transform: translateX(-120%);
     animation: lp-sweep 4.2s 1.2s var(--lp-ease) infinite;
   }
   .lp-btn-ghost {
-    --bg: rgb(41 48 60 / 0.72);
-    --hi: rgb(255 255 255 / 0.16);
-    --lo: rgb(0 0 0 / 0.5);
-    --glow: rgb(111 155 198 / 0.4);
-    backdrop-filter: blur(6px);
+    --bg: rgb(23 28 37 / 0.55);
+    --glow: rgb(111 155 198 / 0.35);
+    backdrop-filter: blur(8px);
+  }
+  .lp-btn-ghost:hover {
+    --bg: rgb(255 255 255 / 0.09);
+    --line: rgb(255 255 255 / 0.24);
   }
   /* A button in the card's rarity color: dark slab, colored rim, fills in on hover. */
   .lp-btn-rarity {
-    --bg: color-mix(in srgb, var(--rc) 14%, var(--lp-inset));
-    --hi: color-mix(in srgb, var(--rc) 70%, transparent);
-    --lo: color-mix(in srgb, var(--rc2) 45%, #000);
+    --bg: color-mix(in srgb, var(--rc) 12%, transparent);
+    --line: color-mix(in srgb, var(--rc) 40%, transparent);
     --fg: var(--rc);
-    --glow: color-mix(in srgb, var(--rc) 60%, transparent);
+    --glow: color-mix(in srgb, var(--rc) 55%, transparent);
     transform: translateZ(20px);
   }
   .lp-btn-rarity:hover {
     --bg: var(--rc);
     --fg: #12151b;
-    transform: translateZ(20px) translateY(-2px);
+    transform: translateZ(20px) translateY(-1px);
   }
   .lp-btn-rarity:active {
-    transform: translateZ(20px) translateY(2px);
+    transform: translateZ(20px) scale(0.98);
   }
   .lp-btn-rarity > svg {
     transition: translate 0.2s var(--lp-ease);
@@ -209,8 +203,8 @@
   }
   .lp-btn-sm {
     min-height: 40px;
-    padding: 10px 14px 9px;
-    font-size: 13px;
+    padding: 9px 14px;
+    font-size: 14px;
   }
 
   /* Hero scrim: darker behind the copy, open behind the hero card, fading into the page below. */
@@ -561,62 +555,78 @@
     animation: lp-marquee 48s linear infinite;
   }
 
-  /* The battle's answers: raised slabs that sink when pressed, green when right, red when wrong. */
-  .lp-answer {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    color: var(--lp-text);
-    background: var(--lp-raised);
-    border: 2px solid var(--lp-void);
+  /* The battle card: a quiet glass panel around the pixel scene, so the art is the only "game" part. */
+  .lp-glass {
+    background: rgb(17 21 29 / 0.74);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 16px;
     box-shadow:
-      inset 2px 2px 0 var(--lp-line-hi),
-      inset -2px -2px 0 #151920,
-      0 3px 0 0 var(--lp-void);
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 30px 80px -28px rgb(0 0 0 / 0.85);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+  /* An answer: a flat row that lights up on hover and turns green or red once answered. */
+  .lp-choice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 12px 8px 8px;
+    text-align: left;
+    font-size: 15px;
+    color: var(--lp-text);
+    background: rgb(255 255 255 / 0.03);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 10px;
     cursor: pointer;
     transition:
-      transform 0.12s var(--lp-ease),
       background-color 0.15s,
-      box-shadow 0.12s;
+      border-color 0.15s,
+      transform 0.12s var(--lp-ease),
+      opacity 0.2s;
   }
-  .lp-answer:hover:not(:disabled) {
-    background: #353e4e;
-    transform: translateY(-2px);
-    box-shadow:
-      inset 2px 2px 0 var(--lp-arcane-hi),
-      inset -2px -2px 0 #151920,
-      0 5px 0 0 var(--lp-void),
-      0 0 18px -4px rgb(111 155 198 / 0.6);
+  .lp-choice:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.07);
+    border-color: rgb(255 255 255 / 0.18);
   }
-  .lp-answer:active:not(:disabled),
-  .lp-answer[data-state="press"] {
-    transform: translateY(2px);
-    box-shadow:
-      inset 2px 2px 0 #151920,
-      inset -2px -2px 0 var(--lp-line-hi),
-      0 1px 0 0 var(--lp-void);
+  .lp-choice:active:not(:disabled),
+  .lp-choice[data-state="press"] {
+    transform: scale(0.985);
+    background: rgb(255 255 255 / 0.09);
   }
-  .lp-answer:disabled {
+  .lp-choice:disabled {
     cursor: default;
   }
-  .lp-answer[data-state="right"] {
-    color: #d9ffe6;
-    background: #1c4a30;
-    box-shadow:
-      inset 2px 2px 0 #2fae5f,
-      inset -2px -2px 0 #0f3e22,
-      0 0 22px -4px rgb(111 227 154 / 0.7);
+  .lp-choice[data-state="right"] {
+    background: rgb(111 227 154 / 0.1);
+    border-color: rgb(111 227 154 / 0.45);
   }
-  .lp-answer[data-state="wrong"] {
-    color: #ffd3d9;
-    background: #4a1c26;
-    box-shadow:
-      inset 2px 2px 0 #c43a4a,
-      inset -2px -2px 0 #2a0d14;
+  .lp-choice[data-state="wrong"] {
+    background: rgb(255 90 110 / 0.1);
+    border-color: rgb(255 90 110 / 0.45);
   }
-  .lp-answer[data-state="idle"]:disabled {
-    opacity: 0.55;
+  .lp-choice[data-state="idle"]:disabled {
+    opacity: 0.45;
+  }
+  .lp-choice-key {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--lp-muted);
+    background: rgb(255 255 255 / 0.06);
+    border-radius: 7px;
+  }
+  .lp-choice[data-state="right"] .lp-choice-key {
+    color: #12151b;
+    background: #6fe39a;
+  }
+  .lp-choice[data-state="wrong"] .lp-choice-key {
+    color: #12151b;
+    background: #ff5a6e;
   }
 
   /* A miss flashes the arena red. */
@@ -649,7 +659,7 @@
     .lp-levelup {
       animation: none;
     }
-    .lp-answer {
+    .lp-choice {
       transition: none;
     }
   }

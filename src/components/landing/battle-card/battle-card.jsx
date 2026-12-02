@@ -136,24 +136,9 @@ export default function BattleCard() {
 
   return (
     <aside ref={box} aria-label={t('landing.v3.battle.label')} className="w-full max-w-[440px] justify-self-start lg:justify-self-end">
-      <div className="lp-frame lp-battle bg-[rgb(28_33_44/0.82)] p-3.5 backdrop-blur-md sm:p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate font-pixel text-lg leading-none text-(--lp-text)">{foeName}</p>
-            <div aria-label={t('landing.v3.battle.foeHp', { foe: foeName, hp: foeHp, max: foe.hp })} role="img" className="mt-2 flex gap-1">
-              {Array.from({ length: foe.hp }, (_, i) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: hp pips never move.
-                <i key={i} className={`block h-2.5 w-6 transition-colors duration-300 border border-(--lp-void) ${i < foeHp ? 'bg-(--lp-danger) shadow-[inset_0_1px_0_rgb(255_255_255/0.35)]' : 'bg-(--lp-inset)'}`} />
-              ))}
-            </div>
-          </div>
-          <span className="shrink-0 bg-(--lp-gold) px-[7px] pt-[5px] pb-1 font-pixel text-sm leading-none text-[#2a1606] shadow-[inset_-2px_-2px_0_var(--lp-gold-dark),inset_2px_2px_0_var(--lp-gold-hi)]">
-            {t('landing.v2.card.level', { n: shown.level })}
-          </span>
-        </div>
-
-        <div ref={stage} className="lp-inset relative mt-3 overflow-hidden">
-          {result?.outcome === 'miss' ? <span key={result.n} aria-hidden="true" className="lp-flash-red absolute inset-0 z-1" /> : null}
+      <div className="lp-glass p-2.5 sm:p-3">
+        {/* The fight: the pixel scene, with the monster and the level laid over its top edge. */}
+        <div ref={stage} className="relative overflow-hidden rounded-[10px]">
           <canvas
             ref={canvasRef}
             width={W}
@@ -163,64 +148,69 @@ export default function BattleCard() {
             className="block aspect-[8/5] w-full"
             style={{ imageRendering: 'pixelated' }}
           />
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 bg-linear-to-b from-[rgb(8_10_16/0.7)] to-transparent px-3.5 pt-3 pb-6">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-white">{foeName}</p>
+              <div
+                role="img"
+                aria-label={t('landing.v3.battle.foeHp', { foe: foeName, hp: foeHp, max: foe.hp })}
+                className="mt-1.5 h-1 w-24 overflow-hidden rounded-full bg-white/15"
+              >
+                <i className="block h-full rounded-full bg-[#ff5a6e] transition-[width] duration-500" style={{ width: `${(foeHp / foe.hp) * 100}%` }} />
+              </div>
+            </div>
+            <span className="shrink-0 rounded-full bg-white/12 px-2.5 py-1 text-xs font-medium text-white/90 tabular-nums backdrop-blur-sm">
+              {t('landing.v2.card.level', { n: shown.level })}
+            </span>
+          </div>
+          {result?.outcome === 'miss' ? <span key={result.n} aria-hidden="true" className="lp-flash-red absolute inset-0" /> : null}
           {result && result.outcome !== 'miss' ? (
-            <p aria-hidden="true" data-go="" className="lp-pop absolute top-[18%] right-[14%] font-pixel text-xl text-(--lp-gold) [text-shadow:2px_2px_0_var(--lp-void)]">
+            <p aria-hidden="true" data-go="" className="lp-pop absolute top-[34%] right-[12%] text-lg font-semibold text-(--lp-gold) tabular-nums [text-shadow:0_2px_12px_rgb(0_0_0/0.8)]">
               +{result.gained} XP
             </p>
           ) : null}
-          {result?.outcome === 'miss' ? (
-            <p aria-hidden="true" data-go="" className="lp-pop absolute top-[22%] left-[16%] font-pixel text-xl text-(--lp-danger) [text-shadow:2px_2px_0_var(--lp-void)]">
-              -18
-            </p>
-          ) : null}
           {result?.levelUp ? (
-            <p aria-hidden="true" className="lp-levelup absolute inset-x-0 top-[38%] text-center font-pixel text-2xl text-(--lp-gold-hi) [text-shadow:0_0_18px_rgb(242_193_78/0.8),2px_2px_0_var(--lp-void)]">
+            <p aria-hidden="true" className="lp-levelup absolute inset-x-0 top-[44%] mx-auto w-fit rounded-full bg-(--lp-gold) px-3 py-1 text-sm font-semibold text-[#2a1606]">
               {t('landing.v3.battle.levelUp')}
             </p>
           ) : null}
         </div>
 
-        <fieldset className="mt-3">
-          <legend className="flex w-full items-center gap-2 font-medium leading-snug text-(--lp-text)">
-            <span className="shrink-0 border border-(--lp-line) px-1.5 py-[3px] font-mono text-[11px] leading-none tracking-[0.04em] text-(--lp-arcane-hi)">
-              {question.subject}
-            </span>
-            <span className="min-w-0">{question.q}</span>
+        <fieldset className="px-1.5 pt-4">
+          <legend className="block w-full px-1.5">
+            <span className="block text-xs font-medium text-(--lp-arcane-hi)">{question.subject}</span>
+            <span className="mt-1 block text-[17px] leading-snug font-medium text-white">{question.q}</span>
           </legend>
-          <div className="mt-2.5 grid grid-cols-3 gap-2">
+          <div className="mt-3 grid gap-1.5">
             {question.options.map((option, i) => {
               const right = i === question.answer
               const state = result ? (right ? 'right' : i === result.choice ? 'wrong' : 'idle') : auto === i ? 'press' : 'idle'
               return (
-                <button
-                  key={`${battle.q}-${option}`}
-                  type="button"
-                  disabled={Boolean(result)}
-                  onClick={() => choose(i, true)}
-                  data-state={state}
-                  className="lp-answer min-h-11 px-2 py-2 font-mono text-[13px] leading-tight"
-                >
-                  {state === 'right' && <PixelGlyph name="tick" className="mr-1.5 size-3" />}
-                  {option}
+                <button key={`${battle.q}-${option}`} type="button" disabled={Boolean(result)} onClick={() => choose(i, true)} data-state={state} className="lp-choice">
+                  <span aria-hidden="true" className="lp-choice-key">
+                    {'ABC'[i]}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate">{option}</span>
+                  {state === 'right' ? <PixelGlyph name="tick" className="h-2.5 w-3 text-[#6fe39a]" /> : null}
                 </button>
               )
             })}
           </div>
         </fieldset>
 
-        <p aria-live="polite" className="lp-inset mt-3 flex min-h-10 items-center gap-2 px-3 py-2 font-mono text-xs leading-snug text-(--lp-muted)">
-          <PixelGlyph name={result?.outcome === 'miss' ? 'bolt' : 'rune'} className={`size-3 ${result?.outcome === 'miss' ? 'text-(--lp-danger)' : 'text-(--lp-gold)'}`} />
-          <span>{log}</span>
-        </p>
-
-        <div className="lp-bar mt-2.5" style={{ '--v': `${xpShare.toFixed(1)}%`, '--c': 'linear-gradient(90deg, #4f7aa6, #6f9bc6)' }}>
-          <i />
-          <span>
-            <b className="font-normal">XP</b>
-            <b className="font-normal">
+        <div className="px-3 pt-3.5 pb-1.5">
+          <p aria-live="polite" className={`min-h-5 text-[13px] leading-snug ${result?.outcome === 'miss' ? 'text-[#ffb3bf]' : result ? 'text-[#a8f0c2]' : 'text-(--lp-muted)'}`}>
+            {log}
+          </p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="text-xs font-medium text-(--lp-muted)">XP</span>
+            <span aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-full bg-white/10">
+              <i className="block h-full rounded-full bg-linear-to-r from-(--lp-arcane-deep) to-(--lp-arcane-hi) transition-[width] duration-700" style={{ width: `${xpShare.toFixed(1)}%` }} />
+            </span>
+            <span className="text-xs text-(--lp-muted) tabular-nums">
               {number.format(shown.xp)} / {number.format(LEVEL_XP)}
-            </b>
-          </span>
+            </span>
+          </div>
         </div>
       </div>
     </aside>
