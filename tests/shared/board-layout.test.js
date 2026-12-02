@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   addColumn,
+  canMoveCase,
+  columnOf,
   DEFAULT_LAYOUT,
   MAX_COLUMNS,
   moveCase,
@@ -96,4 +98,28 @@ it('places each card in its pinned column, or else its status column', () => {
     ['solved', []],
     ['c-review01', ['b']],
   ])
+})
+
+describe('columnOf and canMoveCase', () => {
+  const layout = addColumn(DEFAULT_LAYOUT, 'Revisar', 'c-review01')
+  const fresh = { id: 'a', status: 'new' }
+  const training = { id: 'b', status: 'training' }
+
+  it('finds the column a card shows in', () => {
+    expect(columnOf(layout, fresh)).toBe('new')
+    expect(columnOf(moveCase(layout, 'a', 'c-review01'), fresh)).toBe('c-review01')
+    // A pin to a column that is gone falls back to the status column.
+    expect(columnOf({ ...DEFAULT_LAYOUT, pins: { a: 'c-gone0001' } }, fresh)).toBe('new')
+  })
+
+  it('lets a card into a custom column, and a pinned card back to its own status column only', () => {
+    expect(canMoveCase(layout, fresh, 'c-review01')).toBe(true)
+    expect(canMoveCase(layout, fresh, 'new')).toBe(false)
+    expect(canMoveCase(layout, fresh, 'training')).toBe(false)
+    expect(canMoveCase(layout, fresh, 'solved')).toBe(false)
+    const pinned = moveCase(layout, 'b', 'c-review01')
+    expect(canMoveCase(pinned, training, 'c-review01')).toBe(false)
+    expect(canMoveCase(pinned, training, 'training')).toBe(true)
+    expect(canMoveCase(pinned, training, 'new')).toBe(false)
+  })
 })

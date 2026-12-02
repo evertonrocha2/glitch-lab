@@ -39,6 +39,10 @@ export default {
     'board.columns.moveCard': 'Move card',
     'board.columns.moveTo': 'Move to',
     'board.columns.saveFailed': "Couldn't save your columns. Your next change will try again.",
+    'board.columns.statusNote': 'New, Training and Solved follow your gym progress.',
+    'board.drag.dropHere': 'Drop it here',
+    'board.drag.statusOnly': 'Cards get here on their own as you train.',
+    'board.drag.moved': 'Moved to {name}.',
 
     // Stats
     'board.stats.label': 'Board summary',
@@ -237,6 +241,10 @@ export default {
     'board.columns.moveCard': 'Mover card',
     'board.columns.moveTo': 'Mover para',
     'board.columns.saveFailed': 'Não deu pra salvar suas colunas. A próxima mudança tenta de novo.',
+    'board.columns.statusNote': 'Novo, Treinando e Resolvido seguem seu progresso no gym.',
+    'board.drag.dropHere': 'Solta aqui',
+    'board.drag.statusOnly': 'Os cards chegam aqui sozinhos conforme você treina.',
+    'board.drag.moved': 'Movido pra {name}.',
 
     // Stats
     'board.stats.label': 'Resumo do board',

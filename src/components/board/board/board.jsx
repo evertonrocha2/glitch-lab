@@ -1,6 +1,8 @@
-import { memo, useEffect, useId, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   addColumn,
+  canMoveCase,
   DEFAULT_LAYOUT,
   isCustomColumn,
   MAX_COLUMNS,
@@ -11,6 +13,7 @@ import {
   removeColumn,
   renameColumn,
 } from '../../../../shared/board-layout.js'
+import { useCardDrag } from '../../../lib/board/use-card-drag.js'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../../lib/i18n/labels.js'
 import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
@@ -27,9 +30,11 @@ export const COLUMNS = [
 const STYLE = Object.fromEntries(COLUMNS.map((column) => [column.status, column]))
 const CUSTOM_STYLE = { head: 'bg-gold/15', tone: 'text-gold', shadow: 'shadow-pixel-muted' }
 
-// What a drag carries.
-const CARD = 'application/x-studyquest-case'
+// What a column drag carries (cards move with pointer events: see useCardDrag).
 const COLUMN = 'application/x-studyquest-column'
+// The drop highlight: a cool blue ring drawn inside the column, so the scroller never clips it.
+const DROP_RING = 'outline-2 outline-offset-[-2px] outline-[#8fb3d9]'
+const noop = () => {}
 
 // A small pop-up list under a button: closes on Escape, on a click outside and after a choice.
 function Menu({ label, icon, children, className = '' }) {
@@ -48,7 +53,7 @@ function Menu({ label, icon, children, className = '' }) {
     }
   }, [open])
   return (
-    <div ref={box} className={className || 'relative'}>
+    <div ref={box} data-no-drag className={className || 'relative'}>
       <button
         type="button"
         aria-label={label}
@@ -115,7 +120,7 @@ function NameField({ initial, placeholder, onDone }) {
   )
 }
 
-function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag, setDrag }) {
+function Column({ column, items, index, count, layout, layoutEdit, onOpen, drag, setDrag, cardDrag, onPress, onMoved }) {
   const t = useT()
   const labels = useLabels()
   const custom = isCustomColumn(column.id)
@@ -132,12 +137,11 @@ function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag
     if (value !== null) layoutEdit((layout) => renameColumn(layout, column.id, value))
   }
 
-  // Drops: a card goes into this column; a column takes this one's place.
+  // Column drops (HTML5 drag on the header): a column takes this one's place.
   const dropProps = editable
     ? {
         onDragOver(event) {
-          const types = [...event.dataTransfer.types]
-          if (!types.includes(CARD) && !types.includes(COLUMN)) return
+          if (![...event.dataTransfer.types].includes(COLUMN)) return
           event.preventDefault()
           event.dataTransfer.dropEffect = 'move'
           setOver(true)
@@ -149,13 +153,18 @@ function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag
           event.preventDefault()
           setOver(false)
           setDrag(null)
-          const caseId = event.dataTransfer.getData(CARD)
           const columnId = event.dataTransfer.getData(COLUMN)
-          if (caseId) layoutEdit((layout) => moveCase(layout, caseId, column.id))
-          else if (columnId && columnId !== column.id) layoutEdit((layout) => moveColumn(layout, columnId, index))
+          if (columnId && columnId !== column.id) layoutEdit((current) => moveColumn(current, columnId, index))
         },
       }
     : {}
+
+  // A card held over this column: it either takes the card (ring and a slot to drop in) or says
+  // why it doesn't (a status column, which only progress fills).
+  const cardOver = cardDrag?.over === column.id && cardDrag.from !== column.id
+  const takes = cardOver && cardDrag.accepts
+  const refuses = cardOver && !cardDrag.accepts
+  const ring = over || takes
 
   const empty = custom ? t('board.columns.customEmpty') : t(`board.column.${column.id}.empty`)
   const hint = custom ? t('board.columns.customHint') : t(`board.column.${column.id}.hint`)
@@ -164,8 +173,9 @@ function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag
     <section
       aria-labelledby={headingId}
       data-column={column.id}
+      data-drop={takes ? 'yes' : refuses ? 'no' : undefined}
       {...dropProps}
-      className={`flex w-[min(20rem,82vw)] shrink-0 flex-col border-2 border-ink bg-white transition-[outline-color,opacity] md:w-auto md:min-w-[15rem] md:flex-1 ${style.shadow} ${over ? 'outline-2 outline-offset-2 outline-gold' : 'outline-transparent'} ${drag?.column === column.id ? 'opacity-50' : ''}`}
+      className={`flex w-[min(20rem,82vw)] shrink-0 flex-col border-2 border-ink bg-white motion-safe:transition-[outline-color,opacity] md:w-auto md:min-w-[15rem] md:flex-1 ${style.shadow} ${ring ? DROP_RING : 'outline-transparent'} ${drag?.column === column.id ? 'opacity-50' : ''}`}
     >
       <header
         draggable={editable && !renaming}
@@ -256,20 +266,17 @@ function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag
           </div>
         </div>
       ) : null}
+      {takes ? (
+        <p className="mx-3 mt-3 border-2 border-dashed border-[#8fb3d9] px-3 py-3 text-center font-label text-xs text-ink">{t('board.drag.dropHere')}</p>
+      ) : null}
+      {refuses ? <p className="mx-3 mt-3 border-2 border-dashed border-line px-3 py-2.5 text-xs text-muted">{t('board.drag.statusOnly')}</p> : null}
       {items.length > 0 ? (
         <ul className="flex-1 space-y-3 p-3">
           {items.map((item) => (
             <li
               key={item.id}
-              draggable={editable}
-              onDragStart={(event) => {
-                event.stopPropagation()
-                event.dataTransfer.setData(CARD, item.id)
-                event.dataTransfer.effectAllowed = 'move'
-                setDrag({ card: item.id })
-              }}
-              onDragEnd={() => setDrag(null)}
-              className={`relative ${editable ? 'cursor-grab active:cursor-grabbing' : ''} ${drag?.card === item.id ? 'opacity-40' : ''}`}
+              onPointerDown={editable ? (event) => onPress(event, item.id, column.id) : undefined}
+              className={`relative ${editable ? 'cursor-grab touch-manipulation select-none [-webkit-touch-callout:none]' : ''} ${cardDrag?.caseId === item.id ? 'opacity-40' : ''}`}
             >
               <CaseCard item={item} onOpen={onOpen} roomForMenu={editable} />
               {editable ? (
@@ -277,18 +284,19 @@ function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag
                   {(close) => (
                     <>
                       <p className="px-3 pt-1 pb-1.5 font-label text-[10px] text-muted">{t('board.columns.moveTo')}</p>
-                      {columns.map((target) => (
+                      {layout.columns.map((target) => (
                         <MenuItem
                           key={target.id}
-                          disabled={target.id === column.id}
+                          disabled={!canMoveCase(layout, item, target.id)}
                           onClick={() => {
                             close()
-                            layoutEdit((layout) => moveCase(layout, item.id, target.id))
+                            onMoved(item.id, target.id)
                           }}
                         >
                           {target.name ?? labels.status(target.id)}
                         </MenuItem>
                       ))}
+                      <p className="border-t border-line px-3 pt-1.5 pb-1 text-xs text-muted">{t('board.columns.statusNote')}</p>
                     </>
                   )}
                 </Menu>
@@ -297,7 +305,7 @@ function Column({ column, items, index, count, columns, layoutEdit, onOpen, drag
           ))}
         </ul>
       ) : (
-        <p className={`flex-1 p-4 text-sm text-muted ${over ? 'bg-gold/10' : ''}`}>{empty}</p>
+        <p className="flex-1 p-4 text-sm text-muted">{empty}</p>
       )}
     </section>
   )
@@ -343,10 +351,34 @@ function NewColumn({ layoutEdit, full }) {
 // from their menu) between them. Without it, the plain three status columns.
 // Memoized (with a stable onOpen): opening or closing a case doesn't redraw every card.
 export default memo(function Board({ cases, onOpen, layout = DEFAULT_LAYOUT, onLayout }) {
+  const t = useT()
+  const labels = useLabels()
   const [drag, setDrag] = useState(null)
+  // Said once a card lands somewhere new, by drag or by the menu.
+  const [said, setSaid] = useState('')
+  const scroller = useRef(null)
   const placed = placeCases(layout, cases)
+
+  const move = useCallback(
+    (caseId, columnId) => {
+      onLayout((current) => moveCase(current, caseId, columnId))
+      const target = layout.columns.find((column) => column.id === columnId)
+      if (target) setSaid(t('board.drag.moved', { name: target.name ?? labels.status(target.id) }))
+    },
+    [onLayout, layout, labels, t],
+  )
+  const canDrop = useCallback(
+    (caseId, columnId) => {
+      const item = cases.find((entry) => entry.id === caseId)
+      return Boolean(item) && canMoveCase(layout, item, columnId)
+    },
+    [cases, layout],
+  )
+  const cardDrag = useCardDrag({ scroller, canDrop, onDrop: move })
+  const lifted = cardDrag.active && cases.find((item) => item.id === cardDrag.active.caseId)
+
   return (
-    <div className="-mx-1 overflow-x-auto px-1 pb-3">
+    <div ref={scroller} className="-mx-1 overflow-x-auto px-1 pb-3">
       <div className="flex items-start gap-5 md:gap-6">
         {placed.map(({ column, items }, index) => (
           <Column
@@ -355,15 +387,39 @@ export default memo(function Board({ cases, onOpen, layout = DEFAULT_LAYOUT, onL
             items={items}
             index={index}
             count={placed.length}
-            columns={layout.columns}
+            layout={layout}
             layoutEdit={onLayout}
             onOpen={onOpen}
             drag={drag}
             setDrag={setDrag}
+            cardDrag={cardDrag.active}
+            onPress={cardDrag.onPress}
+            onMoved={move}
           />
         ))}
         {onLayout ? <NewColumn layoutEdit={onLayout} full={layout.columns.length >= MAX_COLUMNS} /> : null}
       </div>
+      <p className="sr-only" aria-live="polite">
+        {said}
+      </p>
+      {lifted
+        ? createPortal(
+            // The card under the pointer while it moves: a copy that can't be clicked or focused.
+            <div
+              ref={cardDrag.previewRef}
+              inert
+              aria-hidden="true"
+              data-testid="card-drag-preview"
+              className="pointer-events-none fixed top-0 left-0 z-50"
+              style={{ width: cardDrag.active.width, transform: `translate3d(${cardDrag.active.x}px, ${cardDrag.active.y}px, 0)` }}
+            >
+              <div className="shadow-pixel-ink motion-safe:rotate-2">
+                <CaseCard item={lifted} onOpen={noop} />
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   )
 })

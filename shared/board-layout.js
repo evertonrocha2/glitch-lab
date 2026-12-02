@@ -65,12 +65,22 @@ export function normalizeLayout(raw) {
 // column shows there; every other card shows in its status column.
 export function placeCases(layout, cases) {
   const byColumn = new Map(layout.columns.map((column) => [column.id, []]))
-  for (const item of cases) {
-    const pinned = layout.pins[item.id]
-    const target = pinned && byColumn.has(pinned) ? pinned : item.status
-    byColumn.get(target)?.push(item)
-  }
+  for (const item of cases) byColumn.get(columnOf(layout, item))?.push(item)
   return layout.columns.map((column) => ({ column, items: byColumn.get(column.id) }))
+}
+
+// The column a card shows in: the custom column it is pinned to, or its status column.
+export function columnOf(layout, item) {
+  const pinned = layout.pins[item.id]
+  return pinned && layout.columns.some((column) => column.id === pinned) ? pinned : item.status
+}
+
+// Whether moving the card to this column really puts it there. A custom column always takes it; a
+// status column only takes a pinned card back when it is the card's own status (progress, not the
+// student, moves cards between New, Training and Solved).
+export function canMoveCase(layout, item, columnId) {
+  if (columnOf(layout, item) === columnId) return false
+  return columnOf(moveCase(layout, item.id, columnId), item) === columnId
 }
 
 // The edits. Each takes a layout and returns a new one (or the same one when nothing changes).
