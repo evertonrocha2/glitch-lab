@@ -10,8 +10,8 @@
 
   /* Soft depth: the old hard 4px pixel drops became a quiet shadow under raised things (the names
      stay so every shadow-pixel-* class keeps working). */
-  --shadow-pixel: inset 0 1px 0 rgb(255 255 255 / 0.03);
-  --shadow-pixel-secondary: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --shadow-pixel: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  --shadow-pixel-secondary: inset 0 1px 0 rgb(255 255 255 / 0.05), inset 0 -1px 0 rgb(0 0 0 / 0.35);
   --shadow-pixel-ink: 0 24px 60px -20px rgb(0 0 0 / 0.85);
   --shadow-pixel-muted: none;
   --shadow-pixel-gold: none;
@@ -87,13 +87,13 @@
      graphite slate with a calm steel blue, gold for the calls to action. These are the named tokens,
      for new code: bg-night, bg-panel, text-gold, border-line-hi... "arcane" is the steel accent (the
      name stays so the classes keep working). */
-  --color-void: #12151b;
-  --color-night: #181c24;
-  --color-panel: #20252f;
-  --color-raised: #29303c;
-  --color-inset: #171b23;
-  --color-line: #363e4c;
-  --color-line-hi: #4e5869;
+  --color-void: #0b0d10;
+  --color-night: #111318;
+  --color-panel: #181b21;
+  --color-raised: #20242b;
+  --color-inset: #0f1115;
+  --color-line: #2b3038;
+  --color-line-hi: #3e4450;
   --color-text: #e8eaee;
   --color-muted: #b0b6c1;
   --color-arcane: #6f9bc6;
@@ -120,8 +120,8 @@
   --color-ink: #e8eaee;
   --border-color-ink: rgb(255 255 255 / 0.1);
   --background-color-ink: #4e5869;
-  --background-color-white: #20252f;
-  --color-mist: #181c24;
+  --background-color-white: #181b21;
+  --color-mist: #111318;
 
   /* Steel blue marks the "why" (understanding). Sage marks practice (doing). Text gets the lighter
      cut (4.5:1 on a panel); fills under white text get the deeper one (4.5:1 under white). */
@@ -402,30 +402,30 @@
   .kit-frame {
     background: var(--color-panel);
     border: 1px solid rgb(255 255 255 / 0.09);
-    border-radius: 14px;
+    border-radius: 10px;
   }
 
   .kit-inset {
     background: var(--color-inset);
     border: 1px solid rgb(255 255 255 / 0.07);
-    border-radius: 10px;
+    border-radius: 6px;
   }
 
   /* A header bar at the top of an outlined box (a colored strip with a line under it) follows the
      box's rounded top, and a footer bar its rounded bottom. */
   .border-2.border-ink > :is(header, div, h2, h3, p)[class*="border-b"]:first-child {
-    border-top-left-radius: 9px;
-    border-top-right-radius: 9px;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
   }
   .border-2.border-ink > :is(footer, div, p)[class*="border-t"]:last-child {
-    border-bottom-left-radius: 9px;
-    border-bottom-right-radius: 9px;
+    border-bottom-left-radius: 5px;
+    border-bottom-right-radius: 5px;
   }
 
   /* Every outlined box of the old kit rounds a little. A rounded-* class still wins. */
   .border-2.border-ink,
   .border.border-ink {
-    border-radius: 10px;
+    border-radius: 6px;
   }
 }
 
@@ -460,7 +460,7 @@
 :is(input, textarea, select).bg-white {
   background-color: var(--color-inset);
   border-color: rgb(255 255 255 / 0.16);
-  border-radius: 10px;
+  border-radius: 6px;
   box-shadow: none;
 }
 
