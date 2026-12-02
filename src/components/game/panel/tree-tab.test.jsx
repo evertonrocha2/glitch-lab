@@ -5,6 +5,7 @@ import { TALENTS } from '../../../../shared/game/talents.js'
 import { I18nProvider } from '../../../lib/i18n/I18nProvider.jsx'
 import { makeActions, makeView } from './fixtures.js'
 import GamePanel from './game-panel.jsx'
+import { startView } from './talent-canvas.jsx'
 import TreeTab from './tree-tab.jsx'
 
 beforeAll(() => {
@@ -125,9 +126,13 @@ it('chains queued nodes and drops the ones that hang on a removed node', () => {
 it('selects a node by clicking the canvas', () => {
   ui()
   const canvas = document.querySelector('canvas[data-tree]')
-  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 380, height: 220, right: 380, bottom: 220, x: 0, y: 0 })
+  canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 380, height: 260, right: 380, bottom: 260, x: 0, y: 0 })
+  // The canvas opens on the first ring around the root (jsdom has no size: the 760x520 default).
   const node = TALENTS.nodes.find((each) => each.id === 'recursao')
-  fireEvent.click(canvas, { clientX: node.x / 2, clientY: node.y / 2 })
+  const view = startView(760, 520)
+  const sx = (node.x - view.cx) * view.scale + 380
+  const sy = (node.y - view.cy) * view.scale + 260
+  fireEvent.click(canvas, { clientX: sx / 2, clientY: sy / 2 })
   expect(screen.getByRole('heading', { name: 'Recursion' })).toBeInTheDocument()
   expect(screen.getByText('Skills have a 25% chance to cast again')).toBeInTheDocument()
   expect(screen.getByText('Every skill costs double mana')).toBeInTheDocument()

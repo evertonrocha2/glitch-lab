@@ -26,6 +26,7 @@ for (const [from, to] of TALENTS.edges) if (!PARENT.has(to)) PARENT.set(to, from
 const SAME_NAME = new Map()
 const nameKey = (node) => {
   if (node.kind === 'socket') return 'socket'
+  if (node.auto) return `${node.branch}:auto:${JSON.stringify(node.stats)}`
   return node.kind === 'small' && node.branch !== 'bridge' ? `${node.branch}:${JSON.stringify(node.stats)}` : node.id
 }
 for (const node of TALENTS.nodes) SAME_NAME.set(nameKey(node), (SAME_NAME.get(nameKey(node)) ?? 0) + 1)
@@ -76,7 +77,8 @@ function useTalentText() {
     const name = (node) => {
       if (node.kind === 'socket') return t('game.tree.socket.name')
       if (passive(node)) return mods.name('passive', node.effect)
-      return node.kind === 'small' ? capitalize(text.statsLine(node.stats), locale) : t(`game.talent.${node.id}`)
+      // Small nodes and the constellations' notables are named by what they give.
+      return node.kind === 'small' || node.auto ? capitalize(text.statsLine(node.stats), locale) : t(`game.talent.${node.id}`)
     }
     const kind = (node) => {
       if (node.kind === 'root') return t('game.tree.kind.root')
@@ -86,8 +88,14 @@ function useTalentText() {
     }
     // The hidden list's label: unique even when two small nodes give the same bonus.
     const listLabel = (node, state) => {
-      const place = placeOf(node)
       const vars = { name: name(node), kind: kind(node), state: t(`game.tree.state.${state}`) }
+      // A constellation node says which constellation and where in it: "ring 2, constellation 3, node 4".
+      if (node.group) {
+        const { tier, number, part, step } = node.group
+        const where = t('game.tree.where.constellation', { ring: tier, number, part: t(`game.tree.where.part.${part}`, { step }) })
+        return t('game.tree.nodeWhere', { ...vars, where })
+      }
+      const place = placeOf(node)
       if (!place) return t('game.tree.node', vars)
       const where = t(place.side ? 'game.tree.where.side' : 'game.tree.where.main', { count: place.steps, anchor: name(place.anchor) })
       return t('game.tree.nodeWhere', { ...vars, where })
@@ -211,9 +219,13 @@ function TalentsView({ view, actions, runner, text }) {
     runner.run(() => actions.respecTalents(), () => t('game.tree.respecDone')).then((done) => done && setQueue([]))
 
   // The pieces shown both in the tab and in the expanded dialog.
-  const canvas = (
+  const controls = useMemo(
+    () => ({ zoomIn: t('game.tree.zoomIn'), zoomOut: t('game.tree.zoomOut'), recenter: t('game.tree.recenter'), hint: t('game.tree.dragHint') }),
+    [t],
+  )
+  const canvasIn = (tall) => (
     <Frame tone="inset" className="p-1">
-      <TalentCanvas owned={owned} queued={queued} open={open} selected={focusedId ?? selectedId} labels={labels} sockets={socketed} onSelect={setSelectedId} />
+      <TalentCanvas owned={owned} queued={queued} open={open} selected={focusedId ?? selectedId} labels={labels} sockets={socketed} onSelect={setSelectedId} controls={controls} tall={tall} />
     </Frame>
   )
   const nodeList = (cardRef) => (
@@ -301,7 +313,7 @@ function TalentsView({ view, actions, runner, text }) {
         <small className="text-[10px] text-[#a89fd0]">{t('game.tree.hint')}</small>
       </div>
 
-      {expanded ? null : canvas}
+      {expanded ? null : canvasIn(false)}
       <span>
         <ActionButton onClick={() => setExpanded(true)}>{t('game.tree.expand')}</ActionButton>
       </span>
@@ -349,7 +361,7 @@ function TalentsView({ view, actions, runner, text }) {
       {expanded && (
         <GameDialog titleId={titleId} title={t('game.tree.title')} closeLabel={t('game.tree.close')} onClose={() => setExpanded(false)}>
           <p className="m-0 text-[11px]">{freeLine}</p>
-          {canvas}
+          {canvasIn(true)}
           {nodeList(dialogCard)}
           <p role="status" className="m-0 min-h-4 text-[11px] text-[#6fe39a]">
             {runner.notice?.kind === 'ok' ? runner.notice.text : ''}
