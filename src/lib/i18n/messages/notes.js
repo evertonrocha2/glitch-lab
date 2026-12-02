@@ -414,7 +414,7 @@ const ROWS = [
   ['notes.editorPage.toolUnderline', 'Underline', 'Sublinhado'],
   ['notes.editorPage.toolStrike', 'Strikethrough', 'Tachado'],
   ['notes.editorPage.toolCode', 'Inline code', 'Código no texto'],
-  ['notes.editorPage.toolHeading', 'Heading', 'Título'],
+  ['notes.editorPage.toolHeading', 'Heading', 'Título de seção'],
   ['notes.editorPage.toolSubheading', 'Subheading', 'Subtítulo'],
   ['notes.editorPage.toolQuote', 'Quote', 'Citação'],
   ['notes.editorPage.toolBullets', 'Bulleted list', 'Lista com marcadores'],
