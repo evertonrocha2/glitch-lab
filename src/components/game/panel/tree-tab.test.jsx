@@ -6,6 +6,10 @@ import { I18nProvider } from '../../../lib/i18n/I18nProvider.jsx'
 import { makeActions, makeView } from './fixtures.js'
 import GamePanel from './game-panel.jsx'
 import { startView } from './talent-canvas.jsx'
+
+// The node list holds every one of the 552 talent nodes (twice with the dialog open): slow to render
+// when the whole suite runs at once, so these tests get more time than the default 5s.
+vi.setConfig({ testTimeout: 20000 })
 import TreeTab from './tree-tab.jsx'
 
 beforeAll(() => {
