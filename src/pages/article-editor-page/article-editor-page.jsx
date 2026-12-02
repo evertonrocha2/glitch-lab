@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { COMMUNITY_LIMITS, parseTags, tagProblem } from '../../../shared/community.js'
 import ArticleBody from '../../components/community/article-body/article-body.jsx'
@@ -12,8 +12,13 @@ import { caseHeading } from '../../lib/case-info.js'
 import { useT } from '../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../lib/i18n/labels.js'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
+import { loadPage } from '../../lib/stale-build.js'
 import ArticleEditorPageSkeleton from './article-editor-page-skeleton.jsx'
 import PixelGlyph from '../../components/ui/pixel-glyph/pixel-glyph.jsx'
+
+// Lexical is most of this page's weight, so it loads when the page opens, not with the page's
+// chunk (which the app preloads in the background for everyone).
+const ArticleEditor = lazy(loadPage(() => import('../../components/community/article-editor/article-editor.jsx')))
 
 const INPUT = 'w-full border-2 border-ink bg-white px-3 py-2.5 text-ink placeholder:text-muted/70 focus:outline-none focus-visible:shadow-pixel'
 const LABEL = 'font-label text-xs text-ink'
@@ -82,6 +87,8 @@ export default function ArticleEditorPage() {
   }, [id, getToken, signOut])
 
   const set = (field) => (event) => setDraft((current) => ({ ...current, [field]: event.target.value }))
+  // The editor hands back Markdown on every change; that's the body the API stores.
+  const setBody = useCallback((body) => setDraft((current) => (current.body === body ? current : { ...current, body })), [])
   const tags = parseTags(draft.tags)
   const problem = tagsProblem(tags, t)
   const title = draft.title.trim()
@@ -173,9 +180,11 @@ export default function ArticleEditorPage() {
                 ].map((option) => (
                   <button
                     key={option.id}
+                    id={`article-tab-${option.id}`}
                     type="button"
                     role="tab"
                     aria-selected={tab === option.id}
+                    aria-controls={`article-${option.id}`}
                     onClick={() => setTab(option.id)}
                     className={`px-3 py-1.5 font-label text-xs ${tab === option.id ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-mist'}`}
                   >
@@ -185,27 +194,26 @@ export default function ArticleEditorPage() {
               </div>
               <Counter value={draft.body.length} max={COMMUNITY_LIMITS.body} />
             </div>
-            {tab === 'write' ? (
-              <>
-                <label htmlFor="article-body" className="sr-only">
-                  {t('notes.editorPage.body')}
-                </label>
-                <textarea
+            {/* The editor stays mounted behind the preview, so its undo history and caret survive a look. */}
+            <div role="tabpanel" id="article-write" aria-labelledby="article-tab-write" hidden={tab !== 'write'}>
+              <Suspense fallback={<div aria-hidden="true" className="mt-3 h-[22.5rem] rounded-md border border-white/15 bg-inset motion-safe:animate-skeleton" />}>
+                <ArticleEditor
                   id="article-body"
-                  value={draft.body}
-                  onChange={set('body')}
-                  maxLength={COMMUNITY_LIMITS.body}
-                  rows={16}
+                  initialMarkdown={draft.body}
+                  onChange={setBody}
+                  label={t('notes.editorPage.body')}
                   placeholder={t('notes.editorPage.bodyPlaceholder')}
-                  className={`mt-3 block resize-y font-mono text-sm leading-relaxed ${INPUT}`}
+                  describedBy="article-body-hint"
                 />
-                <p className="mt-1.5 text-xs text-muted">{t('notes.editorPage.bodyHint')}</p>
-              </>
-            ) : (
-              <div role="tabpanel" aria-label={t('notes.editorPage.preview')} className="mt-3 min-h-64 border-2 border-dashed border-ink/40 p-4">
-                <ArticleBody body={draft.body} />
-              </div>
-            )}
+              </Suspense>
+              <p id="article-body-hint" className="mt-1.5 text-xs text-muted">
+                {t('notes.editorPage.bodyHint')}
+              </p>
+            </div>
+            <div role="tabpanel" id="article-preview" aria-labelledby="article-tab-preview" hidden={tab !== 'preview'} className="mt-3 min-h-64 border-2 border-dashed border-ink/40 p-4">
+              {tab === 'preview' && <ArticleBody body={draft.body} />}
+            </div>
+            {body.length > COMMUNITY_LIMITS.body && <p className="mt-1.5 text-xs text-primary">{t('notes.editorPage.bodyTooLong', { max: COMMUNITY_LIMITS.body })}</p>}
           </PixelCard>
 
           <div className="space-y-5">

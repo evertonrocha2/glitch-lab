@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from 'vitest'
-import { cleanQuery, COMMUNITY_LIMITS, excerpt, parseBody, parseTags, splitInline, tagProblem } from '../../shared/community.js'
+import { cleanQuery, COMMUNITY_LIMITS, excerpt, parseBody, parseTags, tagProblem } from '../../shared/community.js'
 
 it('turns typed tags into unique lowercase words', () => {
   expect(parseTags('JavaScript, undefined  python,javascript')).toEqual(['javascript', 'undefined', 'python'])
@@ -33,17 +33,6 @@ it('keeps an unclosed fence as code to the end', () => {
   expect(parseBody('  \n\n ')).toEqual([])
 })
 
-it('splits inline code out of a paragraph', () => {
-  expect(splitInline('Use `a?.b` not `a.b` here')).toEqual([
-    { code: false, text: 'Use ' },
-    { code: true, text: 'a?.b' },
-    { code: false, text: ' not ' },
-    { code: true, text: 'a.b' },
-    { code: false, text: ' here' },
-  ])
-  expect(splitInline('a lone ` tick')).toEqual([{ code: false, text: 'a lone ` tick' }])
-})
-
 it('makes a short plain excerpt without code blocks', () => {
   const body = `Intro with \`code\`.\n\n\`\`\`\nsecret()\n\`\`\`\n\n${'word '.repeat(80)}`
   const text = excerpt(body, 60)
@@ -52,6 +41,10 @@ it('makes a short plain excerpt without code blocks', () => {
   expect(text.length).toBeLessThanOrEqual(61)
   expect(text.endsWith('…')).toBe(true)
   expect(excerpt('Short one.')).toBe('Short one.')
+})
+
+it('takes the Markdown marks out of an excerpt', () => {
+  expect(excerpt('## Why\n\nIt is **really** _that_ simple, see [the docs](https://x.dev).\n\n- one\n- two')).toBe('Why It is really that simple, see the docs. one two')
 })
 
 it('cleans a search query down to safe characters', () => {
