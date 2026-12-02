@@ -33,6 +33,11 @@ export const GUARD_TEXT = {
     en: "This doesn't look like a programming error. Paste the error message your code printed.",
     'pt-BR': 'Isso não parece um erro de programação. Cole a mensagem de erro que seu código mostrou.',
   },
+  // The investigation chat with something that isn't a bug at all.
+  not_a_bug: {
+    en: "This doesn't look like a programming bug. Tell me what your code does wrong, in your own words.",
+    'pt-BR': 'Isso não parece um bug de programação. Me conta o que seu código faz de errado, do seu jeito.',
+  },
 }
 
 export const guardText = (kind, locale = 'en') => (GUARD_TEXT[kind] ?? GUARD_TEXT.off_topic)[locale] ?? GUARD_TEXT[kind]?.en ?? GUARD_TEXT.off_topic.en
