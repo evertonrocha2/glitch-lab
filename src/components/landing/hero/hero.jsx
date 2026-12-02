@@ -27,10 +27,10 @@ export default function Hero() {
   ].filter(Boolean)
 
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-clip">
       <PixelSky />
       <div aria-hidden="true" className="lp-hero-scrim pointer-events-none absolute inset-0 z-1" />
-      <div className={`${WRAP} relative z-2 flex flex-1 flex-col justify-center pt-32 pb-24 sm:pt-36`}>
+      <div className={`${WRAP} lp-scroll-out relative z-2 flex flex-1 flex-col justify-center pt-32 pb-24 sm:pt-36`}>
         <h1 className="lp-display relative w-fit">
           <span className="block">{t('landing.v2.hero.line1')}</span>{' '}
           <span className="lp-h1-gold block">{t('landing.v2.hero.line2')}</span>

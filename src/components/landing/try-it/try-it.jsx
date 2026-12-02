@@ -6,7 +6,7 @@ import BattleCard from '../battle-card/battle-card.jsx'
 export default function TryIt() {
   const t = useT()
   return (
-    <section id="demo" aria-labelledby="demo-title" className="relative scroll-mt-24 pb-8 sm:pb-12">
+    <section id="demo" aria-labelledby="demo-title" className="lp-grain relative scroll-mt-24 pb-8 sm:pb-12">
       <BattleCard
         heading={
           <>
