@@ -477,6 +477,11 @@ export function getMyProfile(today, token) {
   return request(`/api/me?today=${encodeURIComponent(today)}`, { token })
 }
 
+// The welcome tour was finished or skipped, so it doesn't open on its own again on any device.
+export function markTourSeen(token) {
+  return request('/api/me/tour', { method: 'PUT', token })
+}
+
 // Sends only the fields that changed; returns the saved profile.
 export async function saveProfile(patch, token) {
   return (await request('/api/me', { method: 'PATCH', body: patch, token })).profile
