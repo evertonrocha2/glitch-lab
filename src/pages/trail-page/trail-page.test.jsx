@@ -128,6 +128,29 @@ it('starts the study timer from a study mission', async () => {
   expect(screen.getByRole('button', { name: 'Pause the study timer' })).toBeInTheDocument()
 })
 
+it("lists a mission's steps in order and links the note it came from", async () => {
+  const study = mission('m4', 'study', 'todo', {
+    minutes: 30,
+    studiedMinutes: 0,
+    title: 'Study list copies',
+    noteId: 'n7',
+    noteTitle: 'Python lists',
+    steps: ['Write a b = a example', 'Fix it with list.copy()'],
+  })
+  vi.mocked(getTrail).mockResolvedValue(page({ ...TRAIL, missions: [study] }))
+  renderAt('/trail', { user: 'alice' })
+  await screen.findByRole('heading', { name: 'Study list copies' })
+  const steps = within(card('Study list copies')).getByRole('list', { name: 'Steps' })
+  expect(within(steps).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['1.Write a b = a example', '2.Fix it with list.copy()'])
+  expect(within(card('Study list copies')).getByRole('link', { name: 'From your note: Python lists' })).toHaveAttribute('href', '/notes/n7')
+})
+
+it('builds from notes alone, without cases', async () => {
+  vi.mocked(getTrail).mockResolvedValue(page(null, { sources: { cases: 0, notes: 3 } }))
+  renderAt('/trail', { user: 'alice' })
+  expect(await screen.findByRole('button', { name: 'Build my study trail' })).toBeEnabled()
+})
+
 it('sends investigate missions to the board', async () => {
   renderAt('/trail', { user: 'alice' })
   await screen.findByRole('heading', { name: TRAIL.title })

@@ -43,7 +43,7 @@ function MissionBar({ trail }) {
 function EmptyState({ sources, onBuild }) {
   const t = useT()
   const labels = useLabels()
-  const ready = sources.cases > 0
+  const ready = sources.cases > 0 || sources.notes > 0
   return (
     <PixelCard className="relative mt-8 overflow-hidden p-6 sm:p-8">
       <div aria-hidden="true" className="dither-primary absolute inset-y-0 right-0 w-1/3 opacity-20" />

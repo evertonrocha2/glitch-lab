@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../../lib/i18n/labels.js'
 import BadgeIcon from '../../ui/badge-icon/badge-icon.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 import PixelButton from '../../ui/pixel-button/pixel-button.jsx'
 import PixelCard from '../../ui/pixel-card/pixel-card.jsx'
 import KindIcon from '../kind-icon/kind-icon.jsx'
@@ -130,6 +131,25 @@ function MissionCard({ mission, side, ...props }) {
         </div>
         <h3 className={`mt-3 font-pixel text-xl leading-tight ${mission.status === 'done' ? 'text-muted' : 'text-ink'}`}>{mission.title}</h3>
         <p className="mt-1.5 text-sm text-muted">{mission.description}</p>
+        {mission.steps?.length > 0 && (
+          <ol aria-label={t('notes.trail.steps')} className="mt-3 grid gap-1.5">
+            {mission.steps.map((step, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: steps are fixed text, saved in order
+              <li key={index} className="grid grid-cols-[20px_minmax(0,1fr)] gap-2 text-sm leading-snug text-ink">
+                <span aria-hidden="true" className={`pt-px font-label text-[11px] ${mission.status === 'done' ? 'text-muted' : 'text-secondary'}`}>
+                  {index + 1}.
+                </span>
+                <span className={mission.status === 'done' ? 'text-muted' : ''}>{step}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {mission.noteId && (
+          <Link to={`/notes/${mission.noteId}`} className="mt-3 inline-flex max-w-full items-center gap-1.5 text-xs text-primary underline-offset-2 hover:underline">
+            <PixelGlyph name="rune" className="size-2.5 shrink-0" />
+            <span className="truncate">{t('notes.trail.fromNote', { title: mission.noteTitle || t('notes.trail.untitledNote') })}</span>
+          </Link>
+        )}
         {(mission.concept || mission.kind === 'study' || mission.kind === 'arena') && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {mission.concept && <span className="bg-mist px-1.5 py-0.5 font-label text-[10px] text-ink">{labels.concept(mission.concept)}</span>}
