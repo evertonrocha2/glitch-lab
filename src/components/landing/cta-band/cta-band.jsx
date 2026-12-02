@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useAuth } from '../../../lib/auth/auth-provider.jsx'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 import ShaderBackdrop from '../../ui/shader/shader-backdrop.jsx'
 import { WRAP } from '../section-head/section-head.jsx'
 
@@ -28,6 +29,9 @@ export default function CtaBand() {
             <>
               <Link to="/mundo" className="lp-btn lp-btn-gold max-sm:basis-full">
                 {t('landing.v2.cta.world')}
+                <span aria-hidden="true" className="lp-btn-orb">
+                  <PixelGlyph name="arrow" className="h-3 w-3.5" />
+                </span>
               </Link>
               <Link to="/board" className="lp-btn lp-btn-ghost max-sm:basis-full">
                 {t('landing.nav.board')}
@@ -37,6 +41,9 @@ export default function CtaBand() {
             <>
               <Link to="/login?mode=signup" className="lp-btn lp-btn-gold max-sm:basis-full">
                 {t('landing.v2.cta.signUp')}
+                <span aria-hidden="true" className="lp-btn-orb">
+                  <PixelGlyph name="arrow" className="h-3 w-3.5" />
+                </span>
               </Link>
               <a href="#modes" className="lp-btn lp-btn-ghost max-sm:basis-full">
                 {t('landing.v2.cta.modes')}

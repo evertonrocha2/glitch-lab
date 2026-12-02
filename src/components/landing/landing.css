@@ -85,87 +85,128 @@
       0 0 24px -6px rgb(242 193 78 / 0.45);
   }
 
-  /* Buttons: flat, rounded, in plain text. They lift a little on hover and settle when pressed;
-     the pixel art lives in the scenes, not on the controls. */
+  /* Buttons: pills (the only fully round shape on the page, after monopo), lifted by moving, not by
+     a transform, so the gold button's aura can sit behind it. They glide on a slow ease-out. */
   .lp-btn {
-    --bg: rgb(255 255 255 / 0.06);
-    --line: rgb(255 255 255 / 0.14);
+    --bg: rgb(255 255 255 / 0.04);
+    --line: rgb(255 255 255 / 0.28);
     --fg: var(--lp-text);
-    --glow: transparent;
+    --glide: cubic-bezier(0.19, 1, 0.22, 1);
     position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    top: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 12px 22px;
+    gap: 12px;
+    min-height: 50px;
+    padding: 0 26px;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 999px;
     background: var(--bg);
     color: var(--fg);
     font: 600 15px/1 var(--font-sans);
-    letter-spacing: 0;
+    letter-spacing: 0.02em;
     text-decoration: none;
     white-space: nowrap;
     transition:
-      transform 0.16s var(--lp-ease),
-      box-shadow 0.2s var(--lp-ease),
-      background-color 0.15s,
-      border-color 0.15s;
+      top 0.35s var(--glide),
+      background-color 0.3s var(--glide),
+      border-color 0.3s var(--glide),
+      box-shadow 0.35s var(--glide);
   }
   .lp-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 30px -10px var(--glow);
+    top: -2px;
   }
   .lp-btn:active {
-    transform: translateY(0) scale(0.98);
+    top: 0;
+    transition-duration: 0.08s;
   }
+  /* With the arrow in its circle (lp-btn-orb) the right side hugs the circle. */
+  .lp-btn:has(> .lp-btn-orb) {
+    padding-right: 7px;
+  }
+  .lp-btn-orb {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.1);
+    overflow: hidden;
+  }
+  .lp-btn-orb > svg {
+    transition: translate 0.45s var(--glide);
+  }
+  .lp-btn:hover .lp-btn-orb > svg {
+    animation: lp-orb-arrow 0.5s var(--glide);
+  }
+
+  /* The main call to action: polished gold with a lit top edge, a shine that passes now and then, and
+     an aura of gold and ember light turning slowly behind it. */
   .lp-btn-gold {
-    --bg: var(--lp-gold);
-    --line: transparent;
     --fg: #2a1606;
-    --glow: rgb(242 193 78 / 0.65);
+    border-color: rgb(255 241 176 / 0.75);
+    background:
+      linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%) 200% 0 / 260% 100% no-repeat,
+      linear-gradient(180deg, #ffe08a 0%, #f2c14e 55%, #e2a53a 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      inset 0 -2px 0 rgb(154 106 28 / 0.35);
+    animation: lp-shine 4.5s 1.5s ease-in-out infinite;
   }
-  .lp-btn-gold:hover {
-    --bg: #f6cd66;
-  }
-  /* A slow shine across the gold button. */
-  .lp-btn-gold::after {
+  .lp-btn-gold::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: -9px;
     z-index: -1;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--lp-aura),
+      rgb(242 193 78 / 0.15) 0deg,
+      rgb(255 214 110 / 1) 70deg,
+      rgb(255 122 61 / 0.8) 130deg,
+      rgb(242 193 78 / 0.15) 190deg,
+      rgb(169 195 221 / 0.6) 270deg,
+      rgb(242 193 78 / 0.15) 360deg
+    );
+    filter: blur(14px);
+    opacity: 0.85;
     pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 48%, transparent 60%);
-    transform: translateX(-120%);
-    animation: lp-sweep 4.2s 1.2s var(--lp-ease) infinite;
+    animation: lp-aura 5s linear infinite;
+    transition:
+      opacity 0.4s var(--glide),
+      inset 0.4s var(--glide);
   }
+  .lp-btn-gold:hover::before {
+    opacity: 1;
+    inset: -14px;
+  }
+  .lp-btn-gold .lp-btn-orb {
+    background: #2a1606;
+    color: var(--lp-gold);
+  }
+
+  /* The quiet one: a glass pill with a light rim, over whatever scene is behind it. */
   .lp-btn-ghost {
-    --bg: rgb(23 28 37 / 0.55);
-    --glow: rgb(111 155 198 / 0.35);
-    backdrop-filter: blur(8px);
+    --bg: rgb(14 17 24 / 0.35);
+    --line: rgb(255 255 255 / 0.3);
+    backdrop-filter: blur(10px);
   }
   .lp-btn-ghost:hover {
-    --bg: rgb(255 255 255 / 0.09);
-    --line: rgb(255 255 255 / 0.24);
+    --bg: rgb(255 255 255 / 0.08);
+    --line: rgb(255 255 255 / 0.6);
+    box-shadow: 0 0 24px -6px rgb(169 195 221 / 0.35);
   }
   /* A button in the card's rarity color: dark slab, colored rim, fills in on hover. */
   .lp-btn-rarity {
-    --bg: color-mix(in srgb, var(--rc) 12%, transparent);
-    --line: color-mix(in srgb, var(--rc) 40%, transparent);
+    --bg: color-mix(in srgb, var(--rc) 10%, transparent);
+    --line: color-mix(in srgb, var(--rc) 45%, transparent);
     --fg: var(--rc);
-    --glow: color-mix(in srgb, var(--rc) 55%, transparent);
-    transform: translateZ(20px);
   }
   .lp-btn-rarity:hover {
     --bg: var(--rc);
     --fg: #12151b;
-    transform: translateZ(20px) translateY(-1px);
-  }
-  .lp-btn-rarity:active {
-    transform: translateZ(20px) scale(0.98);
+    box-shadow: 0 0 26px -6px color-mix(in srgb, var(--rc) 70%, transparent);
   }
   .lp-btn-rarity > svg {
     transition: translate 0.2s var(--lp-ease);
@@ -175,7 +216,7 @@
   }
   .lp-btn-sm {
     min-height: 40px;
-    padding: 9px 14px;
+    padding: 0 16px;
     font-size: 14px;
   }
 
@@ -616,7 +657,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lp-btn-gold::after,
+    .lp-btn-gold,
+    .lp-btn-gold::before,
+    .lp-btn:hover .lp-btn-orb > svg,
     .lp-bob,
     .lp-marquee {
       animation: none;
@@ -647,9 +690,6 @@
 @layer components {
   .lp-h1-gold {
     text-shadow: 0 2px 16px rgb(8 10 14 / 0.55);
-  }
-  .lp-btn:hover {
-    box-shadow: none;
   }
   .lp-item {
     perspective: none;
@@ -816,13 +856,39 @@
   fill: var(--lp-mana);
 }
 
-@keyframes lp-sweep {
-  0% {
-    transform: translateX(-120%);
+/* The aura's angle, registered so it can animate (without @property the aura simply stands still). */
+@property --lp-aura {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes lp-aura {
+  to {
+    --lp-aura: 360deg;
   }
-  30%,
+}
+
+@keyframes lp-shine {
+  0% {
+    background-position: 200% 0, 0 0;
+  }
+  35%,
   100% {
-    transform: translateX(120%);
+    background-position: -100% 0, 0 0;
+  }
+}
+
+/* The arrow leaves on the right and comes back from the left. */
+@keyframes lp-orb-arrow {
+  45% {
+    translate: 140% 0;
+  }
+  46% {
+    translate: -140% 0;
+  }
+  100% {
+    translate: 0 0;
   }
 }
 

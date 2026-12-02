@@ -8,7 +8,11 @@ import { showsEnem } from '../../world/enem-worlds.js'
 import BattleCard from '../battle-card/battle-card.jsx'
 import { WRAP } from '../section-head/section-head.jsx'
 
-const ARROW = <PixelGlyph name="arrow" className="h-3.5 w-4" />
+const ARROW = (
+  <span aria-hidden="true" className="lp-btn-orb">
+    <PixelGlyph name="arrow" className="h-3 w-3.5" />
+  </span>
+)
 
 // The first screen: a pixel night over the Glitch World behind, the pitch on the left, a battle you
 // can play on the right. It slides up under the glassy sticky header.
