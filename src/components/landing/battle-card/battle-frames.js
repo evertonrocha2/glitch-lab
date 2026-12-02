@@ -7,8 +7,8 @@
 export const BEAT = { hit: 0.6, miss: 0.7, die: 0.9, spawn: 0.5 }
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
 
-// What to draw at time t of the current beat.
-export function frameOf(beat, t, foeSprite, prevSprite, look, gear) {
+// What to draw at time t of the current beat. spark: where a blow lands (the arena's own spark).
+export function frameOf(beat, t, foeSprite, prevSprite, look, gear, spark = { x: 90, y: 46 }) {
   const show = { look, gear, pose: Math.floor(t * 2) % 2 ? 'idle1' : 'idle0', heroDx: 0, sparks: [], foe: { sprite: foeSprite, anim: 'idle', p: 0, dx: 0, dy: 0, alpha: 1 } }
   if (!beat) return show
   const p = clamp01((t - beat.at) / (BEAT[beat.kind] ?? 1))
@@ -18,7 +18,7 @@ export function frameOf(beat, t, foeSprite, prevSprite, look, gear) {
     show.heroDx = Math.sin(Math.min(1, swing) * Math.PI) * 34
     show.pose = swing < 0.25 ? 'atk1' : swing < 0.5 ? 'atk2' : swing < 0.8 ? 'atk3' : show.pose
     const hit = clamp01((swing - 0.35) / 0.5)
-    if (swing >= 0.35 && swing < 1) show.sparks = [{ x: 90, y: 46, age: hit, seed: beat.at }]
+    if (swing >= 0.35 && swing < 1) show.sparks = [{ x: spark.x, y: spark.y, age: hit, seed: beat.at }]
     if (beat.kind === 'die') {
       show.foe = { sprite: prevSprite, anim: p < 0.3 ? 'hurt' : 'death', p: p < 0.3 ? p / 0.3 : (p - 0.3) / 0.7, dx: 0, dy: 0, alpha: 1 }
       if (p >= 1) show.foe = { sprite: foeSprite, anim: 'idle', p: 0, dx: 0, dy: -30, alpha: 0 }

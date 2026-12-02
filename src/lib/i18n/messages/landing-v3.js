@@ -2,9 +2,11 @@
 // Monster names here are the landing's own (the game names only its bosses).
 
 const en = {
-  'landing.v3.try.line1': 'Answer right.',
-  'landing.v3.try.line2': 'Hit hard.',
-  'landing.v3.try.body': 'This is how studying works here. Every question you get right is a blow on the monster in front of your hero. Try a few rounds.',
+  'landing.v3.try.lead': 'Every right answer lands',
+  'landing.v3.try.accent': 'a hit',
+  'landing.v3.try.body': 'Pick an answer and watch your hero strike. Miss, and the monster hits back. Everything you study on StudyQuest works like this.',
+  'landing.v3.battle.foeCount': 'Monster {n} of {total}',
+  'landing.v3.battle.streak': '{n} in a row',
   'landing.v3.battle.label': 'Try it: answer to attack',
   'landing.v3.battle.scene': 'Your hero facing a {foe}',
   'landing.v3.battle.foeHp': '{foe} has {hp} of {max} hit points left',
@@ -30,8 +32,8 @@ const en = {
 
 
   'landing.v3.bestiary.kicker': 'Bestiary',
-  'landing.v3.bestiary.title': '{count} monsters made of bugs',
-  'landing.v3.bestiary.body': 'Each one is named after a mistake you know. Pick one, hit it, beat it. In the game, your right answers do the hitting.',
+  'landing.v3.bestiary.title': 'The monsters are your bugs',
+  'landing.v3.bestiary.body': 'Each of the {count} is named after a programming mistake, like the Loop Goblin and the Undefined Hydra. Pick one to see it up close.',
   'landing.v3.bestiary.list': 'Monsters',
   'landing.v3.bestiary.boss': 'Boss',
   'landing.v3.bestiary.stat.hp': 'Life',
@@ -63,9 +65,11 @@ const en = {
 }
 
 const ptBR = {
-  'landing.v3.try.line1': 'Acertou.',
-  'landing.v3.try.line2': 'Bateu.',
-  'landing.v3.try.body': 'É assim que se estuda aqui. Cada questão certa é um golpe no monstro na frente do seu herói. Joga umas rodadas.',
+  'landing.v3.try.lead': 'Cada resposta certa vira',
+  'landing.v3.try.accent': 'um golpe',
+  'landing.v3.try.body': 'Escolha a alternativa e veja seu herói atacar. Errou, o monstro revida. Tudo que você estuda no StudyQuest funciona assim.',
+  'landing.v3.battle.foeCount': 'Monstro {n} de {total}',
+  'landing.v3.battle.streak': '{n} seguidas',
   'landing.v3.battle.label': 'Teste agora: responda pra atacar',
   'landing.v3.battle.scene': 'Seu herói contra um {foe}',
   'landing.v3.battle.foeHp': '{foe} tem {hp} de {max} pontos de vida',
@@ -91,8 +95,8 @@ const ptBR = {
 
 
   'landing.v3.bestiary.kicker': 'Bestiário',
-  'landing.v3.bestiary.title': '{count} monstros feitos de bug',
-  'landing.v3.bestiary.body': 'Cada um tem nome de um erro que você conhece. Escolha um, bata, derrote. No jogo, quem bate são as suas respostas certas.',
+  'landing.v3.bestiary.title': 'Os monstros são os seus bugs',
+  'landing.v3.bestiary.body': 'Os {count} têm nome de erro de programação, tipo o Goblin Loop e a Hidra Undefined. Escolha um pra ver de perto.',
   'landing.v3.bestiary.list': 'Monstros',
   'landing.v3.bestiary.boss': 'Chefe',
   'landing.v3.bestiary.stat.hp': 'Vida',
