@@ -1,9 +1,10 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { createArticle, getArticle, listCases, updateArticle } from '../../lib/api.js'
 import { makeArticle } from '../../test/community.js'
 import { makeCase } from '../../test/fixtures.js'
+import { selectInEditor, typeInEditor } from '../../test/lexical.js'
 import { currentLocation, renderAt } from '../../test/render.jsx'
 
 vi.mock('../../lib/api.js', () => ({
@@ -41,15 +42,26 @@ it('writes, previews and publishes an article with a linked case', async () => {
   await userEvent.type(await screen.findByRole('textbox', { name: 'Title' }), 'Reading undefined')
   await userEvent.type(screen.getByRole('textbox', { name: 'Tags' }), 'JavaScript, loops')
   expect(screen.getByText('#javascript')).toBeInTheDocument()
-  await userEvent.type(screen.getByRole('textbox', { name: 'Article' }), 'Check `x` first.')
+  const editor = await screen.findByRole('textbox', { name: 'Article' })
+  await typeInEditor(editor, 'Check x first.')
+  await selectInEditor(editor, 'x')
+  await userEvent.click(screen.getByRole('button', { name: 'Inline code' }))
+  await selectInEditor(editor, 'first')
+  await userEvent.click(screen.getByRole('button', { name: 'Bold' }))
 
   await userEvent.click(screen.getByRole('tab', { name: 'Preview' }))
-  expect(screen.getByText('x').tagName).toBe('CODE')
+  const preview = screen.getByRole('tabpanel', { name: 'Preview' })
+  expect(within(preview).getByText('x').tagName).toBe('CODE')
+  expect(within(preview).getByText('first').tagName).toBe('STRONG')
+  // The editor waits behind the preview, so going back keeps what was written.
+  expect(screen.queryByRole('textbox', { name: 'Article' })).toBeNull()
+  await userEvent.click(screen.getByRole('tab', { name: 'Write' }))
+  expect(screen.getByRole('textbox', { name: 'Article' })).toHaveTextContent('Check x first.')
 
   await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Linked case (optional)' }), 'c1')
   await userEvent.click(screen.getByRole('button', { name: 'Publish' }))
   expect(vi.mocked(createArticle).mock.lastCall.slice(0, 2)).toEqual([
-    { title: 'Reading undefined', tags: ['javascript', 'loops'], body: 'Check `x` first.', caseId: 'c1' },
+    { title: 'Reading undefined', tags: ['javascript', 'loops'], body: 'Check `x` **first**.', caseId: 'c1' },
     'token-alice',
   ])
   await waitFor(() => expect(currentLocation()).toBe('/articles/a9'))
@@ -66,7 +78,7 @@ it('shows the server message when publishing fails', async () => {
   vi.mocked(createArticle).mockRejectedValue(new Error('You can publish 5 articles a day. Come back tomorrow.'))
   renderAt('/articles/new', { user: 'alice' })
   await userEvent.type(await screen.findByRole('textbox', { name: 'Title' }), 'T')
-  await userEvent.type(screen.getByRole('textbox', { name: 'Article' }), 'B')
+  await typeInEditor(await screen.findByRole('textbox', { name: 'Article' }), 'B')
   await userEvent.click(screen.getByRole('button', { name: 'Publish' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('5 articles a day')
 })
@@ -77,11 +89,16 @@ it('edits my article', async () => {
   await waitFor(() => expect(title).toHaveValue('Undefined everywhere'))
   expect(screen.getByRole('textbox', { name: 'Tags' })).toHaveValue('javascript, undefined')
   await waitFor(() => expect(screen.getByRole('combobox', { name: 'Linked case (optional)' })).toHaveValue('c1'))
+  // The saved Markdown opens formatted, and a body nobody touched goes back exactly as it was.
+  const editor = await screen.findByRole('textbox', { name: 'Article' })
+  expect(within(editor).getByText('a?.b').closest('code')).not.toBeNull()
+  expect(editor).toHaveTextContent('<img src=x onerror=alert(1)>')
+  expect(editor.querySelector('img')).toBeNull()
   await userEvent.clear(title)
   await userEvent.type(title, 'Undefined, again')
   await userEvent.click(screen.getByRole('button', { name: 'Save changes' }))
   expect(vi.mocked(updateArticle).mock.lastCall[0]).toBe('a1')
-  expect(vi.mocked(updateArticle).mock.lastCall[1]).toMatchObject({ title: 'Undefined, again' })
+  expect(vi.mocked(updateArticle).mock.lastCall[1]).toMatchObject({ title: 'Undefined, again', body: makeArticle().body })
   await waitFor(() => expect(currentLocation()).toBe('/articles/a1'))
 })
 
@@ -108,9 +125,17 @@ it('writes an article in Brazilian Portuguese', async () => {
   await userEvent.clear(screen.getByRole('textbox', { name: 'Tags' }))
   await userEvent.type(screen.getByRole('textbox', { name: 'Tags' }), 'a b c d e f')
   expect(screen.getByText('Use no máximo 5 tags.')).toBeInTheDocument()
-  expect(screen.getByRole('textbox', { name: 'Artigo' })).toBeInTheDocument()
+  expect(await screen.findByRole('textbox', { name: 'Artigo' })).toBeInTheDocument()
   expect(screen.getByRole('tab', { name: 'Prévia' })).toBeInTheDocument()
   const select = await screen.findByRole('combobox', { name: 'Caso vinculado (opcional)' })
   await waitFor(() => expect(select).toHaveTextContent('TypeError · Lendo undefined'))
   expect(screen.getByRole('button', { name: 'Publicar' })).toBeDisabled()
+})
+
+it('says when the body is over the limit, marks included, and holds the save', async () => {
+  vi.mocked(getArticle).mockResolvedValue({ article: makeArticle({ mine: true, body: `**${'a'.repeat(11999)}**` }), comments: [], reaction: null })
+  renderAt('/articles/a1/edit', { user: 'alice' })
+  expect(await screen.findByText('Too long. Keep it to 12000 characters, formatting marks included.')).toBeInTheDocument()
+  expect(screen.getByText('12003/12000')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
 })
