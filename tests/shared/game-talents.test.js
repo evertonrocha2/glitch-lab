@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { STATS_KEYS } from '../../shared/game/items.js'
 import { PASSIVES } from '../../shared/game/skill-mods.js'
+import { MAX_LEVEL, talentPoints } from '../../shared/game/fuel.js'
 import {
-  MAX_KEYSTONES, RESPEC_GOLD_PER_POINT, SOCKET_NODES, TALENTS, canAllocate, socketedSupports, talentStats,
+  MAX_KEYSTONES, RESPEC_GOLD_PER_POINT, SOCKET_NODES, TALENTS, TREE_HEIGHT, TREE_WIDTH, canAllocate, socketedSupports, talentStats,
 } from '../../shared/game/talents.js'
 
 // Local copy of the recipe names, replaced by the real export in Task 14.
@@ -22,11 +23,36 @@ describe('talent tree shape', () => {
     expect(nodes.filter((n) => n.kind === 'root')).toHaveLength(1)
   })
 
-  it('has at least 87 nodes, about 29 per branch', () => {
-    expect(nodes.length).toBeGreaterThanOrEqual(87)
+  it('has more nodes than a level 400 hero has points, about a third per branch', () => {
+    expect(nodes.length - 1).toBeGreaterThan(talentPoints(MAX_LEVEL, 10 ** 6))
+    expect(nodes.length).toBeGreaterThanOrEqual(540)
     for (const b of ['logica', 'sintaxe', 'algoritmos']) {
-      expect(nodes.filter((n) => n.branch === b).length).toBeGreaterThanOrEqual(29)
+      expect(nodes.filter((n) => n.branch === b).length).toBeGreaterThanOrEqual(175)
     }
+  })
+
+  it('keeps the first ring ids, so saved trees still work', () => {
+    for (const b of ['logica', 'sintaxe', 'algoritmos']) {
+      for (let i = 0; i < 7; i++) expect(byId.has(`${b}-c${i}`), `${b}-c${i}`).toBe(true)
+      for (let f = 0; f < 7; f++) expect(byId.has(`${b}-f${f}-1`), `${b}-f${f}-1`).toBe(true)
+    }
+    for (const id of ['forca-bruta', 'tipagem-forte', 'recursao', 'ponte-logica-sintaxe', 'ponte-sintaxe-algoritmos', ...SOCKET_NODES]) expect(byId.has(id), id).toBe(true)
+  })
+
+  it('grows constellations: a ring of ten around a core, each core reached from two ring nodes', () => {
+    const hubs = nodes.filter((n) => n.id.endsWith('-hub'))
+    expect(hubs).toHaveLength(36)
+    for (const hub of hubs) {
+      expect(hub).toMatchObject({ kind: 'notable', auto: true })
+      expect(edges.filter(([a, b]) => a === hub.id || b === hub.id)).toHaveLength(2)
+      const base = hub.id.replace(/-hub$/, '')
+      expect(nodes.filter((n) => n.id.startsWith(`${base}-r`))).toHaveLength(10)
+    }
+  })
+
+  it('makes the outer constellations stronger than the inner ones', () => {
+    const core = (id) => Object.values(byId.get(id).stats).reduce((sum, value) => sum + value, 0)
+    expect(core('logica-k3-0-hub')).toBeGreaterThan(core('logica-k1-0-hub') * 1.3)
   })
 
   it('is connected from the root and every edge points at real nodes', () => {
@@ -42,11 +68,11 @@ describe('talent tree shape', () => {
     expect(seen.size).toBe(nodes.length)
   })
 
-  it('has 3 to 4 notables per branch, 1 keystone as a leaf, and 2 bridges', () => {
+  it('has 3 to 4 named notables per branch, 1 keystone as a leaf, and 3 bridges', () => {
     const degree = new Map(nodes.map((n) => [n.id, 0]))
     for (const [a, b] of edges) { degree.set(a, degree.get(a) + 1); degree.set(b, degree.get(b) + 1) }
     for (const b of ['logica', 'sintaxe', 'algoritmos']) {
-      const n = nodes.filter((x) => x.branch === b && x.kind === 'notable' && !PASSIVES[x.effect]).length
+      const n = nodes.filter((x) => x.branch === b && x.kind === 'notable' && !PASSIVES[x.effect] && !x.auto).length
       expect(n).toBeGreaterThanOrEqual(3)
       expect(n).toBeLessThanOrEqual(4)
       const keys = nodes.filter((x) => x.branch === b && x.kind === 'keystone')
@@ -54,7 +80,7 @@ describe('talent tree shape', () => {
       expect(degree.get(keys[0].id)).toBe(1)
     }
     expect(nodes.filter((n) => n.kind === 'keystone')).toHaveLength(3)
-    expect(nodes.filter((n) => n.branch === 'bridge')).toHaveLength(2)
+    expect(nodes.filter((n) => n.branch === 'bridge')).toHaveLength(3)
   })
 
   it('has the three keystones with their rules', () => {
@@ -66,14 +92,30 @@ describe('talent tree shape', () => {
     expect(byId.get('recursao').requires).toEqual({ branch: 'algoritmos', correct: 40 })
   })
 
-  it('keeps every node inside the 760x440 box with room for its radius and apart from the others', () => {
+  it('keeps every node inside the box with room for its radius and apart from the others', () => {
+    let closest = Infinity
     for (const a of nodes) {
       expect(a.x).toBeGreaterThanOrEqual(24)
-      expect(a.x).toBeLessThanOrEqual(736)
+      expect(a.x).toBeLessThanOrEqual(TREE_WIDTH - 24)
       expect(a.y).toBeGreaterThanOrEqual(24)
-      expect(a.y).toBeLessThanOrEqual(416)
-      for (const b of nodes) if (a.id < b.id) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThanOrEqual(22)
+      expect(a.y).toBeLessThanOrEqual(TREE_HEIGHT - 24)
+      for (const b of nodes) if (a.id < b.id) closest = Math.min(closest, Math.hypot(a.x - b.x, a.y - b.y))
     }
+    expect(closest).toBeGreaterThanOrEqual(26)
+  })
+
+  it('draws no two lines across each other (bridges ride their ring and are left out)', () => {
+    const lines = edges.map(([a, b]) => [byId.get(a), byId.get(b)]).filter(([a, b]) => a.branch !== 'bridge' && b.branch !== 'bridge')
+    const cross = (p, q, r, s) => {
+      const d = (q.x - p.x) * (s.y - r.y) - (q.y - p.y) * (s.x - r.x)
+      if (!d) return false
+      const t = ((r.x - p.x) * (s.y - r.y) - (r.y - p.y) * (s.x - r.x)) / d
+      const u = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d
+      return t > 0.01 && t < 0.99 && u > 0.01 && u < 0.99
+    }
+    let crossings = 0
+    for (let i = 0; i < lines.length; i++) for (let j = i + 1; j < lines.length; j++) if (cross(...lines[i], ...lines[j])) crossings++
+    expect(crossings).toBe(0)
   })
 
   it('uses only known stat keys and recipe icons', () => {

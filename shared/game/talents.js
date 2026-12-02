@@ -1,18 +1,32 @@
-// Talent tree for Glitch World: one root, three branches (logica, sintaxe, algoritmos), two bridges and one
-// keystone per branch. Pure data and rules: the server validates allocations with canAllocate and the client
-// draws the tree from the x/y layout (a 760x440 box). Ids and stat keys only, labels live in i18n.
+// Talent tree for Glitch World: one root in the middle, three branches (logica, sintaxe, algoritmos) a third
+// of the circle each, three bridges and one keystone per branch. Pure data and rules: the server validates
+// allocations with canAllocate and the client draws the tree from the x/y layout (a TREE_WIDTH square).
+// Ids and stat keys only, labels live in i18n.
 // Fase 2c: some side paths end in a skill passive (a notable whose effect changes a skill, skill-mods.js)
 // or a socket (kind 'socket', holds one support gem: the hero's treeSockets).
+// The level 400 tree: past the first ring each branch grows constellations (a path in, a ring of ten and a
+// core in the middle), three rings of them, stronger the farther out. Their notables are named by their
+// stats (auto: true). The first ring's ids never change, so saved trees keep working.
 import { STATS_KEYS } from './items.js'
 import { PASSIVES } from './skill-mods.js'
 
 export const MAX_KEYSTONES = 1
 export const RESPEC_GOLD_PER_POINT = 50
 
-export const TREE_WIDTH = 760
-export const TREE_HEIGHT = 440
-const ROOT = { x: 380, y: 408 }
-const BRANCH_ANGLES = { logica: -150, sintaxe: -90, algoritmos: -30 }
+export const TREE_WIDTH = 1800
+export const TREE_HEIGHT = 1800
+const ROOT = { x: TREE_WIDTH / 2, y: TREE_HEIGHT / 2 }
+const BRANCH_ANGLES = { logica: 150, sintaxe: -90, algoritmos: 30 }
+// The constellation rings: distance from the root, where each one sits in the branch (degrees off the
+// branch's line) and how much stronger its nodes are.
+const CLUSTER_RINGS = [
+  { r: 480, at: [-40, -20, 20, 40], mult: 1.2 },
+  { r: 630, at: [-30, 0, 30], mult: 1.5 },
+  { r: 800, at: [-44, -22, 0, 22, 44], mult: 1.9 },
+]
+const RING_SIZE = 10
+const RING_RADIUS = 56
+const PATH_STEP = 44
 const CHAIN_DIST = [50, 93, 136, 179, 222, 265, 308, 351]
 const CHAIN_KINDS = ['small', 'small', 'notable', 'small', 'small', 'notable', 'small', 'keystone']
 const FORK_STEP = 34
@@ -84,6 +98,95 @@ export const SOCKET_NODES = ['logica-f0-1', 'sintaxe-f0-3', 'sintaxe-f6-3', 'alg
 
 const round = (n) => Math.round(n * 10) / 10
 const iconFor = (stats) => STAT_ICON[Object.keys(stats)[0]] || 'gem'
+const scaled = (stats, mult) => Object.fromEntries(Object.entries(stats).map(([key, value]) => [key, round(value * mult)]))
+const merged = (a, b) => {
+  const out = { ...a }
+  for (const [key, value] of Object.entries(b)) out[key] = round((out[key] ?? 0) + value)
+  return out
+}
+
+// One constellation: a path from the anchor to the ring, the ring of ten (the one across from the way in
+// is a notable) and the core in the middle, reached from two ring nodes halfway round. Returns its ring
+// nodes, the anchors for the next ring out.
+// Where the way in from this anchor would put its nodes: the ring's first node and the path between.
+function wayIn(hub, anchor) {
+  const towards = Math.atan2(anchor.y - hub.y, anchor.x - hub.x)
+  const entry = { x: hub.x + Math.cos(towards) * RING_RADIUS, y: hub.y + Math.sin(towards) * RING_RADIUS }
+  const steps = Math.max(0, Math.round(Math.hypot(entry.x - anchor.x, entry.y - anchor.y) / PATH_STEP) - 1)
+  const path = Array.from({ length: steps }, (_, k) => {
+    const f = (k + 1) / (steps + 1)
+    return { x: anchor.x + (entry.x - anchor.x) * f, y: anchor.y + (entry.y - anchor.y) * f }
+  })
+  return { towards, entry, path }
+}
+
+// The anchor for a constellation: the nearest one whose way in keeps clear of every node already placed,
+// or, when none near does, the one whose way in has the most room.
+const crosses = (p, q, r, s) => {
+  const d = (q.x - p.x) * (s.y - r.y) - (q.y - p.y) * (s.x - r.x)
+  if (!d) return false
+  const t = ((r.x - p.x) * (s.y - r.y) - (r.y - p.y) * (s.x - r.x)) / d
+  const u = ((r.x - p.x) * (q.y - p.y) - (r.y - p.y) * (q.x - p.x)) / d
+  return t > 0.01 && t < 0.99 && u > 0.01 && u < 0.99
+}
+
+export function pickAnchor(hub, anchors, placed, used = new Set(), lines = []) {
+  // Two constellations never share an anchor: their ways in would start side by side.
+  const free = anchors.filter((anchor) => !used.has(anchor.id))
+  const byDistance = (free.length ? free : anchors).sort((a, b) => Math.hypot(a.x - hub.x, a.y - hub.y) - Math.hypot(b.x - hub.x, b.y - hub.y))
+  const room = (anchor) => {
+    const { path, entry } = wayIn(hub, anchor)
+    // A way in that cuts across a drawn line has no room at all.
+    if (lines.some(([a, b]) => crosses(anchor, entry, a, b))) return 0
+    let least = Infinity
+    for (const p of [...path, entry]) for (const node of placed) if (node.id !== anchor.id) least = Math.min(least, Math.hypot(node.x - p.x, node.y - p.y))
+    return least
+  }
+  const near = byDistance.slice(0, 12).map((anchor) => ({ anchor, room: room(anchor) }))
+  return (near.find((item) => item.room >= 34) ?? near.reduce((best, item) => (item.room > best.room ? item : best))).anchor
+}
+
+function constellation({ id, branch, cfg, hub, anchor, mult, index, push, edges, placed, tier, number }) {
+  const smallMult = 1 + (mult - 1) / 2
+  // Where a node sits, for its name in the node list: ring (1 to 3), constellation in it, part.
+  const where = (part, step) => ({ group: { tier, number, part, ...(step ? { step } : {}) } })
+  const { towards } = wayIn(hub, anchor)
+  const ring = Array.from({ length: RING_SIZE }, (_, j) => {
+    const a = towards + (j / RING_SIZE) * Math.PI * 2
+    const notable = j === RING_SIZE / 2
+    const stats = notable ? scaled(cfg.notables[(index + 1) % cfg.notables.length], mult) : scaled(cfg.smalls[(index + j) % cfg.smalls.length], smallMult)
+    return {
+      id: `${id}-r${j}`, branch, kind: notable ? 'notable' : 'small', icon: iconFor(stats), stats,
+      x: hub.x + Math.cos(a) * RING_RADIUS, y: hub.y + Math.sin(a) * RING_RADIUS, ...(notable ? { auto: true } : {}),
+      ...where('ring', j + 1),
+    }
+  })
+  // The way in, evenly spaced from the anchor to the ring's first node. A step that would sit on top of
+  // a node already there is pushed off it.
+  let from = anchor.id
+  wayIn(hub, anchor).path.forEach((point, k) => {
+    const stats = scaled(cfg.smalls[(index + k + 2) % cfg.smalls.length], smallMult)
+    for (const other of placed) {
+      const d = Math.hypot(point.x - other.x, point.y - other.y)
+      if (d > 0 && d < 32) {
+        point.x = other.x + ((point.x - other.x) / d) * 32
+        point.y = other.y + ((point.y - other.y) / d) * 32
+      }
+    }
+    const node = { id: `${id}-p${k + 1}`, branch, kind: 'small', icon: iconFor(stats), stats, ...point, ...where('path', k + 1) }
+    push(node, from)
+    from = node.id
+  })
+  // The ring in order (each one's way back runs through the one before it), then closed.
+  push(ring[0], from)
+  for (let j = 1; j < RING_SIZE; j++) push(ring[j], ring[j - 1].id)
+  edges.push([ring[RING_SIZE - 1].id, ring[0].id])
+  const core = merged(cfg.notables[index % cfg.notables.length], cfg.notables[(index + 2) % cfg.notables.length])
+  const stats = scaled(core, mult)
+  push({ id: `${id}-hub`, branch, kind: 'notable', icon: iconFor(stats), stats, x: hub.x, y: hub.y, auto: true, ...where('core') }, ring[3].id)
+  edges.push([ring[7].id, `${id}-hub`])
+  return ring
+}
 
 function build() {
   const nodes = [{ id: 'root', branch: 'root', kind: 'root', icon: 'tree', x: ROOT.x, y: ROOT.y }]
@@ -153,13 +256,41 @@ function build() {
     push(node, chains[left][2])
     edges.push([id, chains[right][2]])
   }
-  bridge('ponte-logica-sintaxe', -120, 'logica', 'sintaxe', { attackPct: 2, hpPct: 2 })
-  bridge('ponte-sintaxe-algoritmos', -60, 'sintaxe', 'algoritmos', { hpPct: 2, magicPct: 2 })
+  bridge('ponte-logica-sintaxe', -150, 'logica', 'sintaxe', { attackPct: 2, hpPct: 2 })
+  bridge('ponte-sintaxe-algoritmos', -30, 'sintaxe', 'algoritmos', { hpPct: 2, magicPct: 2 })
+  bridge('ponte-algoritmos-logica', 90, 'algoritmos', 'logica', { magicPct: 2, attackPct: 2 })
   // The ends of side paths that change a skill or hold a support gem, in place of a small stat.
   for (const node of nodes) {
     const effect = PASSIVE_AT[node.id]
     if (effect) Object.assign(node, { kind: 'notable', icon: PASSIVES[effect].icon, stats: {}, effect })
     if (SOCKET_NODES.includes(node.id)) Object.assign(node, { kind: 'socket', icon: 'gem', stats: {} })
+  }
+  // The constellations. The first ring hangs off the branch's nearest plain node (never a keystone, a
+  // socket or a skill passive: those stay at the end of their paths), each ring after off the one before.
+  const byId = new Map(nodes.map((node) => [node.id, node]))
+  const pushOuter = (node, from) => {
+    const placed = { ...node, x: round(node.x), y: round(node.y) }
+    nodes.push(placed)
+    byId.set(placed.id, placed)
+    edges.push([from, node.id])
+  }
+  const used = new Set()
+  for (const [branch, cfg] of Object.entries(BRANCHES)) {
+    let anchors = nodes.filter((node) => node.branch === branch && (node.kind === 'small' || (node.kind === 'notable' && !node.effect)))
+    let index = 0
+    CLUSTER_RINGS.forEach((ring, tier) => {
+      const next = []
+      for (const off of ring.at) {
+        const a = ((BRANCH_ANGLES[branch] + off) * Math.PI) / 180
+        const hub = { x: ROOT.x + Math.cos(a) * ring.r, y: ROOT.y + Math.sin(a) * ring.r }
+        const lines = edges.map(([a, b]) => [byId.get(a), byId.get(b)]).filter(([a, b]) => a && b && a.branch !== 'bridge' && b.branch !== 'bridge')
+        const anchor = pickAnchor(hub, anchors, nodes, used, lines)
+        used.add(anchor.id)
+        const id = `${branch}-k${tier + 1}-${ring.at.indexOf(off)}`
+        next.push(...constellation({ id, branch, cfg, hub, anchor, mult: ring.mult, index: index++, push: pushOuter, edges, placed: nodes, tier: tier + 1, number: ring.at.indexOf(off) + 1 }))
+      }
+      anchors = next
+    })
   }
   return { nodes, edges }
 }
