@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from 'vitest'
 import { ARENA_RIGHT_PER_DAY, ARENA_XP, arenaSummary } from '../../shared/arena.js'
 import { HUNT_POOL } from '../../shared/hunt/snippets.js'
 import { SAMPLES } from '../../shared/riddle/samples.js'
-import { KINDS } from '../../server/modules/arena/questions.js'
+import { KINDS, OPTION_COUNT, otherLines, PLAIN_SYMPTOMS } from '../../server/modules/arena/questions.js'
 import { readSigned } from '../../server/infra/security/session.js'
 import { api, useTempStore } from './helpers.js'
 
@@ -31,7 +31,7 @@ it('serves a question with four options and never its answer', async () => {
     const { token, question } = await (await next({ mix: 'code' })).json()
     expect(question.options).toHaveLength(4)
     expect(new Set(question.options.map((option) => option.id)).size).toBe(4)
-    expect(['errorLanguage', 'snippetLanguage', 'bugType']).toContain(question.kind)
+    expect(['errorLanguage', 'snippetLanguage', 'bugLine']).toContain(question.kind)
     expect(JSON.stringify(question)).not.toMatch(/"(answer|ref|line)"/)
     expect(question.options.map((option) => option.id)).toContain(rightOf(token))
   }
@@ -74,4 +74,41 @@ it('builds every kind from the shipped content', () => {
   }
   expect(Object.keys(SAMPLES).length).toBeGreaterThan(4)
   expect(HUNT_POOL.length).toBeGreaterThan(10)
+})
+
+// The words in a text that could name code: identifiers and keywords, three letters or more.
+const words = (text) => new Set(String(text).toLowerCase().match(/[a-z_][a-z0-9_]{2,}/g) ?? [])
+
+it('asks which line has the bug: four different lines in code order, exactly one right', () => {
+  for (let i = 0; i < 200; i++) {
+    const question = KINDS.bugLine.make(undefined, i % 2 ? 'pt-BR' : 'en')
+    const right = KINDS.bugLine.answer(question.ref)
+    const ids = question.options.map((option) => option.id)
+    expect(ids).toHaveLength(OPTION_COUNT)
+    expect(new Set(ids).size).toBe(OPTION_COUNT)
+    expect(new Set(question.options.map((option) => option.label)).size).toBe(OPTION_COUNT)
+    expect(ids.filter((id) => id === right)).toHaveLength(1)
+    expect(ids.map(Number)).toEqual([...ids.map(Number)].sort((a, b) => a - b))
+    const rows = question.code.split('\n')
+    for (const option of question.options) expect(option.label).toBe(rows[Number(option.id) - 1].trim())
+  }
+})
+
+it('never shows a symptom that points at the line: no error message, no word only that line has', () => {
+  const plain = new Set(Object.keys(PLAIN_SYMPTOMS))
+  for (const snippet of HUNT_POOL) {
+    // An error message gets a plain line of its own.
+    if (typeof snippet.symptom === 'string') expect(plain.has(snippet.id), snippet.id).toBe(true)
+    expect(otherLines(snippet).length).toBeGreaterThanOrEqual(OPTION_COUNT - 1)
+    const others = new Set(snippet.code.filter((_, index) => index + 1 !== snippet.line).flatMap((row) => [...words(row)]))
+    const telling = [...words(snippet.code[snippet.line - 1])].filter((word) => !others.has(word))
+    const shown = PLAIN_SYMPTOMS[snippet.id] ?? snippet.symptom
+    for (const symptom of [shown.en, shown.pt]) {
+      expect(symptom, snippet.id).toEqual(expect.any(String))
+      expect(symptom).not.toMatch(/\w*(Error|Exception)\b|Traceback|panic|not defined|undefined \(reading/i)
+      for (const word of telling) expect(words(symptom).has(word), `${snippet.id}: ${word} in "${symptom}"`).toBe(false)
+    }
+  }
+  for (const id of plain) expect(HUNT_POOL.some((snippet) => snippet.id === id)).toBe(true)
+  expect(JSON.stringify(PLAIN_SYMPTOMS)).not.toContain('—')
 })

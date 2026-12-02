@@ -15,7 +15,6 @@ import { answerArenaQuestion, AuthError, getArenaToday, nextArenaQuestion } from
 import { useAuth } from '../../lib/auth/auth-provider.jsx'
 import { localDay } from '../../lib/day.js'
 import { useI18n } from '../../lib/i18n/I18nProvider.jsx'
-import { useLabels } from '../../lib/i18n/labels.js'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
 
 const DEFAULT_LOOK = { skin: 1, hairStyle: 2, hairColor: 3, eyeStyle: 1, eyeColor: 1, outfit: 0 }
@@ -88,11 +87,11 @@ function Hearts({ hearts, label }) {
   )
 }
 
-// The question being asked: what to look at, then the options.
+// The question being asked: what to look at, then the options. A line option is its number over
+// its code.
 function Question({ question, result, picked, onPick, busy }) {
   const { t } = useI18n()
-  const labels = useLabels()
-  const label = (option) => (question.kind === 'bugType' ? labels.concept(option.id) : option.label)
+  const lineKind = question.kind === 'bugLine'
   const enem = question.kind === 'enem'
   return (
     <div>
@@ -100,7 +99,7 @@ function Question({ question, result, picked, onPick, busy }) {
       {question.symptom ? <p className="mt-3 text-ink">{question.symptom}</p> : null}
       {question.code ? (
         <pre className="mt-3 max-h-72 overflow-auto border-2 border-ink bg-mist p-3 font-mono text-[13px] leading-relaxed text-ink">
-          {question.kind === 'bugType'
+          {lineKind
             ? question.code.split('\n').map((line, i) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: lines never move.
                 <span key={i} className={`block ${result?.explain?.line === i + 1 ? 'bg-primary-soft' : ''}`}>
@@ -119,7 +118,7 @@ function Question({ question, result, picked, onPick, busy }) {
           <QuestionText text={question.statement} className="mt-3" />
         </div>
       ) : null}
-      <div className={`mt-4 grid gap-2 ${enem ? '' : 'sm:grid-cols-2'}`}>
+      <div className={`mt-4 grid gap-2 ${enem || lineKind ? '' : 'sm:grid-cols-2'}`}>
         {question.options.map((option, i) => {
           const state = result ? (option.id === result.answer ? 'right' : option.id === picked ? 'wrong' : 'idle') : 'idle'
           return (
@@ -138,7 +137,14 @@ function Question({ question, result, picked, onPick, busy }) {
             >
               <span className="grid size-6 shrink-0 place-items-center border-2 border-ink bg-mist font-label text-[10px] text-ink">{enem ? option.id : i + 1}</span>
               <span className="min-w-0">
-                {label(option)}
+                {lineKind ? (
+                  <>
+                    <span className="block font-label text-[10px] opacity-75">{t('arena.line', { n: option.id })}</span>
+                    <code className="block font-mono text-xs whitespace-pre-wrap wrap-break-word">{option.label}</code>
+                  </>
+                ) : (
+                  option.label
+                )}
                 {option.image ? <img src={option.image} alt="" className="mt-1 max-h-32" /> : null}
               </span>
               {state === 'right' ? <PixelGlyph name="tick" className="ml-auto h-3 w-3.5" /> : null}
@@ -154,7 +160,6 @@ function Question({ question, result, picked, onPick, busy }) {
 // the monster, three wrong ones and the run is over. XP lands per right answer up to a daily cap.
 export default function ArenaPage() {
   const { t, locale } = useI18n()
-  const labels = useLabels()
   const { getToken, signOut } = useAuth()
   const refreshProgress = useProgressRefresh()
   const [mix, setMix] = useState('all')
@@ -276,7 +281,8 @@ export default function ArenaPage() {
   const foe = FOES[run.foe % FOES.length]
   const foeName = t(`landing.v3.foe.${foe.sprite}`)
   const maxHp = foeHp(run.foe)
-  const answerLabel = result && item ? (item.question.kind === 'bugType' ? labels.concept(result.answer) : (item.question.options.find((o) => o.id === result.answer)?.label ?? result.answer)) : ''
+  const answerOption = result && item ? item.question.options.find((o) => o.id === result.answer) : null
+  const answerLabel = !result ? '' : item.question.kind === 'bugLine' ? t('arena.lineAnswer', { n: result.answer, code: answerOption?.label ?? '' }) : (answerOption?.label ?? result.answer)
 
   return (
     <AppShell>
