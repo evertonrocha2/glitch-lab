@@ -24,13 +24,48 @@ const FPS_MS = 1000 / 20
 // One monster frame: drawn on a 48x48 scratch canvas, then scaled onto `ctx` with crisp pixels.
 // Small monsters show the 32px around their tile, bosses the whole 48px they spill into, so both
 // fill the frame (the canvases are 96 and 288 wide: whole multiples of 32 and 48).
-function paintMonster(scratch, ctx, sprite, anim, t, p, boss) {
+// Each monster's own box: the pixels its idle loop really covers, measured once. A bat is 9px wide
+// and a boss 30, so drawing them all at one scale left some tiny and some huge.
+const fits = new Map()
+function fitOf(scratch, sprite) {
+  if (fits.has(sprite)) return fits.get(sprite)
+  let x0 = 48
+  let y0 = 48
+  let x1 = -1
+  let y1 = -1
+  for (const t of [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5]) {
+    scratch.clearRect(0, 0, 48, 48)
+    drawEnemy(scratch, 16, 28, { sprite, anim: 'idle', t, p: 0, facing: -1 })
+    const data = scratch.getImageData(0, 0, 48, 48).data
+    for (let y = 0; y < 48; y++) {
+      for (let x = 0; x < 48; x++) {
+        if (data[(y * 48 + x) * 4 + 3] === 0) continue
+        x0 = Math.min(x0, x)
+        y0 = Math.min(y0, y)
+        x1 = Math.max(x1, x)
+        y1 = Math.max(y1, y)
+      }
+    }
+  }
+  const fit = x1 < 0 ? { x0: 8, y0: 14, w: 32, h: 32 } : { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+  fits.set(sprite, fit)
+  return fit
+}
+
+// One monster frame, scaled by a whole number so its box fills about 80% of the canvas, centered,
+// standing on the same line in every tile. Attacks and hits move it around that spot.
+function paintMonster(scratch, ctx, sprite, anim, t, p) {
+  const fit = fitOf(scratch, sprite)
   scratch.clearRect(0, 0, 48, 48)
   drawEnemy(scratch, 16, 28, { sprite, anim, t, p, facing: -1 })
+  const cw = ctx.canvas.width
+  const ch = ctx.canvas.height
+  const s = Math.max(1, Math.floor(Math.min((cw * 0.8) / fit.w, (ch * 0.74) / fit.h)))
+  const ox = Math.round((cw - fit.w * s) / 2 - fit.x0 * s)
+  const oy = Math.round(ch * 0.88 - fit.h * s - fit.y0 * s)
   ctx.imageSmoothingEnabled = false
-  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height)
-  const [x, y, size] = boss ? [0, 0, 48] : [8, 14, 32]
-  ctx.drawImage(scratch.canvas, x, y, size, size, 0, 0, ctx.canvas.width, ctx.canvas.height)
+  ctx.clearRect(0, 0, cw, ch)
+  ctx.drawImage(scratch.canvas, 0, 0, 48, 48, ox, oy, 48 * s, 48 * s)
 }
 
 function scratchCanvas() {
@@ -39,7 +74,7 @@ function scratchCanvas() {
   canvas.width = 48
   canvas.height = 48
   try {
-    return canvas.getContext('2d')
+    return canvas.getContext('2d', { willReadFrequently: true })
   } catch {
     return null
   }
@@ -69,7 +104,7 @@ export default function Bestiary() {
       const t = reduced ? 0 : (now - start) / 1000
       thumbs.current.forEach((canvas, i) => {
         const ctx = canvas?.getContext?.('2d')
-        if (ctx) paintMonster(scratch, ctx, MONSTERS[i].sprite, 'idle', t + i * 0.37, 0, MONSTERS[i].boss)
+        if (ctx) paintMonster(scratch, ctx, MONSTERS[i].sprite, 'idle', t + i * 0.37, 0)
       })
       const ctx = big.current?.getContext?.('2d')
       if (!ctx) return
@@ -90,7 +125,7 @@ export default function Bestiary() {
           p = q
         }
       }
-      paintMonster(scratch, ctx, MONSTERS[pickedRef.current].sprite, anim, t, p, MONSTERS[pickedRef.current].boss)
+      paintMonster(scratch, ctx, MONSTERS[pickedRef.current].sprite, anim, t, p)
     }
     clock.current = () => (performance.now() - start) / 1000
     if (!live) {
@@ -128,7 +163,7 @@ export default function Bestiary() {
       <ShaderBackdrop kind="abyss" />
       <div aria-hidden="true" className="lp-abyss-scrim pointer-events-none absolute inset-0 z-1" />
       <div className={`${WRAP} relative z-2`}>
-        <SectionHead id="bestiary-title" title={t('landing.v3.bestiary.title', { count: MONSTERS.length })} body={t('landing.v3.bestiary.body')} />
+        <SectionHead id="bestiary-title" title={t('landing.v3.bestiary.title')} body={t('landing.v3.bestiary.body', { count: MONSTERS.length })} />
         <div className="mt-12 grid items-start gap-7 sm:mt-14 lg:grid-cols-[1fr_1fr]">
           <div className="lp-frame lp-reveal bg-[rgb(20_26_26/0.78)] p-4 backdrop-blur-sm sm:p-5" style={{ '--el': ELEMENT_COLOR[monster.element] }}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -188,7 +223,9 @@ export default function Bestiary() {
             </div>
           </div>
 
-          <ul aria-label={t('landing.v3.bestiary.list')} className="lp-reveal grid grid-cols-3 gap-2.5 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
+          {/* One grid of equal squares, joined by hairlines. The squares left over in the last row are
+              monsters still to find, so the grid always closes (3 columns: 15 squares, 4: 16). */}
+          <ul aria-label={t('landing.v3.bestiary.list')} className="lp-grid lp-reveal grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4">
             {MONSTERS.map((m, i) => (
               <li key={m.sprite}>
                 <button
@@ -198,9 +235,14 @@ export default function Bestiary() {
                     setPicked(i)
                     action.current = null
                   }}
-                  className="lp-mon group flex w-full flex-col items-center gap-1 px-1.5 pt-1.5 pb-2"
+                  className="lp-grid-cell lp-mon relative flex aspect-square w-full flex-col items-center justify-end gap-1.5 px-2 pb-3"
                   style={{ '--el': ELEMENT_COLOR[m.element] }}
                 >
+                  {m.boss ? (
+                    <span className="absolute top-2 right-2 rounded-sm bg-(--lp-legendary) px-1.5 py-0.5 text-[10px] leading-none font-semibold text-[#2a1606]">
+                      {t('landing.v3.bestiary.boss')}
+                    </span>
+                  ) : null}
                   <canvas
                     ref={(node) => {
                       thumbs.current[i] = node
@@ -208,12 +250,16 @@ export default function Bestiary() {
                     width={96}
                     height={96}
                     aria-hidden="true"
-                    className="block size-full max-w-24"
+                    className="block size-[72%]"
                     style={{ imageRendering: 'pixelated' }}
                   />
                   <span className="max-w-full truncate font-pixel text-[11px] leading-tight sm:text-xs">{name(m.sprite)}</span>
-                  {m.boss ? <span className="text-[10px] text-(--lp-legendary) font-medium">{t('landing.v3.bestiary.boss')}</span> : null}
                 </button>
+              </li>
+            ))}
+            {[0, 1, 2].map((n) => (
+              <li key={`unknown-${n}`} aria-hidden="true" className={n === 2 ? 'hidden sm:block lg:hidden xl:block' : ''}>
+                <span className="lp-grid-cell flex aspect-square w-full items-center justify-center font-pixel text-3xl text-white/12">?</span>
               </li>
             ))}
           </ul>

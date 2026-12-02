@@ -8,7 +8,7 @@ const QUESTIONS = ['free', 'languages', 'answer', 'judge', 'upload', 'safe', 'ex
 function Question({ q, a, open, onToggle, index }) {
   const id = useId()
   return (
-    <div style={{ '--i': index % 4 }} className={`lp-reveal overflow-hidden rounded-xl border transition-colors duration-200 ${open ? 'border-[rgb(242_193_78/0.35)] bg-(--lp-raised)' : 'border-white/8 bg-(--lp-panel)'}`}>
+    <div style={{ '--i': index % 4 }} className={`lp-reveal overflow-hidden rounded-lg border transition-colors duration-200 ${open ? 'border-[rgb(242_193_78/0.35)] bg-(--lp-raised)' : 'border-white/8 bg-(--lp-panel)'}`}>
       <h3>
         <button
           type="button"

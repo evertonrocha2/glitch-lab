@@ -57,7 +57,7 @@ it('speaks Brazilian Portuguese on the landing page', async () => {
   const ranks = within(screen.getByRole('list', { name: 'Escada de níveis' })).getAllByRole('listitem')
   expect(ranks.at(-1)).toHaveTextContent('Encantador de bugs')
   expect(screen.getByRole('heading', { name: 'Todo acerto paga XP' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 3, name: 'ENEM' })).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: /ENEM/ })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Abrir todas' }))
   expect(screen.getByRole('button', { name: 'Meu código está seguro?' })).toHaveAttribute('aria-expanded', 'true')
   expect(screen.queryByLabelText('Mensagem de erro')).not.toBeInTheDocument()

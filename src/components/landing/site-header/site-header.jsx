@@ -23,7 +23,7 @@ export default function SiteHeader() {
   const t = useT()
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
-      <div className="lp-nav-pill relative mx-auto flex h-14 max-w-[1180px] items-center gap-3 overflow-hidden rounded-full pr-2 pl-4 sm:gap-6 sm:pl-5">
+      <div className="lp-nav-pill relative mx-auto flex h-16 max-w-[1180px] items-center gap-3 overflow-hidden rounded-full pr-3 pl-5 sm:gap-6 sm:pr-4 sm:pl-8">
         <a href="#top" aria-label={t('landing.nav.home')} className="flex shrink-0 items-center gap-2.5">
           <PixelLogo className="size-7 sm:size-8" />
           <Wordmark className="text-lg sm:text-[22px]" />

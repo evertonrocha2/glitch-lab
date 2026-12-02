@@ -218,16 +218,23 @@ function paintMid(w, h, margin, castleX) {
     [u * 0.02, 0.071, 2.9],
     [u * 0.008, 0.19, 1.1],
   ]
+  // The castle sits on a flat hilltop wider than its walls, which slopes back down to the hills on
+  // each side, so no part of it hangs over the sky.
+  const plateau = Math.round(ridge(castleX - margin, h * 0.75, parts) - u * 0.07)
   const tops = []
   for (let x = 0; x < w; x++) {
     let top = ridge(x - margin, h * 0.75, parts)
-    // A rise under the castle.
-    top -= Math.max(0, 1 - Math.abs(x - castleX) / 36) ** 2 * u * 0.06
+    const d = Math.abs(x - castleX)
+    if (d <= 30) top = plateau
+    else if (d < 60) {
+      const k = (d - 30) / 30
+      top = plateau + (Math.max(top, plateau) - plateau) * k * k
+    }
     top = Math.round(top)
     tops.push(top)
     for (let y = Math.max(0, top); y < h; y++) p.set(x, y, y - top < 1 ? C.midLit : C.mid)
   }
-  const keep = castle(p, castleX, tops[castleX] + 2)
+  const keep = castle(p, castleX, plateau + 1)
   for (let x = 3; x < w - 3; x += 3 + Math.floor(rand(x, 3) * 5)) {
     if (Math.abs(x - castleX) < 30) continue
     pine(p, x, tops[x] + 2, 7 + Math.floor(rand(x, 7) * 9))

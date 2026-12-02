@@ -15,14 +15,15 @@ export default function BugTypes() {
           title={t('landing.bugs.title', { count: CONCEPTS.length })}
           body={t('landing.bugs.body')}
         />
-        <ul aria-label={t('landing.bugs.list')} className="mt-12 grid gap-3 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
-          {CONCEPTS.map((concept, index) => {
+        {/* One grid, the cells joined by hairlines. */}
+        <ul aria-label={t('landing.bugs.list')} className="lp-grid lp-reveal mt-12 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
+          {CONCEPTS.map((concept) => {
             const example = t(`landing.bugs.example.${concept.id}`)
             return (
-              <li key={concept.id} style={{ '--i': index % 3 }} className="lp-frame lp-reveal flex items-stretch">
-                <span className="min-w-0 px-4 py-3.5">
+              <li key={concept.id} className="lp-grid-cell flex items-stretch">
+                <span className="min-w-0 px-6 py-6">
                   <span className="block font-semibold">{conceptName(t, concept.id)}</span>
-                  <span className="mt-0.5 block truncate font-mono text-xs text-(--lp-muted)" title={example}>
+                  <span className="mt-2 block truncate font-mono text-xs text-(--lp-muted)" title={example}>
                     {example}
                   </span>
                 </span>

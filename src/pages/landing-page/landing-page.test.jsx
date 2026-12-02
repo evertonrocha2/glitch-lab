@@ -70,17 +70,20 @@ describe.each([
   })
 })
 
-it('lays the modes out as item cards, with ENEM only in Portuguese', () => {
+it('shows the modes as tabs, the picked one in full, with ENEM only in Portuguese', async () => {
   const { unmount } = renderAt('/', { locale: 'pt-BR' })
-  const modes = () => within(screen.getByRole('list', { name: /modos do studyquest|studyquest modes/i }))
-  expect(modes().getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Diários', 'Duelos 1v1', 'ENEM', 'Glitch World'])
-  expect(modes().getByRole('link', { name: /Abrir as questões/ })).toHaveAttribute('href', '/exams/enem')
+  const tabs = () => within(screen.getByRole('tablist', { name: /modos do studyquest|studyquest modes/i }))
+  expect(tabs().getAllByRole('tab').map((tab) => tab.querySelector('.font-pixel').textContent)).toEqual(['Diários', 'Duelos 1v1', 'ENEM', 'Glitch World'])
+  await userEvent.click(tabs().getByRole('tab', { name: /ENEM/ }))
+  expect(tabs().getByRole('tab', { name: /ENEM/ })).toHaveAttribute('aria-selected', 'true')
+  expect(within(screen.getByRole('tabpanel')).getByRole('link', { name: /Abrir as questões/ })).toHaveAttribute('href', '/exams/enem')
   unmount()
 
   renderAt('/')
-  expect(modes().getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Dailies', 'Duels 1v1', 'Glitch World'])
+  expect(tabs().getAllByRole('tab').map((tab) => tab.querySelector('.font-pixel').textContent)).toEqual(['Dailies', 'Duels 1v1', 'Glitch World'])
   expect(document.body).not.toHaveTextContent('ENEM')
-  expect(modes().getByRole('link', { name: /Enter the world/ })).toHaveAttribute('href', '/mundo')
+  await userEvent.click(tabs().getByRole('tab', { name: /Glitch World/ }))
+  expect(within(screen.getByRole('tabpanel')).getByRole('link', { name: /Enter the world/ })).toHaveAttribute('href', '/mundo')
 })
 
 it('moves the XP bar when a quest is ticked', async () => {

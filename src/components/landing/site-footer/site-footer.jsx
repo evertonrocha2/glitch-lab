@@ -9,7 +9,7 @@ const link = 'text-sm text-(--lp-muted) transition-colors hover:text-(--lp-text)
 export default function SiteFooter() {
   const t = useT()
   return (
-    <footer className="border-t-2 border-(--lp-void) bg-[#1d222b]">
+    <footer className="border-t-2 border-(--lp-void) bg-[#101318]">
       <div className={`${WRAP} flex flex-col gap-6 py-12 sm:py-14 md:flex-row md:items-center md:justify-between`}>
         <div className="flex flex-col gap-3">
           <a href="#top" aria-label={t('landing.nav.home')} className="flex w-fit items-center gap-2.5">

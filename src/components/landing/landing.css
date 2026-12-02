@@ -12,12 +12,12 @@
 
 .lp {
   --lp-void: var(--color-void, #12151b);
-  --lp-night: #1b2029;
-  --lp-panel: #232934;
-  --lp-raised: #2c3341;
-  --lp-inset: #191d26;
-  --lp-line: #3a4352;
-  --lp-line-hi: #545f72;
+  --lp-night: #101318;
+  --lp-panel: #171a20;
+  --lp-raised: #1f232a;
+  --lp-inset: #0c0e12;
+  --lp-line: #2a2f37;
+  --lp-line-hi: #3b414b;
   --lp-text: var(--color-text, #e8eaee);
   --lp-muted: #b6bcc7;
   --lp-drop: rgb(6 8 11 / 0.5);
@@ -39,7 +39,7 @@
   --lp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* A slate wash: lighter up top where the hero ends, faint steel and sage glows down the page. */
-  background: linear-gradient(180deg, #222833 0%, var(--lp-night) 40%, #1d222b 100%);
+  background: var(--lp-night);
   color: var(--lp-text);
   color-scheme: dark;
 }
@@ -55,14 +55,14 @@
     background:
       radial-gradient(rgb(220 228 238 / 0.11) 1px, transparent 1.5px) 0 0 / 24px 24px,
       radial-gradient(70% 90% at 50% 0%, rgb(111 155 198 / 0.1), transparent 70%),
-      linear-gradient(180deg, #232934, #1f242e);
+      linear-gradient(180deg, #14171c, #111419);
     border-block: 1px solid rgb(169 195 221 / 0.12);
   }
 
   /* Pixel bevel panels. */
   .lp-frame {
     position: relative;
-    background: linear-gradient(180deg, #282f3b, var(--lp-panel) 70%);
+    background: linear-gradient(180deg, #1b1e24, var(--lp-panel) 70%);
     border: 2px solid var(--lp-void);
     box-shadow:
       inset 2px 2px 0 var(--lp-line-hi),
@@ -236,20 +236,20 @@
   .lp-hero-scrim {
     background:
       radial-gradient(70% 60% at 30% 55%, rgb(14 17 23 / 0.45), transparent 75%),
-      linear-gradient(180deg, transparent 0%, transparent 62%, rgb(24 28 36 / 0.85) 100%);
+      linear-gradient(180deg, transparent 0%, transparent 62%, rgb(16 19 24 / 0.85) 100%);
   }
   .lp-cta-scrim {
     background:
-      radial-gradient(46% 60% at 50% 46%, rgb(24 28 36 / 0.6), rgb(24 28 36 / 0.18) 70%, transparent),
-      linear-gradient(180deg, #1d222b 0%, transparent 22%, transparent 90%, rgb(24 28 36 / 0.5) 100%);
+      radial-gradient(46% 60% at 50% 46%, rgb(16 19 24 / 0.6), rgb(16 19 24 / 0.18) 70%, transparent),
+      linear-gradient(180deg, #101318 0%, transparent 22%, transparent 90%, rgb(16 19 24 / 0.5) 100%);
   }
 
   /* The aurora shows through, but the heading and its line always sit on a dark enough ground. */
   .lp-quests-scrim {
-    background: linear-gradient(180deg, #1d222b 0%, rgb(24 28 36 / 0.72) 22%, rgb(24 28 36 / 0.5) 55%, rgb(29 34 43 / 0.6) 85%, #1d222b 100%);
+    background: linear-gradient(180deg, #101318 0%, rgb(16 19 24 / 0.72) 22%, rgb(16 19 24 / 0.5) 55%, rgb(16 19 24 / 0.6) 85%, #101318 100%);
   }
   .lp-abyss-scrim {
-    background: linear-gradient(180deg, #1d222b 0%, transparent 14%, transparent 86%, #1d222b 100%);
+    background: linear-gradient(180deg, #101318 0%, transparent 14%, transparent 86%, #101318 100%);
   }
 
   /* The bestiary: the big monster's lair (a glow in its element's color over a stone floor), and
@@ -257,8 +257,8 @@
   .lp-lair {
     min-height: 260px;
     background:
-      radial-gradient(45% 40% at 50% 62%, color-mix(in srgb, var(--el) 22%, transparent), transparent 70%),
-      linear-gradient(180deg, rgb(10 14 14 / 0.4) 0 70%, #1a2120 70% 72%, #121716 72%);
+      radial-gradient(45% 45% at 50% 70%, color-mix(in srgb, var(--el) 22%, transparent), transparent 70%),
+      linear-gradient(180deg, rgb(10 14 14 / 0.4) 0 87%, #1a2120 87% 88.5%, #121716 88.5%);
     border: 2px solid var(--lp-void);
     box-shadow: inset 2px 2px 0 #0b0d12, inset -2px -2px 0 #2c3a37;
   }
@@ -396,7 +396,7 @@
       box-shadow 0.3s;
     background:
       radial-gradient(90% 50% at 50% 0%, color-mix(in srgb, var(--rc) 16%, transparent), transparent 70%),
-      linear-gradient(180deg, #2a313d, #20252f 60%);
+      linear-gradient(180deg, #1d2027, #16191f 60%);
     border: 2px solid var(--lp-void);
     box-shadow:
       inset 2px 2px 0 color-mix(in srgb, var(--rc) 85%, transparent),
@@ -586,9 +586,9 @@
 
   /* The battle card: a quiet glass panel around the pixel scene, so the art is the only "game" part. */
   .lp-glass {
-    background: rgb(17 21 29 / 0.74);
+    background: rgb(16 18 23 / 0.78);
     border: 1px solid rgb(255 255 255 / 0.09);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.06),
       0 30px 80px -28px rgb(0 0 0 / 0.85);
@@ -606,7 +606,7 @@
     color: var(--lp-text);
     background: rgb(255 255 255 / 0.03);
     border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 10px;
+    border-radius: 8px;
     cursor: pointer;
     transition:
       background-color 0.15s,
@@ -643,11 +643,11 @@
     flex: none;
     width: 26px;
     height: 26px;
+    border-radius: 5px;
     font-size: 12px;
     font-weight: 600;
     color: var(--lp-muted);
     background: rgb(255 255 255 / 0.06);
-    border-radius: 7px;
   }
   .lp-choice[data-state="right"] .lp-choice-key {
     color: #12151b;
@@ -656,6 +656,22 @@
   .lp-choice[data-state="wrong"] .lp-choice-key {
     color: #12151b;
     background: #ff5a6e;
+  }
+  /* The wide battle's answers: taller, a little larger. */
+  .lp-choice-lg {
+    min-height: 56px;
+    padding: 10px 16px 10px 10px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+  .lp-choice-lg .lp-choice-key {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+  }
+  /* The streak chip pops in each time it grows. */
+  .lp-streak {
+    animation: lp-streak-pop 0.45s cubic-bezier(0.19, 1, 0.22, 1);
   }
 
   /* A miss flashes the arena red. */
@@ -722,13 +738,15 @@
   .lp-frame {
     background: linear-gradient(180deg, rgb(40 47 59 / 0.9), rgb(32 37 47 / 0.92));
     border: 1px solid rgb(255 255 255 / 0.09);
-    border-radius: 16px;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    border-radius: 10px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      inset 0 -1px 0 rgb(0 0 0 / 0.35);
   }
   .lp-inset {
     background: rgb(12 15 20 / 0.45);
     border: 1px solid rgb(255 255 255 / 0.07);
-    border-radius: 10px;
+    border-radius: 6px;
     box-shadow: none;
   }
   .lp-frame-gold {
@@ -738,9 +756,9 @@
   }
   .lp-item-inner {
     border: 1px solid color-mix(in srgb, var(--rc) 32%, transparent);
-    border-radius: 16px;
+    border-radius: 10px;
     overflow: hidden;
-    background: linear-gradient(180deg, #262c37, #1f242d 60%);
+    background: linear-gradient(180deg, #1b1e25, #15181d 60%);
     box-shadow: none;
   }
   .lp-item[data-rarity="legendary"] .lp-item-inner::before,
@@ -757,7 +775,7 @@
   }
   .lp-icon-slot {
     border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 14px;
+    border-radius: 8px;
     box-shadow: none;
   }
   .lp-stats {
@@ -766,7 +784,7 @@
   }
   .lp-quest {
     border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 12px;
+    border-radius: 8px;
     background: rgb(255 255 255 / 0.03);
     box-shadow: none;
   }
@@ -799,12 +817,12 @@
   }
   .lp-lair {
     border: 1px solid rgb(255 255 255 / 0.07);
-    border-radius: 12px;
+    border-radius: 8px;
     box-shadow: none;
   }
   .lp-mon {
     border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 14px;
+    border-radius: 8px;
     box-shadow: none;
   }
   .lp-mon:hover {
@@ -881,9 +899,130 @@
 
 /* The header: a glass pill floating over the page. */
 .lp-nav-pill {
-  background: rgb(16 19 26 / 0.55);
+  background: rgb(16 19 26 / 0.28);
   border: 1px solid rgb(255 255 255 / 0.1);
-  backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(6px);
+}
+
+/* A joined grid: one outlined box whose cells are split by hairlines (the gap shows the line color
+   behind them), instead of separate cards. lp-grid on the list, lp-grid-cell on each cell. */
+.lp-grid {
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.07);
+}
+.lp-grid-cell {
+  background: #14171c;
+  transition: background-color 0.2s;
+}
+.lp-grid-cell:hover {
+  background: #1a1d23;
+}
+/* The bestiary's squares live in the grid: no frame of their own, a ring when picked. */
+.lp-grid .lp-mon {
+  border: 0;
+  border-radius: 0;
+  background: #14171c;
+  box-shadow: none;
+}
+.lp-grid .lp-mon:hover {
+  background: #1a1e1f;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--el) 45%, transparent);
+}
+.lp-grid .lp-mon[aria-pressed="true"] {
+  background: #1d1c17;
+  box-shadow: inset 0 0 0 1px rgb(242 193 78 / 0.7);
+}
+
+/* The modes showcase: a list of tabs (lp-mode-tab) and the picked mode, big (lp-mode-panel).
+   Both read their rarity colors from .lp-item[data-rarity] (--rc, --rc2). */
+.lp-mode-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.lp-mode-tab .lp-item-title {
+  color: var(--lp-text);
+  transition: color 0.25s;
+}
+.lp-mode-tab:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+.lp-mode-tab[aria-selected="true"] {
+  background: color-mix(in srgb, var(--rc) 7%, rgb(255 255 255 / 0.02));
+  border-color: color-mix(in srgb, var(--rc) 35%, transparent);
+}
+.lp-mode-tab[aria-selected="true"] .lp-item-title {
+  color: var(--rc);
+}
+/* A thin line along the bottom of the picked tab, filling until the next mode comes in. */
+.lp-mode-timer {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--rc);
+  transform-origin: left;
+  animation: lp-mode-timer linear forwards;
+}
+.lp-mode-panel {
+  border: 1px solid color-mix(in srgb, var(--rc) 30%, transparent);
+  border-radius: 10px;
+  background:
+    radial-gradient(60% 80% at 12% 30%, color-mix(in srgb, var(--rc) 10%, transparent), transparent 70%),
+    linear-gradient(180deg, #1b1e25, #15181d);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  transition: border-color 0.4s;
+}
+.lp-mode-art {
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.22);
+  border: 1px solid rgb(255 255 255 / 0.06);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-mode-swap {
+    animation: lp-mode-swap 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+@keyframes lp-mode-swap {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@keyframes lp-mode-timer {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+
+@keyframes lp-streak-pop {
+  0% {
+    scale: 0.7;
+    opacity: 0;
+  }
+  60% {
+    scale: 1.12;
+    opacity: 1;
+  }
 }
 
 /* Reveals: a panel fades up 8px the first time it comes into view (landing-page.jsx marks it with

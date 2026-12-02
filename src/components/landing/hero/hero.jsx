@@ -32,14 +32,14 @@ export default function Hero() {
       <div aria-hidden="true" className="lp-hero-scrim pointer-events-none absolute inset-0 z-1" />
       <div className={`${WRAP} relative z-2 flex flex-1 flex-col justify-center pt-32 pb-24 sm:pt-36`}>
         <h1 className="lp-display relative w-fit">
-          <span className="block">{t('landing.v2.hero.line1')}</span>
+          <span className="block">{t('landing.v2.hero.line1')}</span>{' '}
           <span className="lp-h1-gold block">{t('landing.v2.hero.line2')}</span>
           <MonsterSticker sprite="slime" size="clamp(56px, 7vw, 104px)" style={{ '--r': '8deg', right: '-15%', bottom: '-2%' }} />
           <TagSticker style={{ '--r': '-6deg', right: '-4%', top: '6%' }}>+30 XP</TagSticker>
         </h1>
 
-        <div className="mt-14 flex flex-col gap-8 sm:mt-16 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-[44ch]">
+        <div className="mt-12 flex flex-col items-start gap-8 sm:mt-14">
+          <div className="max-w-[46ch]">
             <p className="text-[17px] leading-relaxed text-[#d8dce3] sm:text-[19px]">{t('landing.v2.hero.body')}</p>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#b9c0cb]">
               {chips.map((chip) => (
