@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { useRevealOnce } from '../../../lib/reveal.js'
 import { Link } from 'react-router'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../../lib/i18n/labels.js'
@@ -168,6 +169,7 @@ function StudyMeter({ studied, goal, label }) {
 export default function TrailMap({ missions, ...props }) {
   const t = useT()
   const list = useRef(null)
+  useRevealOnce(list, '.reveal-up', 'reveal-js', [missions.length])
   const [reach, setReach] = useState(0)
   const statuses = missions.map((mission) => mission.status).join()
   // The gold fill runs down the path to the next mission's node (or the last one when all are done),
