@@ -4,13 +4,11 @@ export default {
     // Board page
     'board.page.prompt': 'case board',
     'board.page.title': 'Your case board',
-    'board.page.lead': 'Open a card to study it. Press Train this to practice it in the gym.',
-    'board.page.hideForm': 'Hide the form',
+    'board.page.hideForm': 'Hide the chat',
     'board.page.newInvestigation': 'New investigation',
-    'board.page.formTitle': 'Investigate a new error',
     'board.page.investigating': 'Investigating your error',
     'board.page.loading': 'Loading your cases...',
-    'board.page.empty': 'No cases yet. Paste your first error above.',
+    'board.page.empty': 'No cases yet. Tell me about your first bug above.',
     'board.page.noteTitle': 'Notes on {type}',
     'board.export.failed.md': "Couldn't make the Markdown file. Try again.",
     'board.export.failed.png': "Couldn't make the image. Try again.",
@@ -21,7 +19,7 @@ export default {
     'board.column.new.hint': 'Just investigated',
     'board.column.training.hint': 'Practicing in the gym',
     'board.column.solved.hint': 'Passed 2 challenges',
-    'board.column.new.empty': 'Investigate an error to open a case.',
+    'board.column.new.empty': 'Investigate a bug to open a case.',
     'board.column.training.empty': 'Open a case and press Train this.',
     'board.column.solved.empty': 'Pass 2 challenges to solve a case.',
     'board.columns.add': 'New column',
@@ -40,6 +38,10 @@ export default {
     'board.columns.moveCard': 'Move card',
     'board.columns.moveTo': 'Move to',
     'board.columns.saveFailed': "Couldn't save your columns. Your next change will try again.",
+    'board.columns.statusNote': 'New, Training and Solved follow your gym progress.',
+    'board.drag.dropHere': 'Drop it here',
+    'board.drag.statusOnly': 'Cards get here on their own as you train.',
+    'board.drag.moved': 'Moved to {name}.',
 
     // Stats
     'board.stats.label': 'Board summary',
@@ -74,6 +76,7 @@ export default {
 
     // Result cards and reveal
     'board.result.clues': 'Clues from the error',
+    'board.result.cluesDescribed': 'Clues to check',
     'board.result.likelySpot': 'Likely spot',
     'board.result.whatHappened': 'What happened',
     'board.result.whyLead': 'Why',
@@ -203,13 +206,11 @@ export default {
     // Board page
     'board.page.prompt': 'board de casos',
     'board.page.title': 'Seu board de casos',
-    'board.page.lead': 'Abra um card para estudar. Clique em Treinar para praticar no gym.',
-    'board.page.hideForm': 'Esconder o formulário',
+    'board.page.hideForm': 'Esconder o chat',
     'board.page.newInvestigation': 'Nova investigação',
-    'board.page.formTitle': 'Investigue um erro novo',
     'board.page.investigating': 'Investigando seu erro',
     'board.page.loading': 'Carregando seus casos...',
-    'board.page.empty': 'Nenhum caso ainda. Cole seu primeiro erro aí em cima.',
+    'board.page.empty': 'Nenhum caso ainda. Me conta seu primeiro bug aí em cima.',
     'board.page.noteTitle': 'Notas sobre {type}',
     'board.export.failed.md': 'Não deu para gerar o arquivo Markdown. Tente de novo.',
     'board.export.failed.png': 'Não deu para gerar a imagem. Tente de novo.',
@@ -220,7 +221,7 @@ export default {
     'board.column.new.hint': 'Acabou de ser investigado',
     'board.column.training.hint': 'Praticando no gym',
     'board.column.solved.hint': 'Passou em 2 desafios',
-    'board.column.new.empty': 'Investigue um erro para abrir um caso.',
+    'board.column.new.empty': 'Investigue um bug para abrir um caso.',
     'board.column.training.empty': 'Abra um caso e clique em Treinar.',
     'board.column.solved.empty': 'Passe em 2 desafios para resolver um caso.',
     'board.columns.add': 'Nova coluna',
@@ -239,6 +240,10 @@ export default {
     'board.columns.moveCard': 'Mover card',
     'board.columns.moveTo': 'Mover para',
     'board.columns.saveFailed': 'Não deu pra salvar suas colunas. A próxima mudança tenta de novo.',
+    'board.columns.statusNote': 'Novo, Treinando e Resolvido seguem seu progresso no gym.',
+    'board.drag.dropHere': 'Solta aqui',
+    'board.drag.statusOnly': 'Os cards chegam aqui sozinhos conforme você treina.',
+    'board.drag.moved': 'Movido pra {name}.',
 
     // Stats
     'board.stats.label': 'Resumo do board',
@@ -273,6 +278,7 @@ export default {
 
     // Result cards and reveal
     'board.result.clues': 'Pistas do erro',
+    'board.result.cluesDescribed': 'Pistas pra conferir',
     'board.result.likelySpot': 'Local provável',
     'board.result.whatHappened': 'O que aconteceu',
     'board.result.whyLead': 'Por que',

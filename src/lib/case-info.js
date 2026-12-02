@@ -1,4 +1,4 @@
-import { isQuestion } from '../../shared/question.js'
+import { hasErrorText, isQuestion } from '../../shared/question.js'
 
 // "TypeError: message" style first lines (also dotted Java/C# names). Anything else is a plain "Error".
 const TYPED_ERROR = /^([A-Za-z_$][\w$.]*)\s*:\s*(.*)$/
@@ -10,10 +10,13 @@ export function splitError(text) {
 }
 
 // The big line and the small line of a case on a card: the error type and its message, or, for a
-// question card from a doubt chat, its title and the first line of the question.
+// question card from a doubt chat, its title and the first line of the question. A bug described in
+// the investigation chat, with no error text, reads like a question card: its title, then what the
+// student was doing.
 export function caseHeading(item) {
-  if (!isQuestion(item)) return splitError(item.error)
-  return { type: item.title || item.topic, message: (item.question ?? '').split('\n')[0].trim() }
+  if (isQuestion(item)) return { type: item.title || item.topic, message: (item.question ?? '').split('\n')[0].trim() }
+  if (hasErrorText(item)) return splitError(item.error)
+  return { type: item.title || 'Error', message: (item.context ?? '').split('\n')[0].trim(), described: true }
 }
 
 const MINUTE = 60_000

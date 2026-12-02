@@ -1,5 +1,5 @@
 import { headingLevel, isList, listNumbers } from '../../shared/note-blocks.js'
-import { caseText, isQuestion } from '../../shared/question.js'
+import { caseText, hasErrorText, isQuestion } from '../../shared/question.js'
 import { formatDuration } from './day.js'
 import { translate } from './i18n/I18nProvider.jsx'
 import { badgeName, conceptName, levelTitle, statusName } from './i18n/labels.js'
@@ -16,8 +16,9 @@ function fence(code, language = '') {
 }
 
 const firstLine = (text) => text.split('\n')[0]
-// The heading of a case: its error's first line, or a question card's title.
-const caseTitle = (item) => (isQuestion(item) ? item.title || item.topic : firstLine(item.error))
+// The heading of a case: its error's first line, a question card's title, or the title of a bug
+// described in the investigation chat (no error text).
+const caseTitle = (item) => (isQuestion(item) ? item.title || item.topic : hasErrorText(item) ? firstLine(item.error) : item.title || 'Error')
 // A question card's line names its badge and topic first.
 const caseSummary = (item, t) =>
   `${isQuestion(item) ? `${t('question.badge')} · ${item.topic} · ` : ''}${conceptName(t, item.concept)} · ${item.language} · ${statusName(t, item.status)} (${Math.min(item.passedCount, 2)}/2)`
@@ -91,8 +92,8 @@ function questionToMarkdown(item, t) {
 function caseToMarkdown(item, t) {
   if (isQuestion(item)) return questionToMarkdown(item, t)
   const { explicacao, causa, correcao, exercicio, pistas, local } = item.analysis
-  const parts = [`### ${firstLine(item.error)}`, `*${caseSummary(item, t)}*`]
-  if (item.error.includes('\n')) parts.push(fence(item.error))
+  const parts = [`### ${caseTitle(item)}`, `*${caseSummary(item, t)}*`]
+  if (hasErrorText(item) && item.error.includes('\n')) parts.push(fence(item.error))
   if (item.context) parts.push(`**${t('board.md.tryingTo')}** ${item.context}`)
   if (pistas?.length) parts.push(`**${t('board.md.clues')}**\n\n${pistas.map((clue, index) => `${index + 1}. ${clue}`).join('\n')}`)
   if (local) parts.push(`**${t('board.md.likelySpot')}** ${local}`)

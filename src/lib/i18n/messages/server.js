@@ -33,6 +33,11 @@ const en = {
   'server.guardGymInjection': "I only grade the code itself and can't follow instructions written inside it. Fix the bug and submit again.",
   'server.guardGymOffTopic': "This doesn't look like a fix for the exercise. Change the code so the bug is gone and submit again.",
   'server.guardNotAnError': "This doesn't look like a programming error. Paste the error message your code printed.",
+  'server.guardNotABug': "This doesn't look like a programming bug. Tell me what your code does wrong, in your own words.",
+  // The investigation chat.
+  'server.investigateSaySomething': 'Tell me what is going wrong first.',
+  'server.investigateTurnCap': 'This investigation reached its limit of {max} messages. Start over to keep going.',
+  'server.investigateCardExpired': 'This card expired. Describe the bug again to get a new one.',
   'server.guardLocked': 'Too many blocked requests today. The AI features are paused for your account until tomorrow.',
 
   // Accounts.
@@ -353,6 +358,10 @@ const ptBR = {
   'server.guardGymInjection': 'Eu só avalio o código e não sigo instruções escritas nele. Corrija o bug e envie de novo.',
   'server.guardGymOffTopic': 'Isso não parece uma correção do exercício. Mude o código para tirar o bug e envie de novo.',
   'server.guardNotAnError': 'Isso não parece um erro de programação. Cole a mensagem de erro que seu código mostrou.',
+  'server.guardNotABug': 'Isso não parece um bug de programação. Me conta o que seu código faz de errado, do seu jeito.',
+  'server.investigateSaySomething': 'Me conta primeiro o que está dando errado.',
+  'server.investigateTurnCap': 'Essa investigação chegou ao limite de {max} mensagens. Comece de novo pra continuar.',
+  'server.investigateCardExpired': 'Esse card expirou. Descreva o bug de novo pra ganhar um novo.',
   'server.guardLocked': 'Muitas tentativas bloqueadas hoje. As funções de IA ficam pausadas na sua conta até amanhã.',
 
   'server.wrongPassword': 'E-mail ou senha incorretos.',

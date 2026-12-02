@@ -16,8 +16,16 @@ export const CARD_MARKER = 'CARD:'
 export const CASE_KINDS = ['error', 'question']
 export const isQuestion = (item) => item?.kind === 'question'
 
-// What a case is about, as text: the error as printed, or the student's question.
-export const caseText = (item) => (isQuestion(item) ? (item?.question ?? '') : (item?.error ?? ''))
+// An error case made in the investigation chat may have no error text (the student only described
+// the bug): its title and what they were doing stand in for it.
+export const hasErrorText = (item) => typeof item?.error === 'string' && item.error.trim() !== ''
+
+// What a case is about, as text: the error as printed, the bug as described, or the student's question.
+export function caseText(item) {
+  if (isQuestion(item)) return item?.question ?? ''
+  if (hasErrorText(item)) return item.error
+  return [item?.title, item?.context].filter(Boolean).join('\n')
+}
 
 // Programming languages a card may name (lowercase, like the analyzer writes them), and the
 // spellings models use for them.

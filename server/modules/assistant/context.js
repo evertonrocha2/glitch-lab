@@ -2,7 +2,7 @@ import { BADGES } from '../../../shared/badges.js'
 import { conceptLabel } from '../../../shared/concepts.js'
 import { noteAsText } from '../../../shared/note-blocks.js'
 import { computeProgress, XP } from '../../../shared/progress.js'
-import { isQuestion } from '../../../shared/question.js'
+import { caseText, hasErrorText, isQuestion } from '../../../shared/question.js'
 import { addDays, STUDY_LOG, weekSummary } from '../../../shared/study-log.js'
 import { kindLabel, trailViews } from '../../../shared/trails.js'
 import { loadDaily } from '../daily/solved.js'
@@ -25,9 +25,10 @@ const MAX_SESSIONS = 20
 
 const errorLine = (error) => clip(firstLines(error, 1), 160)
 const errorType = (error) => /^([A-Za-z_$][\w$.]*)\s*:/.exec(firstLines(error, 1).trim())?.[1] ?? 'Error'
-// A question card (from a doubt chat) has no error: its topic and question stand in.
-const caseLine = (item) => (isQuestion(item) ? `question card on ${clip(item.topic, 60)}: ${clip(firstLines(item.question, 1), 140)}` : errorLine(item.error))
-const caseType = (item) => (isQuestion(item) ? `question on ${clip(item.topic, 60)}` : errorType(item.error))
+// A question card (from a doubt chat) has no error: its topic and question stand in. Neither does a
+// bug described in the investigation chat: its title does.
+const caseLine = (item) => (isQuestion(item) ? `question card on ${clip(item.topic, 60)}: ${clip(firstLines(item.question, 1), 140)}` : errorLine(caseText(item)))
+const caseType = (item) => (isQuestion(item) ? `question on ${clip(item.topic, 60)}` : hasErrorText(item) ? errorType(item.error) : `bug: ${clip(item.title || 'described', 60)}`)
 
 function duration(seconds) {
   const minutes = Math.floor(seconds / 60)
@@ -65,7 +66,11 @@ async function boardContext({ store, userId, page, needs }) {
       parts.push(
         '',
         `Open case ${item.id} (${conceptLabel(item.concept)}, ${item.language}, ${item.status}):`,
-        isQuestion(item) ? `Question card on ${clip(item.topic, 60)}: ${clip(firstLines(item.question, 6), 600)}` : `Error: ${clip(firstLines(item.error, 6), 600)}`,
+        isQuestion(item)
+          ? `Question card on ${clip(item.topic, 60)}: ${clip(firstLines(item.question, 6), 600)}`
+          : hasErrorText(item)
+            ? `Error: ${clip(firstLines(item.error, 6), 600)}`
+            : `Bug described by the student (no error message): ${clip(item.title, 100)}`,
         isQuestion(item) && item.recap ? `What the student and the tutor talked about: ${clip(item.recap, 400)}` : '',
         item.context ? `What the student was trying to do: ${clip(item.context, 300)}` : '',
         item.code ? `Code: ${clip(firstLines(item.code, 20), 900)}` : '',

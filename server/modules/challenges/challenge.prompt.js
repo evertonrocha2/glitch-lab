@@ -40,11 +40,12 @@ ${fenceData('summary', `${summary ?? ''}\n${why ?? ''}`, boundary)}
 Write an exercise with one bug a student who misunderstands this topic would make`
 }
 
-export function buildChallengePrompt({ conceptName, language, error, why, question = null }, locale = 'en', boundary = createBoundary()) {
+// described: a bug the student described in the investigation chat, with no error text (error is its title and what they were doing).
+export function buildChallengePrompt({ conceptName, language, error, why, question = null, described = false }, locale = 'en', boundary = createBoundary()) {
   const source = question
     ? questionSource({ conceptName, why, ...question }, boundary)
     : `A student keeps hitting this kind of bug: ${conceptName}.
-The error they saw was:
+${described ? 'They saw no error message. They described the bug as:' : 'The error they saw was:'}
 ${fenceData('error', error, boundary)}
 
 Why it happened, in short:

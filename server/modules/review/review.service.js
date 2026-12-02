@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { isQuestion } from '../../../shared/question.js'
+import { hasErrorText, isQuestion } from '../../../shared/question.js'
 import { isDue, newReviewItem, REVIEW_SESSION_CARDS, REVIEW_XP, REVIEW_XP_CARDS_PER_DAY, reviewDayXp, reviewQueue, scheduleReview } from '../../../shared/review.js'
 import { clientDay, serverDay } from '../../core/days.js'
 import { badRequest, conflict } from '../../core/errors.js'
@@ -41,9 +41,10 @@ export async function loadReview(store, userId, challenges) {
 // fix, for "which line?" and "pick the fix"), then the hand-written pool.
 async function samplesFor(store, concept, { cases, challenges, puzzles }, locale) {
   const own = newestFirst(cases.filter((item) => item.concept === concept))
-  // A question card has no error to read, so only its gym challenge (below) makes a card from it.
+  // A question card (or a bug described with no error text) has no error to read, so only its gym
+  // challenge (below) makes a card from it.
   const samples = own
-    .filter((kase) => !isQuestion(kase))
+    .filter((kase) => !isQuestion(kase) && hasErrorText(kase))
     .slice(0, 2)
     .map((kase) => ({ error: kase.error, code: kase.code, explanation: kase.analysis?.causa ?? null, language: kase.language }))
   const ownIds = new Set(own.map((item) => item.id))

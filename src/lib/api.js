@@ -472,6 +472,18 @@ export async function createCaseFromQuestion({ messages, card }, token) {
   return (await request('/api/cases/from-question', { method: 'POST', body: { messages, card }, token })).case
 }
 
+// One turn of "New investigation" as a chat: { reply, proposal, token, turns, turnsLeft, guard? }.
+// messages: [{ role, content, error?, code? }], the student's description first, their newest last.
+// proposal and token are null while the AI is still asking.
+export function investigateTurn({ messages }, token) {
+  return request('/api/cases/chat', { method: 'POST', body: { messages }, token })
+}
+
+// The card the investigation chat proposed, confirmed with its signed token: the new (or same) case.
+export async function createCaseFromChat(proposalToken, token) {
+  return (await request('/api/cases/from-chat', { method: 'POST', body: { token: proposalToken }, token })).case
+}
+
 // { profile, earnedBadges, progress } for the profile editor.
 export function getMyProfile(today, token) {
   return request(`/api/me?today=${encodeURIComponent(today)}`, { token })

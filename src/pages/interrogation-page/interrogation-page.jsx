@@ -139,6 +139,9 @@ export default function InterrogationPage() {
             <p className="mt-3 wrap-break-word font-pixel text-xl font-bold text-ink">{heading.type}</p>
             {question ? (
               <p className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap wrap-break-word border-2 border-ink bg-white p-3 text-sm leading-relaxed text-ink">{kase.question}</p>
+            ) : heading.described ? (
+              // A bug described in the investigation chat: no error text, just what the student was doing.
+              heading.message && <p className="mt-2 border-2 border-ink bg-white p-3 text-sm leading-relaxed text-ink">{kase.context}</p>
             ) : (
               <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap wrap-break-word border-2 border-ink bg-white p-3 font-mono text-xs leading-relaxed text-ink">{kase.error}</pre>
             )}

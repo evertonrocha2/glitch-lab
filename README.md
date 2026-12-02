@@ -16,7 +16,7 @@ StudyQuest uses AI the other way around: **it hides the answer and trains you.**
 
 ## What it does
 
-1. **Investigate.** Paste an error, the code, or attach files or a whole folder. A live scan reads the error type, language and file:line spots before any AI, and the files the error mentions are sent trimmed to the lines around it. You get clues from the error, the likely spot, what happened, the concept behind it and the fix, hidden until you ask for it. Every investigation becomes a **case** tagged with its bug type ("Reading undefined", "Index out of range", ...).
+1. **Investigate.** On the board, *New investigation* is a chat: tell the bug in your own words ("my for loop skips the last item", "I get undefined when I click"), and paste the error or the code only if you have them. The AI asks one short question only when it really needs to (at most 2), then proposes a case card; you add it to the board or say *Not quite* and keep talking. You get clues, the likely spot, what happened, the concept behind it and the fix, hidden until you ask for it. Every investigation becomes a **case** tagged with its bug type ("Reading undefined", "Index out of range", ...). An error pasted on the landing page is still investigated straight away (`POST /api/cases/analyze`).
 2. **Study your board.** Your cases live on a Kanban board, **New → Training → Solved**, with a summary that names your **weak spot**: the bug type you hit most.
 3. **Train in the gym.** From any case, the AI **writes a brand-new program with the same kind of bug**. You see only the symptom. Fix it in the editor; hints unlock one at a time, from vague to almost-the-answer. The AI **judges your fix** against a reference solution it never shows you. Pass 2 challenges and the case is solved.
 4. **Write it down.** A Notion-style notebook: headings, text, to-dos, and your cases as blocks. Type **@** to drop a case into the page, **/** for other blocks. Every case links to the notes that mention it. Notes save on their own.
@@ -39,7 +39,7 @@ StudyQuest uses AI the other way around: **it hides the answer and trains you.**
 
 | Step | Prompt | Output (JSON schema) |
 |---|---|---|
-| Investigate | Patient teacher, plain English, focus on *why* | explanation, cause, fix, mini exercise, **bug type** (from a fixed list), language |
+| Investigate (chat) | Investigator that asks only what it needs, plain English, focus on *why* | ready or one short question; when ready: title, what you were doing, the error only if you pasted it, explanation, cause, fix, mini exercise, clues, likely spot, **bug type** (from a fixed list), language. The card comes back signed; `POST /api/cases/from-chat` adds exactly that card, with no second AI call |
 | Write a challenge | New code, same bug type and language, one bug only | broken code, symptom, 3 hints, **secret** solution, bug explanation |
 | Judge a fix | Accept any fix that removes the bug; student code is fenced off as data | passed, feedback |
 | Build a study trail | Coach, plain English, weak spot first; cases and notes are fenced off as data | title, summary, 6 to 8 missions (kind, case, note, concept, minutes, steps). The server drops any mission with an unknown kind, a case that isn't yours or a made-up concept, drops a note id that isn't yours, caps the steps, clamps minutes, and sets the XP itself |
@@ -114,7 +114,7 @@ Data: [Wikidata](https://www.wikidata.org) (CC0) and [Stack Overflow](https://st
 
 ## Try it
 
-Open the live site, press **Create a free account** and sign up with an email and a password. Then paste an error on the board to open your first case.
+Open the live site, press **Create a free account** and sign up with an email and a password. Then press *New investigation* on the board and tell it about a bug to open your first case.
 
 The one-click demo account exists only in local development: press **Use demo account** on the sign-in page and you get your own board, already filled with sample cases in every column, an open gym challenge, a notebook page, a 3-day study streak, a few badges and a study trail already half done, so you can try everything without waiting for the AI. The live site has no demo: the API answers 404 on `/api/auth/demo` unless `DEMO_LOGIN=1`, and the production build shows no demo button unless it's built with `VITE_DEMO_LOGIN=1`. Neither is set.
 

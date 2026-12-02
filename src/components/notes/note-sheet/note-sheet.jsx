@@ -45,7 +45,7 @@ function SheetCase({ item }) {
   if (!item) {
     return <p className="border-2 border-dashed border-line px-4 py-3 text-sm text-muted">{t('notes.case.gone')}</p>
   }
-  const { type, message } = caseHeading(item)
+  const { type, message, described } = caseHeading(item)
   const question = isQuestion(item)
   const passed = Math.min(item.passedCount, 2)
   return (
@@ -66,7 +66,7 @@ function SheetCase({ item }) {
           </span>
         </div>
         <p className="mt-2 font-pixel text-xl leading-tight font-bold wrap-break-word text-ink">{type}</p>
-        {message && <p className={`mt-1 text-sm leading-snug wrap-break-word text-ink/75 ${question ? '' : 'font-mono'}`}>{message}</p>}
+        {message && <p className={`mt-1 text-sm leading-snug wrap-break-word text-ink/75 ${question || described ? '' : 'font-mono'}`}>{message}</p>}
       </div>
     </div>
   )

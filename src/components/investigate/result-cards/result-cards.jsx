@@ -6,8 +6,9 @@ const codeClass =
   'whitespace-pre-wrap wrap-break-word border-2 border-ink bg-mist p-4 font-mono text-sm leading-relaxed text-ink'
 
 // question: a card from a doubt chat, so "what happened" is the summary, "why" is how the idea
-// works, and there is no fix to reveal.
-export default function ResultCards({ analysis, question = false }) {
+// works, and there is no fix to reveal. described: a bug told with no error text, so the clues come
+// from the symptom.
+export default function ResultCards({ analysis, question = false, described = false }) {
   const t = useT()
   const { explicacao, causa, correcao, exercicio, pistas, local } = analysis
 
@@ -19,7 +20,7 @@ export default function ResultCards({ analysis, question = false }) {
             <span aria-hidden="true" className="grid size-6 place-items-center border-2 border-ink bg-secondary font-label text-[10px] text-white">
               ?
             </span>
-            {t('board.result.clues')}
+            {t(described ? 'board.result.cluesDescribed' : 'board.result.clues')}
           </h2>
           {pistas?.length > 0 && (
             <ol className="mt-4 space-y-2">
