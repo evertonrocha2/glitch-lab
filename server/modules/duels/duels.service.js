@@ -1,11 +1,11 @@
 import { randomInt } from 'node:crypto'
-import { STALE_MS } from '../../../shared/duel.js'
+import { cleanPicks, picksMatch, STALE_MS } from '../../../shared/duel.js'
 import { serverDay } from '../../core/days.js'
 import { AppError, badRequest, tooMany } from '../../core/errors.js'
 import { spendUsage } from '../../core/usage.js'
 import { who } from '../daily/leaderboard.js'
 import { BOT_ID, outcomeAt, phaseAt, timeline } from './clock.js'
-import { botPlan, buildRounds } from './questions.js'
+import { botPlan, buildRounds, duelPicks, picksOf, queuePicks } from './questions.js'
 import { duelLeaderboard, ratingChanges, ratingOf, saveRatings } from './rating.js'
 import { publicDuel } from './view.js'
 
@@ -31,7 +31,16 @@ const ACTIONS = ['create', 'join', 'queue', 'bot', 'answer', 'focus', 'leave', '
 
 const iso = (time) => new Date(time).toISOString()
 const isPlayer = (duel, userId) => duel.players.some((player) => player.userId === userId)
-const seatFor = (user, now) => ({ userId: user.id, isDemo: Boolean(user.isDemo), bot: false, joinedAt: iso(now), seenAt: iso(now) })
+// picks: what this player asked the duel to be about (shared/duel.js), kept on their seat. The
+// newest seat with picks is also their default next time.
+const seatFor = (user, now, picks = null) => ({
+  userId: user.id,
+  isDemo: Boolean(user.isDemo),
+  bot: false,
+  joinedAt: iso(now),
+  seenAt: iso(now),
+  ...(picks ? { picks: cleanPicks(picks) } : {}),
+})
 const BOT_SEAT = (now) => ({ userId: BOT_ID, isDemo: false, bot: true, joinedAt: iso(now), seenAt: iso(now) })
 const touch = (players, userId, now) => players.map((player) => (player.userId === userId ? { ...player, seenAt: iso(now) } : player))
 export const normalizeCode = (code) => (typeof code === 'string' ? code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') : '')
@@ -129,7 +138,9 @@ async function joinOlderQueue(store, duel, user, now) {
   const mine = await cancelRoom(store, duel.id, user.id)
   if (mine?.status !== 'cancelled') return null
   for (const candidate of older) {
-    const joined = await store.updateDuel(candidate.id, { players: [...candidate.players, seatFor(user, now)], status: 'active', startAt: iso(now) }, candidate.version)
+    const seat = seatFor(user, now, picksOf(duel.players[0]))
+    const fields = { players: [...candidate.players, seat], status: 'active', startAt: iso(now), rounds: buildRounds(undefined, queuePicks(candidate, seat)) }
+    const joined = await store.updateDuel(candidate.id, fields, candidate.version)
     if (joined) return joined
   }
   await mutate(store, duel.id, (current) => (current.status === 'cancelled' ? { fields: { status: 'waiting' } } : {}), 3)
@@ -145,13 +156,15 @@ export async function getDuel(store, user, id, now = Date.now()) {
   return respond(store, duel, user.id, now)
 }
 
-// The lobby: my rating, my recent duels, a duel I can go back to, and the leaderboard.
+// The lobby: my rating, my recent duels, a duel I can go back to, the leaderboard, and my picks
+// from last time.
 export async function getLobby(store, user) {
-  const [rating, finished, ongoing, leaderboard] = await Promise.all([
+  const [rating, finished, ongoing, leaderboard, latest] = await Promise.all([
     ratingOf(store, user.id),
     store.listDuels(user.id, { status: 'finished', limit: RECENT_DUELS }),
     store.listDuels(user.id, { status: 'active', limit: 1 }),
     duelLeaderboard(store, user.id),
+    store.listDuels(user.id, { limit: RECENT_DUELS }),
   ])
   const recent = await Promise.all(
     finished.map(async (duel) => {
@@ -173,21 +186,24 @@ export async function getLobby(store, user) {
   )
   // Only a duel I'm still in, and that hasn't gone quiet, is worth going back to.
   const active = ongoing.find((duel) => Date.now() - Date.parse(duel.players.find((p) => p.userId === user.id)?.seenAt ?? 0) < STALE_MS)
-  return { rating, recent, leaderboard, active: active ? { id: active.id, kind: active.kind } : null, isDemo: Boolean(user.isDemo) }
+  const lastSeat = latest.map((duel) => duel.players.find((player) => player.userId === user.id)).find((seat) => seat?.picks)
+  return { rating, recent, leaderboard, active: active ? { id: active.id, kind: active.kind } : null, isDemo: Boolean(user.isDemo), picks: cleanPicks(lastSeat?.picks) }
 }
 
-// One move: action with its fields ({ id, code, round, choice, state }).
+// One move: action with its fields ({ id, code, round, choice, state, picks }).
 export async function duelAction(store, user, action, input, now = Date.now()) {
   if (!ACTIONS.includes(action)) throw badRequest()
   const body = input ?? {}
   if (action === 'create') {
     const taken = await cancelWaiting(store, user.id)
     if (taken) return respond(store, taken, user.id, now)
-    const duel = await createWithCode(store, user, { kind: 'private', status: 'waiting', players: [seatFor(user, now)], rounds: buildRounds() })
+    // A private duel is the host's: their picks decide the rounds.
+    const picks = cleanPicks(body.picks)
+    const duel = await createWithCode(store, user, { kind: 'private', status: 'waiting', players: [seatFor(user, now, picks)], rounds: buildRounds(undefined, picks) })
     return respond(store, duel, user.id, now, true)
   }
-  if (action === 'queue') return queue(store, user, now)
-  if (action === 'bot') return playBot(store, user, now)
+  if (action === 'queue') return queue(store, user, cleanPicks(body.picks), now)
+  if (action === 'bot') return playBot(store, user, cleanPicks(body.picks), now)
   if (action === 'join') return join(store, user, body, now)
   if (!isId(body.id)) throw badRequest()
   if (action === 'answer') return answer(store, user, body, now)
@@ -196,13 +212,16 @@ export async function duelAction(store, user, action, input, now = Date.now()) {
   return rematch(store, user, body, now)
 }
 
-function joinFields(duel, user, now) {
+// A quick match is built again for both players' picks put together when the second one sits down.
+function joinFields(duel, user, now, picks = null) {
   if (isPlayer(duel, user.id)) return {}
   if (duel.status === 'finished' || duel.status === 'cancelled') return { error: new AppError(410, 'This duel is over.') }
   if (duel.status !== 'waiting' || duel.players.length >= 2) return { error: new AppError(409, 'This duel is already full.') }
   // The host closed the page a while ago: starting now would only make them forfeit.
   if (now - Date.parse(duel.players[0].seenAt) > STALE_MS) return { error: new AppError(410, 'This duel expired. Ask for a new link.') }
-  return { fields: { players: [...duel.players, seatFor(user, now)], status: 'active', startAt: iso(now) } }
+  const seat = seatFor(user, now, picks)
+  const rounds = duel.kind === 'queue' ? { rounds: buildRounds(undefined, queuePicks(duel, seat)) } : {}
+  return { fields: { players: [...duel.players, seat], status: 'active', startAt: iso(now), ...rounds } }
 }
 
 async function join(store, user, body, now) {
@@ -216,39 +235,42 @@ async function join(store, user, body, now) {
   }
   const taken = await cancelWaiting(store, user.id, id)
   if (taken) return respond(store, taken, user.id, now)
-  const { duel, error } = await mutate(store, id, (current) => joinFields(current, user, now))
+  const { duel, error } = await mutate(store, id, (current) => joinFields(current, user, now, body.picks ? cleanPicks(body.picks) : null))
   if (error) throw error
   return respond(store, duel, user.id, now)
 }
 
-async function queue(store, user, now) {
+// Quick match: a waiting player whose picks share something with mine comes first.
+async function queue(store, user, picks, now) {
   const waiting = await store.listDuels(user.id, { status: 'waiting' })
   const own = waiting.find((duel) => duel.kind === 'queue')
   if (own) return respond(store, await settle(store, await store.getDuel(own.id), user.id, now), user.id, now)
   // A private room I left open: given up, since I'm looking for someone else now.
   const taken = await cancelWaiting(store, user.id)
   if (taken) return respond(store, taken, user.id, now)
-  for (const candidate of await store.findQueueDuels(user.id, iso(now - QUEUE_FRESH_MS))) {
-    const outcome = joinFields(candidate, user, now)
+  const waitingNow = await store.findQueueDuels(user.id, iso(now - QUEUE_FRESH_MS))
+  const fits = (candidate) => picksMatch(picksOf(candidate.players[0]), picks)
+  for (const candidate of [...waitingNow.filter(fits), ...waitingNow.filter((item) => !fits(item))]) {
+    const outcome = joinFields(candidate, user, now, picks)
     if (!outcome.fields) continue
     const joined = await store.updateDuel(candidate.id, outcome.fields, candidate.version)
     if (joined) return respond(store, joined, user.id, now)
   }
-  const duel = await createWithCode(store, user, { kind: 'queue', status: 'waiting', players: [seatFor(user, now)], rounds: buildRounds() })
+  const duel = await createWithCode(store, user, { kind: 'queue', status: 'waiting', players: [seatFor(user, now, picks)], rounds: buildRounds(undefined, picks) })
   return respond(store, duel, user.id, now, true)
 }
 
 // The Glitch Bot, for when nobody else is around. Every waiting room of mine is given up first
 // (the client still sends the one it showed as `from`); if someone just took a seat in one, I play
 // that duel instead.
-async function playBot(store, user, now) {
+async function playBot(store, user, picks, now) {
   const taken = await cancelWaiting(store, user.id)
   if (taken) return respond(store, taken, user.id, now)
-  const rounds = buildRounds()
+  const rounds = buildRounds(undefined, picks)
   const duel = await createWithCode(store, user, {
     kind: 'bot',
     status: 'active',
-    players: [seatFor(user, now), BOT_SEAT(now)],
+    players: [seatFor(user, now, picks), BOT_SEAT(now)],
     rounds,
     botPlan: botPlan(rounds),
     startAt: iso(now),
@@ -319,7 +341,9 @@ async function rematch(store, user, body, now) {
 
   const taken = await cancelWaiting(store, user.id)
   if (taken) return respond(store, taken, user.id, now)
-  const fresh = await createWithCode(store, user, { kind: 'private', status: 'waiting', players: [seatFor(user, now)], rounds: buildRounds(), rematchOf: old.id })
+  // Same game again: the old duel's picks, whoever asks first.
+  const picks = duelPicks(old)
+  const fresh = await createWithCode(store, user, { kind: 'private', status: 'waiting', players: [seatFor(user, now, picks)], rounds: buildRounds(undefined, picks), rematchOf: old.id })
   const { duel: linked } = await mutate(store, old.id, (current) => (current.rematchId ? {} : { fields: { rematchId: fresh.id } }))
   if (linked?.rematchId && linked.rematchId !== fresh.id) {
     // The other player asked at the same moment: drop mine and join theirs.

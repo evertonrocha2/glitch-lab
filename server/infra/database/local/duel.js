@@ -7,7 +7,8 @@ const copy = (value) => (value == null ? null : structuredClone(value))
 const summary = ({ id, code, kind, status, players, startAt, finishedAt, result, rematchOf, rematchId, createdAt, updatedAt }) =>
   copy({ id, code, kind, status, players, startAt, finishedAt, result, rematchOf, rematchId, createdAt, updatedAt })
 
-const FIELDS = ['status', 'players', 'startAt', 'finishedAt', 'answers', 'focus', 'result', 'rematchId']
+// rounds: a quick match is built again for both players' picks when the second one joins.
+const FIELDS = ['status', 'players', 'startAt', 'finishedAt', 'answers', 'focus', 'result', 'rematchId', 'rounds']
 
 // Duels and duel ratings in the local JSON file. Spread into createLocalStore.
 export function createLocalDuels({ load, save }) {

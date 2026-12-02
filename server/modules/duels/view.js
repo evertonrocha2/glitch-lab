@@ -1,7 +1,7 @@
 import { DUEL_ROUNDS } from '../../../shared/duel.js'
 import { closedRounds, leftDuring, phaseAt, scoreRound, timeline } from './clock.js'
 import { bugSymptom } from './bugs.js'
-import { optionsFor } from './questions.js'
+import { duelPicks, optionsFor } from './questions.js'
 
 // What the browser sees of a duel. Built field by field: no user ids, and a round's answer, the
 // other player's pick and anyone's points only once that round is closed. The bot's plan never.
@@ -55,6 +55,8 @@ export function publicDuel(duel, viewerId, now, people) {
     you: seat === -1 ? null : seat,
     players,
     rematchId: duel.rematchId ?? null,
+    // What the duel is about (shared/duel.js): languages and bug types, empty for any.
+    picks: duelPicks(duel),
     // Goes up with every write: the realtime nudge carries it, so a page can skip a stale refetch.
     version: duel.version ?? 0,
   }

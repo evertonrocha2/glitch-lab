@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildResult, leftDuring, outcomeAt, phaseAt, scoreRound, timeline } from '../../server/modules/duels/clock.js'
 import { bugSymptom, DUEL_BUGS, fixesOf } from '../../server/modules/duels/bugs.js'
-import { botPlan, buildRounds, OPTION_COUNT, optionsFor } from '../../server/modules/duels/questions.js'
+import { botPlan, buildRounds, duelPicks, OPTION_COUNT, optionsFor } from '../../server/modules/duels/questions.js'
 import { localizeDuel } from '../../server/modules/duels/view.js'
 import { POOL } from '../../server/modules/daily/puzzle-pool.js'
 import { CONCEPTS } from '../../shared/concepts.js'
@@ -185,6 +185,18 @@ describe('picks', () => {
       // Both picked means any: the usual mix.
       expect(asked).toHaveLength(4)
     }
+  })
+
+  it("uses the host's picks for private and bot duels (and rematches), both players' for a quick match", () => {
+    const js = { languages: ['javascript'], concepts: [] }
+    const host = { userId: 'alice', picks: js }
+    const guest = { userId: 'bob', picks: { languages: [], concepts: ['key-error'] } }
+    expect(duelPicks({ kind: 'private', players: [host, guest] })).toEqual(js)
+    expect(duelPicks({ kind: 'bot', players: [host, { userId: 'bot', bot: true }] })).toEqual(js)
+    expect(duelPicks({ kind: 'queue', players: [host] })).toEqual(js)
+    expect(duelPicks({ kind: 'queue', players: [host, guest] })).toEqual({ languages: ['javascript'], concepts: ['key-error'] })
+    // A duel from before picks: anything.
+    expect(duelPicks({ kind: 'private', players: [{ userId: 'alice' }] })).toEqual({ languages: [], concepts: [] })
   })
 
   it('cleans picks: unknown ids out, every option the same as any', () => {

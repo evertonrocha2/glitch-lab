@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { cleanPicks, DUEL_ROUNDS, NO_PICKS, onlyBugs, ROUND_MS } from '../../../shared/duel.js'
+import { cleanPicks, DUEL_ROUNDS, mergePicks, NO_PICKS, onlyBugs, ROUND_MS } from '../../../shared/duel.js'
 import { LANGUAGES, languageById } from '../../../shared/riddle/languages.js'
 import { SAMPLES } from '../../../shared/riddle/samples.js'
 import { hash } from '../glitchdle/schedule.js'
@@ -84,6 +84,15 @@ export function bugsFor(picks, count, random = cryptoRandom) {
   const near = DUEL_BUGS.filter((bug) => inLanguage(bug) && !inConcept(bug))
   const rest = DUEL_BUGS.filter((bug) => !inLanguage(bug))
   return [...shuffle(fits, random), ...shuffle(near, random), ...shuffle(rest, random)].slice(0, count)
+}
+
+// The rule for whose picks count: a private duel, a rematch and a bot game are the host's (seat 0);
+// a quick match puts both players' picks together (mergePicks). Duels from before picks: any.
+export const picksOf = (seat) => cleanPicks(seat?.picks)
+export const queuePicks = (duel, guest) => mergePicks(picksOf(duel.players[0]), picksOf(guest))
+export function duelPicks(duel) {
+  const guest = duel.players[1]
+  return duel.kind === 'queue' && guest && !guest.bot ? queuePicks(duel, guest) : picksOf(duel.players[0])
 }
 
 // The rounds of a new duel: [{ type, prompt, options: [{ id, name }], answer }]. No language is the

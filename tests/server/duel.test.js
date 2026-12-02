@@ -473,3 +473,55 @@ it('shows the version, which goes up with every write (the realtime nudge carrie
   expect(answered.body.duel.version).toBeGreaterThan(joined.body.duel.version)
   expectNoLeak(answered.body.duel)
 })
+
+// Picks: what a duel is about (shared/duel.js).
+const JS = { languages: ['javascript'], concepts: [] }
+const languagesOf = async (id) => (await secret(id)).rounds.map((round) => (round.type === 'fix' ? round.prompt.language : round.type))
+
+it("plays a private duel by the host's picks, whatever the friend picked, and shows them to both", async () => {
+  const created = await act('create', { picks: { languages: ['javascript', 'cobol'] } })
+  const { id } = created.body.duel
+  expect(created.body.duel.picks).toEqual(JS)
+  expect(await languagesOf(id)).toEqual(Array(DUEL_ROUNDS).fill('JavaScript'))
+  expect((await state(id, 'dev:bob')).body.duel.picks).toEqual(JS)
+  const joined = await act('join', { id, picks: { languages: ['python'] } }, 'dev:bob')
+  expect(joined.body.duel.picks).toEqual(JS)
+  expect(await languagesOf(id)).toEqual(Array(DUEL_ROUNDS).fill('JavaScript'))
+})
+
+it("builds a quick match for both players' picks once the second one sits down", async () => {
+  const first = await act('queue', { picks: JS })
+  const paired = await act('queue', { picks: { concepts: ['off-by-one'] } }, 'dev:bob')
+  expect(paired.body.duel).toMatchObject({ id: first.body.duel.id, status: 'active', picks: { languages: ['javascript'], concepts: ['off-by-one'] } })
+  const { rounds } = await secret(first.body.duel.id)
+  expect(rounds.every((round) => round.type === 'fix' && round.prompt.language === 'JavaScript')).toBe(true)
+  expect(new Set(rounds.map((round) => round.prompt.code)).size).toBe(DUEL_ROUNDS)
+})
+
+it('pairs a quick match with a waiting player whose picks fit first', async () => {
+  // Two people already waiting: Carol (older) wants Python only, Dan wants JavaScript only.
+  const seat = (userId, picks) => ({ userId, isDemo: false, bot: false, joinedAt: new Date(START).toISOString(), seenAt: new Date(START).toISOString(), picks })
+  const python = await store.createDuel({ code: 'CAR234', kind: 'queue', status: 'waiting', players: [seat('carol', { languages: ['python'], concepts: [] })], rounds: [] })
+  vi.setSystemTime(START + 500)
+  const js = await store.createDuel({ code: 'DAN234', kind: 'queue', status: 'waiting', players: [seat('dan', JS)], rounds: [] })
+  vi.setSystemTime(START + 1000)
+  const paired = await act('queue', { picks: JS }, 'dev:erin')
+  expect(paired.body.duel).toMatchObject({ id: js.id, picks: JS })
+  // Nobody else around: a player with other picks still gets a duel, with both picks mixed.
+  const mixed = await act('queue', { picks: JS }, 'dev:frank')
+  expect(mixed.body.duel).toMatchObject({ id: python.id, picks: { languages: [], concepts: [] } })
+  expect((await secret(python.id)).rounds).toHaveLength(DUEL_ROUNDS)
+})
+
+it("plays the bot with my picks and remembers them as my default in the lobby", async () => {
+  expect((await state('lobby')).body.picks).toEqual({ languages: [], concepts: [] })
+  const game = await act('bot', { picks: { languages: ['javascript'], concepts: ['async-await'] } })
+  expect(game.body.duel.picks).toEqual({ languages: ['javascript'], concepts: ['async-await'] })
+  const { rounds } = await secret(game.body.duel.id)
+  expect(rounds.every((round) => round.prompt.language === 'JavaScript')).toBe(true)
+  expect((await state('lobby')).body.picks).toEqual({ languages: ['javascript'], concepts: ['async-await'] })
+  // Joining someone else's duel doesn't change it.
+  const created = await act('create', {}, 'dev:bob')
+  await act('join', { id: created.body.duel.id }, 'dev:alice')
+  expect((await state('lobby')).body.picks).toEqual({ languages: ['javascript'], concepts: ['async-await'] })
+})
