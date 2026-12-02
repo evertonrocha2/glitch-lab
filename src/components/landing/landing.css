@@ -1013,7 +1013,6 @@
 @keyframes lp-mode-swap {
   from {
     opacity: 0;
-    translate: 0 8px;
   }
 }
 @keyframes lp-mode-timer {

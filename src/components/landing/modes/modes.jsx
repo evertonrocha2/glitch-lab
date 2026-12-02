@@ -25,6 +25,45 @@ const MODES = [
 // How long each mode stays up before the next one comes in, while nobody has picked one.
 const TURN_MS = 6000
 
+// One mode, big. The ones not picked stay in the layout but hidden (no space change, not focusable,
+// not read out); the picked one fades in.
+function ModeBody({ mode, shown }) {
+  const { t } = useI18n()
+  const key = (part) => `landing.v2.mode.${mode.id}.${part}`
+  return (
+    <div
+      data-rarity={mode.rarity}
+      aria-hidden={shown ? undefined : true}
+      inert={shown ? undefined : true}
+      style={shown ? undefined : { visibility: 'hidden' }}
+      className={`lp-item col-start-1 row-start-1 grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-8 ${shown ? 'lp-mode-swap' : ''}`}
+    >
+      <div aria-hidden="true" className="lp-mode-art grid size-32 place-items-center sm:size-40">
+        {mode.art('size-24 sm:size-28')}
+      </div>
+      <div className="min-w-0">
+        <span className="lp-rarity">{t(`game.rarity.${mode.rarity}`)}</span>
+        <h3 className="lp-item-title mt-3 font-pixel text-[34px] leading-none sm:text-[40px]">{t(key('name'))}</h3>
+        <p className="mt-4 max-w-[48ch] text-[16px] leading-relaxed text-[#d2d7df]">{t(key('body'), mode.vars)}</p>
+        <ul className="mt-5 grid gap-2 text-sm text-[#c9cfd8]">
+          {[1, 2, 3].map((n) => (
+            <li key={n} className="flex items-center gap-2.5">
+              <PixelGlyph name="tick" className="h-2.5 w-3 text-(--rc)" />
+              {t(key(`stat${n}`), mode.vars)}
+            </li>
+          ))}
+        </ul>
+        <Link to={mode.to} tabIndex={shown ? undefined : -1} className="lp-btn lp-btn-rarity mt-7">
+          {t(key('cta'))}
+          <span aria-hidden="true" className="lp-btn-orb">
+            <PixelGlyph name="arrow" className="size-3.5" />
+          </span>
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 // The modes as a showcase: the list on the left (each a tab, its rarity in its color), the one picked
 // shown big on the right. It moves on by itself while on screen until someone picks one.
 export default function Modes() {
@@ -36,7 +75,6 @@ export default function Modes() {
   const live = useInView(box)
   const reduced = useReducedMotion()
   const mode = modes[picked]
-  const key = (part) => `landing.v2.mode.${mode.id}.${part}`
   const auto = live && !manual && !reduced
 
   useEffect(() => {
@@ -99,32 +137,13 @@ export default function Modes() {
             role="tabpanel"
             aria-labelledby={`mode-tab-${mode.id}`}
             data-rarity={mode.rarity}
-            className="lp-item lp-mode-panel flex flex-col justify-center"
+            className="lp-item lp-mode-panel grid items-center"
           >
-            <div key={mode.id} className="lp-mode-swap grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-8">
-              <div aria-hidden="true" className="lp-mode-art grid size-32 place-items-center sm:size-40">
-                {mode.art('size-24 sm:size-28')}
-              </div>
-              <div className="min-w-0">
-                <span className="lp-rarity">{t(`game.rarity.${mode.rarity}`)}</span>
-                <h3 className="lp-item-title mt-3 font-pixel text-[34px] leading-none sm:text-[40px]">{t(key('name'))}</h3>
-                <p className="mt-4 max-w-[48ch] text-[16px] leading-relaxed text-[#d2d7df]">{t(key('body'), mode.vars)}</p>
-                <ul className="mt-5 grid gap-2 text-sm text-[#c9cfd8]">
-                  {[1, 2, 3].map((n) => (
-                    <li key={n} className="flex items-center gap-2.5">
-                      <PixelGlyph name="tick" className="h-2.5 w-3 text-(--rc)" />
-                      {t(key(`stat${n}`), mode.vars)}
-                    </li>
-                  ))}
-                </ul>
-                <Link to={mode.to} className="lp-btn lp-btn-rarity mt-7">
-                  {t(key('cta'))}
-                  <span aria-hidden="true" className="lp-btn-orb">
-                    <PixelGlyph name="arrow" className="size-3.5" />
-                  </span>
-                </Link>
-              </div>
-            </div>
+            {/* Every mode sits in the same cell and only the picked one shows, so the panel always has
+                the height of the longest one and nothing jumps when the mode changes. */}
+            {modes.map((m, i) => (
+              <ModeBody key={m.id} mode={m} shown={i === picked} />
+            ))}
           </div>
         </div>
       </div>
