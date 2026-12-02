@@ -4,7 +4,6 @@ export default {
     // Board page
     'board.page.prompt': 'case board',
     'board.page.title': 'Your case board',
-    'board.page.lead': 'Open a card to study it. Press Train this to practice it in the gym.',
     'board.page.hideForm': 'Hide the form',
     'board.page.newInvestigation': 'New investigation',
     'board.page.formTitle': 'Investigate a new error',
@@ -203,7 +202,6 @@ export default {
     // Board page
     'board.page.prompt': 'board de casos',
     'board.page.title': 'Seu board de casos',
-    'board.page.lead': 'Abra um card para estudar. Clique em Treinar para praticar no gym.',
     'board.page.hideForm': 'Esconder o formulário',
     'board.page.newInvestigation': 'Nova investigação',
     'board.page.formTitle': 'Investigue um erro novo',

@@ -208,7 +208,6 @@ export default function BoardPage() {
       <PageHeader
         kicker={t('board.page.prompt')}
         title={t('board.page.title')}
-        lead={t('board.page.lead')}
         actions={
           cases === null ? (
             <>
