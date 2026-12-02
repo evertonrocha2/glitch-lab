@@ -88,7 +88,8 @@ export default function AppNav({ level = null, unread = 0, onNavigate }) {
           <ul className="m-0 grid list-none gap-0.5 p-0">
             {group.items.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} onClick={onNavigate} className={linkClass}>
+                {/* data-nav: the welcome tour finds the links it lights up by it. */}
+                <NavLink to={item.to} onClick={onNavigate} className={linkClass} data-nav={item.to}>
                   <ItemLabel item={item} level={level} unread={unread} />
                 </NavLink>
               </li>

@@ -18,6 +18,9 @@ import PixelLogo, { Wordmark } from '../../ui/pixel-logo/pixel-logo.jsx'
 import StudyTimer from '../study-timer/study-timer.jsx'
 import AppNav from '../app-nav/app-nav.jsx'
 import { prefetchWorld } from '../../world/world-prefetch.js'
+import WelcomeTour from '../../tour/welcome-tour/welcome-tour.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
+import { openTour } from '../../../lib/tour/tour.js'
 
 // The page's column: roomy side margins, and wide screens stop at 88rem.
 const COLUMN = 'mx-auto max-w-[88rem] px-5 sm:px-6 xl:px-12'
@@ -82,6 +85,8 @@ const ShellWidgets = memo(function ShellWidgets() {
         <BadgeToasts />
       </div>
       <AssistantPanel />
+      {/* The welcome tour: opens on its own after a first sign in, or from the sidebar. */}
+      <WelcomeTour />
     </>
   )
 })
@@ -167,6 +172,17 @@ const AppSidebar = memo(function AppSidebar({ open, onClose }) {
         </div>
         <div className="gw-scroll min-h-0 flex-1 overflow-y-auto px-2 pt-2 pb-24">
           <AppNav level={progress?.level ?? null} unread={unread} onNavigate={onClose} />
+          <button
+            type="button"
+            onClick={() => {
+              onClose()
+              openTour()
+            }}
+            className="mt-5 flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-sm text-muted/80 transition-colors hover:bg-panel hover:text-ink"
+          >
+            <PixelGlyph name="rune" className="size-3 shrink-0 text-arcane" />
+            {t('tour.replay')}
+          </button>
         </div>
       </aside>
     </>
