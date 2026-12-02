@@ -337,7 +337,7 @@ export default function DuelPage() {
               copied={copied}
               onCopy={copyLink}
               busy={busy}
-              onBot={() => run('bot', { from: duel.id })}
+              onBot={() => run('bot', { from: duel.id, picks: duel.picks })}
               onCancel={() => run('leave', { id: duel.id }, { leaveTo: '/duel' })}
             />
           )}
@@ -381,7 +381,7 @@ export default function DuelPage() {
               copied={copied}
               onShare={copyLink}
               onRematch={() => run('rematch', { id: duel.id })}
-              onPlayBot={() => run('bot', {})}
+              onPlayBot={() => run('bot', { picks: duel.picks })}
             />
           )}
         </div>

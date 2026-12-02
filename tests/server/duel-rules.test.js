@@ -1,12 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { buildResult, leftDuring, outcomeAt, phaseAt, scoreRound, timeline } from '../../server/modules/duels/clock.js'
-import { bugSymptom, DUEL_BUGS } from '../../server/modules/duels/bugs.js'
-import { botPlan, buildRounds, OPTION_COUNT, optionsFor } from '../../server/modules/duels/questions.js'
+import { bugSymptom, DUEL_BUGS, fixesOf } from '../../server/modules/duels/bugs.js'
+import { botPlan, buildRounds, duelPicks, OPTION_COUNT, optionsFor } from '../../server/modules/duels/questions.js'
 import { localizeDuel } from '../../server/modules/duels/view.js'
 import { POOL } from '../../server/modules/daily/puzzle-pool.js'
 import { CONCEPTS } from '../../shared/concepts.js'
-import { COUNTDOWN_MS, DUEL_ROUNDS, REVEAL_MS, ROUND_MS, STALE_MS } from '../../shared/duel.js'
+import { cleanPicks, COUNTDOWN_MS, DUEL_LANGUAGES, DUEL_ROUNDS, mergePicks, picksMatch, REVEAL_MS, ROUND_MS, STALE_MS } from '../../shared/duel.js'
 import { languageById } from '../../shared/riddle/languages.js'
 
 // A seeded stand-in for crypto's randomInt, so a test can build the same duel twice.
@@ -18,32 +18,47 @@ function seeded(seed = 1) {
   }
 }
 
+// The words in a text that could name code: identifiers and keywords, three letters or more.
+const words = (text) => new Set(String(text).toLowerCase().match(/[a-z_][a-z0-9_]{2,}/g) ?? [])
+const fixRounds = (rounds) => rounds.filter((round) => round.type === 'fix')
+const bugOf = (round) => DUEL_BUGS.find((bug) => bug.code === round.prompt.code)
+
 describe('questions', () => {
   it('builds five rounds of four options, the answer among them, no language twice', () => {
     for (let seed = 1; seed < 40; seed++) {
       const rounds = buildRounds(seeded(seed))
       expect(rounds).toHaveLength(DUEL_ROUNDS)
-      expect(rounds.map((round) => round.type).sort()).toEqual(['bug', 'error', 'error', 'snippet', 'snippet'])
+      expect(rounds.map((round) => round.type).sort()).toEqual(['error', 'error', 'fix', 'snippet', 'snippet'])
       for (const round of rounds) {
         expect(round.options).toHaveLength(OPTION_COUNT)
         expect(new Set(round.options.map((option) => option.id)).size).toBe(OPTION_COUNT)
+        expect(new Set(round.options.map((option) => `${option.line}:${option.name}`)).size).toBe(OPTION_COUNT)
         expect(round.options.map((option) => option.id)).toContain(round.answer)
         for (const option of round.options) expect(option.name).toEqual(expect.any(String))
       }
-      const languages = rounds.filter((round) => round.type !== 'bug').map((round) => round.answer)
+      const languages = rounds.filter((round) => round.type !== 'fix').map((round) => round.answer)
       expect(new Set(languages).size).toBe(languages.length)
       for (const id of languages) expect(languageById(id)).not.toBeNull()
     }
   })
 
-  it('shows an error, a snippet, or broken code with its symptom', () => {
+  it('shows an error, a snippet, or broken code with what goes wrong and four fixes', () => {
     const rounds = buildRounds(seeded(7))
     const byType = Object.fromEntries(rounds.map((round) => [round.type, round]))
     expect(byType.error.prompt).toEqual({ text: expect.any(String) })
     expect(byType.snippet.prompt).toEqual({ code: expect.any(String) })
-    expect(byType.bug.prompt).toEqual({ code: expect.any(String), symptom: expect.any(String), language: expect.any(String) })
-    expect(CONCEPTS.map((item) => item.id)).toContain(byType.bug.answer)
-    expect(byType.bug.answer).not.toBe('other')
+    expect(byType.fix.prompt).toEqual({ code: expect.any(String), symptom: expect.any(String), language: expect.any(String) })
+    for (const option of byType.fix.options) expect(option).toEqual({ id: expect.stringMatching(/^[a-d]$/), name: expect.any(String), line: expect.any(Number) })
+    const right = byType.fix.options.find((option) => option.id === byType.fix.answer)
+    const bug = bugOf(byType.fix)
+    expect(right).toMatchObject({ name: bug.fix, line: bug.line })
+    expect(byType.fix.options.filter((option) => option.name === bug.fix && option.line === bug.line)).toHaveLength(1)
+  })
+
+  it('puts the right fix at any letter, so the id gives nothing away', () => {
+    const random = (count) => Math.floor(Math.random() * count)
+    const letters = new Set(Array.from({ length: 200 }, () => fixRounds(buildRounds(random))[0].answer))
+    expect(letters).toEqual(new Set(['a', 'b', 'c', 'd']))
   })
 
   it('draws bug rounds from the duel set only, never the daily challenge pool', () => {
@@ -52,15 +67,50 @@ describe('questions', () => {
     for (const bug of DUEL_BUGS) {
       expect(poolCodes.has(bug.code)).toBe(false)
       expect(languageById(bug.language)).not.toBeNull()
+      expect(DUEL_LANGUAGES).toContain(bug.language)
       expect(CONCEPTS.map((item) => item.id)).toContain(bug.concept)
       expect(bug.concept).not.toBe('other')
       expect(bug.symptom).toEqual(expect.any(String))
     }
-    expect(DUEL_BUGS.length).toBeGreaterThanOrEqual(DUEL_ROUNDS)
+    expect(duelCodes.size).toBe(DUEL_BUGS.length)
+    expect(DUEL_BUGS.length).toBeGreaterThanOrEqual(20)
     for (let seed = 1; seed < 40; seed++) {
-      const bug = buildRounds(seeded(seed)).find((round) => round.type === 'bug')
+      const [bug] = fixRounds(buildRounds(seeded(seed)))
       expect(duelCodes.has(bug.prompt.code)).toBe(true)
       expect(poolCodes.has(bug.prompt.code)).toBe(false)
+    }
+  })
+
+  it('has one right fix and three different wrong ones for every bug, short enough for a timed round', () => {
+    for (const bug of DUEL_BUGS) {
+      const rows = bug.code.split('\n')
+      expect(rows.length).toBeLessThanOrEqual(7)
+      const fixes = fixesOf(bug)
+      expect(fixes).toHaveLength(OPTION_COUNT)
+      expect(new Set(fixes.map((fix) => `${fix.line}:${fix.code}`)).size).toBe(OPTION_COUNT)
+      for (const fix of fixes) {
+        expect(fix.line).toBeGreaterThanOrEqual(1)
+        expect(fix.line).toBeLessThanOrEqual(rows.length)
+        // A change, not the line as it already is.
+        expect(fix.code).not.toBe(rows[fix.line - 1])
+      }
+      // Most wrong fixes touch the same line, so the line alone doesn't point at the answer.
+      expect(fixes.slice(1).filter((fix) => fix.line === bug.line).length).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('never shows a symptom that gives the answer away: no error message, no word only the fix has', () => {
+    for (const bug of DUEL_BUGS) {
+      const [right, ...wrong] = fixesOf(bug)
+      const others = new Set(wrong.flatMap((fix) => [...words(fix.code)]))
+      // The words only the right fix has: seeing one of them in the symptom would point at it.
+      const telling = [...words(right.code)].filter((word) => !others.has(word))
+      for (const symptom of [bug.symptom, bug.symptomPt]) {
+        expect(symptom).toEqual(expect.any(String))
+        expect(symptom).not.toMatch(/\w*(Error|Exception)\b|Traceback|panic|not defined|undefined \(reading/i)
+        expect(symptom).not.toContain(right.code.trim())
+        for (const word of telling) expect(words(symptom).has(word), `${word} in "${symptom}"`).toBe(false)
+      }
     }
   })
 
@@ -75,7 +125,7 @@ describe('questions', () => {
 
   it('plans a believable bot: mostly right, answering within the round', () => {
     const plans = Array.from({ length: 60 }, (_, seed) => {
-      const rounds = buildRounds(seeded(seed + 1))
+      const rounds = buildRounds(seeded(seed + 1), seed % 2 ? { languages: ['javascript'] } : undefined)
       return botPlan(rounds, seeded(seed + 100)).map((plan, index) => ({ ...plan, round: rounds[index] }))
     }).flat()
     for (const plan of plans) {
@@ -86,6 +136,84 @@ describe('questions', () => {
     const right = plans.filter((plan) => plan.choice === plan.round.answer).length / plans.length
     expect(right).toBeGreaterThan(0.55)
     expect(right).toBeLessThan(0.85)
+  })
+})
+
+describe('picks', () => {
+  const codes = (rounds) => rounds.map((round) => round.prompt.code)
+
+  it('gives a JavaScript only duel five different JavaScript bugs and no language rounds', () => {
+    expect(DUEL_BUGS.filter((bug) => bug.language === 'javascript').length).toBeGreaterThanOrEqual(15)
+    for (let seed = 1; seed < 40; seed++) {
+      const rounds = buildRounds(seeded(seed), { languages: ['javascript'] })
+      expect(rounds.map((round) => round.type)).toEqual(Array(DUEL_ROUNDS).fill('fix'))
+      for (const round of rounds) expect(bugOf(round).language).toBe('javascript')
+      expect(new Set(codes(rounds)).size).toBe(DUEL_ROUNDS)
+    }
+  })
+
+  it('keeps bugs to the picked themes, and makes every round a bug round', () => {
+    const themes = ['off-by-one', 'wrong-comparison']
+    const fitting = DUEL_BUGS.filter((bug) => themes.includes(bug.concept)).length
+    expect(fitting).toBeGreaterThanOrEqual(DUEL_ROUNDS)
+    for (let seed = 1; seed < 20; seed++) {
+      const rounds = buildRounds(seeded(seed), { concepts: themes })
+      expect(rounds.every((round) => round.type === 'fix')).toBe(true)
+      for (const round of rounds) expect(themes).toContain(bugOf(round).concept)
+    }
+  })
+
+  it('tops a narrow pick up with other bugs in the same language, never repeating one', () => {
+    const picks = { languages: ['javascript'], concepts: ['async-await'] }
+    const fitting = DUEL_BUGS.filter((bug) => bug.language === 'javascript' && bug.concept === 'async-await')
+    expect(fitting.length).toBeGreaterThan(0)
+    expect(fitting.length).toBeLessThan(DUEL_ROUNDS)
+    for (let seed = 1; seed < 20; seed++) {
+      const rounds = buildRounds(seeded(seed), picks)
+      const bugs = rounds.map(bugOf)
+      expect(bugs.every((bug) => bug.language === 'javascript')).toBe(true)
+      expect(bugs.filter((bug) => bug.concept === 'async-await')).toHaveLength(fitting.length)
+      expect(new Set(codes(rounds)).size).toBe(DUEL_ROUNDS)
+    }
+  })
+
+  it('asks "which language?" only among the picked languages when there are two', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      const rounds = buildRounds(seeded(seed), { languages: ['python', 'javascript'] })
+      expect(rounds).toHaveLength(DUEL_ROUNDS)
+      const asked = rounds.filter((round) => round.type !== 'fix')
+      // Both picked means any: the usual mix.
+      expect(asked).toHaveLength(4)
+    }
+  })
+
+  it("uses the host's picks for private and bot duels (and rematches), both players' for a quick match", () => {
+    const js = { languages: ['javascript'], concepts: [] }
+    const host = { userId: 'alice', picks: js }
+    const guest = { userId: 'bob', picks: { languages: [], concepts: ['key-error'] } }
+    expect(duelPicks({ kind: 'private', players: [host, guest] })).toEqual(js)
+    expect(duelPicks({ kind: 'bot', players: [host, { userId: 'bot', bot: true }] })).toEqual(js)
+    expect(duelPicks({ kind: 'queue', players: [host] })).toEqual(js)
+    expect(duelPicks({ kind: 'queue', players: [host, guest] })).toEqual({ languages: ['javascript'], concepts: ['key-error'] })
+    // A duel from before picks: anything.
+    expect(duelPicks({ kind: 'private', players: [{ userId: 'alice' }] })).toEqual({ languages: [], concepts: [] })
+  })
+
+  it('cleans picks: unknown ids out, every option the same as any', () => {
+    expect(cleanPicks(undefined)).toEqual({ languages: [], concepts: [] })
+    expect(cleanPicks({ languages: ['javascript', 'cobol', 3], concepts: 'off-by-one' })).toEqual({ languages: ['javascript'], concepts: [] })
+    expect(cleanPicks({ languages: [...DUEL_LANGUAGES], concepts: ['other', 'key-error'] })).toEqual({ languages: [], concepts: ['key-error'] })
+  })
+
+  it('puts two quick match picks together: the overlap, else both, and any leaves the other as is', () => {
+    const js = { languages: ['javascript'], concepts: [] }
+    const py = { languages: ['python'], concepts: ['off-by-one'] }
+    expect(mergePicks(js, {})).toEqual(js)
+    expect(mergePicks(js, py)).toEqual({ languages: [], concepts: ['off-by-one'] })
+    expect(mergePicks({ concepts: ['off-by-one', 'key-error'] }, { concepts: ['key-error', 'async-await'] })).toEqual({ languages: [], concepts: ['key-error'] })
+    expect(picksMatch(js, {})).toBe(true)
+    expect(picksMatch(js, py)).toBe(false)
+    expect(picksMatch(js, { languages: ['javascript', 'python'] })).toBe(true)
   })
 })
 
@@ -234,24 +362,26 @@ describe('clock and scoring', () => {
 })
 
 describe('duel bug rounds in the reader language', () => {
-  it('has a Portuguese line for every prose symptom, and leaves real error messages alone', () => {
+  it('has a Portuguese line for every symptom', () => {
     for (const bug of DUEL_BUGS) {
-      const isError = /^\w*(Error|Exception)\b/.test(bug.symptom)
-      expect(typeof bug.symptomPt === 'string' && bug.symptomPt.trim() !== '').toBe(!isError)
+      expect(bug.symptomPt.trim()).not.toBe('')
+      expect(bug.symptomPt).not.toBe(bug.symptom)
       expect(bugSymptom(bug, 'en')).toBe(bug.symptom)
-      expect(bugSymptom(bug, 'pt-BR')).toBe(bug.symptomPt ?? bug.symptom)
+      expect(bugSymptom(bug, 'pt-BR')).toBe(bug.symptomPt)
     }
     expect(JSON.stringify(DUEL_BUGS)).not.toContain('—')
   })
 
   it("swaps a bug round's symptom for a Portuguese reader, on the open round and the reveal", () => {
-    const bug = DUEL_BUGS.find((item) => item.symptomPt)
-    const question = { index: 0, type: 'bug', prompt: { code: bug.code, symptom: bug.symptom, language: 'Python' }, options: [] }
+    const bug = DUEL_BUGS[0]
+    const question = { index: 0, type: 'fix', prompt: { code: bug.code, symptom: bug.symptom, language: 'Python' }, options: [] }
     const view = { id: 'd1', current: question, last: { ...question, answer: { id: bug.concept } } }
     const pt = localizeDuel(view, 'pt-BR')
     expect(pt.current.prompt).toEqual({ ...question.prompt, symptom: bug.symptomPt })
     expect(pt.last.prompt.symptom).toBe(bug.symptomPt)
     expect(pt.last.answer).toEqual({ id: bug.concept })
+    // A duel saved before fix rounds still reads in Portuguese.
+    expect(localizeDuel({ id: 'd0', current: { ...question, type: 'bug' } }, 'pt-BR').current.prompt.symptom).toBe(bug.symptomPt)
     expect(view.current.prompt.symptom).toBe(bug.symptom)
     expect(localizeDuel(view, 'en')).toBe(view)
     // Language rounds have no prose to translate.

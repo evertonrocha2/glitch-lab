@@ -41,7 +41,8 @@ const toRating = (row) =>
 // Who is in a duel, as a plain list the database can search ('bot' for the Glitch Bot).
 const playerIds = (players) => players.map((player) => player.userId)
 
-const COLUMNS = { status: 'status', startAt: 'start_at', finishedAt: 'finished_at', answers: 'answers', focus: 'focus', result: 'result', rematchId: 'rematch_id' }
+// rounds: a quick match is built again for both players' picks when the second one joins.
+const COLUMNS = { status: 'status', startAt: 'start_at', finishedAt: 'finished_at', answers: 'answers', focus: 'focus', result: 'result', rematchId: 'rematch_id', rounds: 'rounds' }
 
 function unwrap({ data, error }) {
   if (error?.code === INVALID_UUID) return null

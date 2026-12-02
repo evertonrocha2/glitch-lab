@@ -480,7 +480,8 @@ alter table public.riddle_results enable row level security;
 -- Duel: a 1v1 quiz race (5 rounds, the fastest right answer scores more). One row per duel.
 -- `rounds` holds each question with its answer and `bot_plan` the Glitch Bot's answers: both stay on
 -- the server, and the API only shows a round's answer once that round is over. `players` is
--- [{ userId, isDemo, bot, joinedAt, seenAt }] and `player_ids` the same ids as a searchable list
+-- [{ userId, isDemo, bot, joinedAt, seenAt, picks? }] (picks: what that player wanted the duel about,
+-- see shared/duel.js) and `player_ids` the same ids as a searchable list
 -- ('bot' for the Glitch Bot). `answers` and `focus` (tab leave events) carry server times. Every write
 -- checks `version`, so two answers landing together never overwrite each other.
 create table if not exists public.duels (

@@ -1,7 +1,7 @@
 import { DUEL_ROUNDS } from '../../../shared/duel.js'
 import { closedRounds, leftDuring, phaseAt, scoreRound, timeline } from './clock.js'
 import { bugSymptom } from './bugs.js'
-import { optionsFor } from './questions.js'
+import { duelPicks, optionsFor } from './questions.js'
 
 // What the browser sees of a duel. Built field by field: no user ids, and a round's answer, the
 // other player's pick and anyone's points only once that round is closed. The bot's plan never.
@@ -25,12 +25,15 @@ function closedView(duel, round) {
   }
 }
 
+// Rounds with broken code: 'fix', and 'bug' in duels saved before it.
+const BUG_ROUNDS = ['fix', 'bug']
+
 // The duel view in the reader's language: a bug round's symptom is the only prose in a question
 // (errors and code read the same everywhere). Never edits `view`.
 export function localizeDuel(view, locale) {
   if (!view || locale !== 'pt-BR') return view
   const localize = (question) =>
-    question?.type === 'bug' && question.prompt ? { ...question, prompt: { ...question.prompt, symptom: bugSymptom(question.prompt, locale) } } : question
+    BUG_ROUNDS.includes(question?.type) && question.prompt ? { ...question, prompt: { ...question.prompt, symptom: bugSymptom(question.prompt, locale) } } : question
   return {
     ...view,
     ...(view.current ? { current: localize(view.current) } : {}),
@@ -52,6 +55,8 @@ export function publicDuel(duel, viewerId, now, people) {
     you: seat === -1 ? null : seat,
     players,
     rematchId: duel.rematchId ?? null,
+    // What the duel is about (shared/duel.js): languages and bug types, empty for any.
+    picks: duelPicks(duel),
     // Goes up with every write: the realtime nudge carries it, so a page can skip a stale refetch.
     version: duel.version ?? 0,
   }

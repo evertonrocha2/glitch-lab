@@ -49,3 +49,28 @@ it('takes a heart for a wrong answer and says what was right', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Next question' }))
   await waitFor(() => expect(nextArenaQuestion).toHaveBeenCalledTimes(2))
 })
+
+it('asks which line has the bug, shows each line over its code, and names the right line after a miss', async () => {
+  vi.mocked(nextArenaQuestion).mockResolvedValue({
+    token: 't2',
+    question: {
+      kind: 'bugLine',
+      language: 'python',
+      code: 'nums = [1, 2]\ntotal = 0\nfor n in nums:\n    total += n\nprint(totl)',
+      symptom: 'It should print 3, but it crashes.',
+      options: [
+        { id: '1', label: 'nums = [1, 2]' },
+        { id: '2', label: 'total = 0' },
+        { id: '4', label: 'total += n' },
+        { id: '5', label: 'print(totl)' },
+      ],
+    },
+  })
+  vi.mocked(answerArenaQuestion).mockResolvedValue({ correct: false, answer: '5', explain: { line: 5, text: 'totl is a typo for total.' }, xp: 0, today: { right: 0, answered: 1, xp: 0, cap: 60 } })
+  renderAt('/arena', { user: 'alice' })
+  expect(await screen.findByText('Which line has the bug?')).toBeInTheDocument()
+  expect(screen.getByText('It should print 3, but it crashes.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: /Line 4/ }))
+  expect(await screen.findByText('It was line 5: print(totl).')).toBeInTheDocument()
+  expect(screen.getByText('totl is a typo for total.')).toBeInTheDocument()
+})
