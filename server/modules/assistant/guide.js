@@ -85,7 +85,7 @@ export const GUIDE_SECTIONS = [
     id: 'trail',
     name: 'Study trail',
     match: /^\/trail$/,
-    text: `"Build my study trail": the AI makes 5 to 7 missions from your own cases and notes, weak spot first (you need at least one case). Missions: train a case (40 XP), write a note (15), study with the timer (20), investigate a new error (15), reflect (10, "Mark as done" by hand). They tick themselves when you do them. Finishing the trail gives +100 XP and the Trailblazer badge. "Replace this trail" starts a new one.`,
+    text: `"Build my study trail": the AI reads your notes and cases and makes 6 to 8 missions on your topics, each with steps (one note is enough). Missions: train a case (40 XP), write a note (15), study with the timer (20), investigate a new error (15), reflect (10, "Mark as done" by hand). They tick themselves when you do them. Finishing the trail gives +100 XP and the Trailblazer badge. "Replace this trail" starts a new one.`,
   },
   {
     id: 'progress',
