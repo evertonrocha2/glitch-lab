@@ -128,7 +128,7 @@ export default function Bestiary() {
       <ShaderBackdrop kind="abyss" />
       <div aria-hidden="true" className="lp-abyss-scrim pointer-events-none absolute inset-0 z-1" />
       <div className={`${WRAP} relative z-2`}>
-        <SectionHead id="bestiary-title" kicker={t('landing.v3.bestiary.kicker')} title={t('landing.v3.bestiary.title', { count: MONSTERS.length })} body={t('landing.v3.bestiary.body')} />
+        <SectionHead id="bestiary-title" title={t('landing.v3.bestiary.title', { count: MONSTERS.length })} body={t('landing.v3.bestiary.body')} />
         <div className="mt-12 grid items-start gap-7 sm:mt-14 lg:grid-cols-[1fr_1fr]">
           <div className="lp-frame lp-reveal bg-[rgb(20_26_26/0.78)] p-4 backdrop-blur-sm sm:p-5" style={{ '--el': ELEMENT_COLOR[monster.element] }}>
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -137,9 +137,9 @@ export default function Bestiary() {
               </h3>
               <span className="flex gap-1.5">
                 {monster.boss ? (
-                  <span className="bg-(--lp-legendary) px-[7px] pt-[5px] pb-1 font-pixel text-xs uppercase leading-none tracking-[0.06em] text-[#2a1606]">{t('landing.v3.bestiary.boss')}</span>
+                  <span className="bg-(--lp-legendary) px-[7px] pt-[5px] pb-1 font-pixel text-xs leading-none text-[#2a1606]">{t('landing.v3.bestiary.boss')}</span>
                 ) : null}
-                <span className="border-2 border-(--lp-void) bg-(--lp-inset) px-[7px] pt-[4px] pb-[3px] font-mono text-xs uppercase leading-none tracking-[0.06em] text-(--el)">
+                <span className="border border-white/10 bg-(--lp-inset) px-[7px] pt-[4px] pb-[3px] text-xs leading-none text-(--el) font-medium rounded-lg">
                   {t(`landing.v3.element.${monster.element}`)}
                 </span>
               </span>
@@ -163,8 +163,8 @@ export default function Bestiary() {
             <p className="mt-4 min-h-12 text-[15px] leading-relaxed text-[#cfd4dc]">{t(`landing.v3.lore.${monster.sprite}`)}</p>
             <dl className="mt-4 grid gap-2">
               {stats.map((stat) => (
-                <div key={stat.id} className="grid grid-cols-[88px_1fr_auto] items-center gap-3 font-mono text-xs">
-                  <dt className="uppercase tracking-[0.06em] text-(--lp-muted)">{t(`landing.v3.bestiary.stat.${stat.id}`)}</dt>
+                <div key={stat.id} className="grid grid-cols-[88px_1fr_auto] items-center gap-3 text-xs">
+                  <dt className="text-(--lp-muted)">{t(`landing.v3.bestiary.stat.${stat.id}`)}</dt>
                   <span aria-hidden="true" className="h-2.5 bg-(--lp-inset) shadow-[0_0_0_1px_#333b49]">
                     <i className="block h-full transition-[width] duration-500" style={{ width: `${Math.max(8, (stat.value / stat.max) * 100)}%`, background: stat.color }} />
                   </span>
@@ -208,11 +208,11 @@ export default function Bestiary() {
                     width={96}
                     height={96}
                     aria-hidden="true"
-                    className="block size-full max-w-24 transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-110"
+                    className="block size-full max-w-24"
                     style={{ imageRendering: 'pixelated' }}
                   />
                   <span className="max-w-full truncate font-pixel text-[11px] leading-tight sm:text-xs">{name(m.sprite)}</span>
-                  {m.boss ? <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-(--lp-legendary)">{t('landing.v3.bestiary.boss')}</span> : null}
+                  {m.boss ? <span className="text-[10px] text-(--lp-legendary) font-medium">{t('landing.v3.bestiary.boss')}</span> : null}
                 </button>
               </li>
             ))}

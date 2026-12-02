@@ -28,7 +28,7 @@ export default {
     'landing.marquee.badges': '{count} badges to earn',
     'landing.marquee.trails': 'AI study trails',
     'landing.marquee.export': 'Export to Notion',
-    'landing.marquee.languages': 'JavaScript · Python · and more',
+    'landing.marquee.languages': 'JavaScript, Python and more',
 
     // How it works
     'landing.how.kicker': 'How it works',
@@ -299,7 +299,7 @@ export default {
     'landing.marquee.badges': '{count} medalhas para conquistar',
     'landing.marquee.trails': 'Trilhas de estudo com IA',
     'landing.marquee.export': 'Exporte para o Notion',
-    'landing.marquee.languages': 'JavaScript · Python · e mais',
+    'landing.marquee.languages': 'JavaScript, Python e mais',
 
     'landing.how.kicker': 'Como funciona',
     'landing.how.title': 'Copiar a correção é fácil. Entender, não.',

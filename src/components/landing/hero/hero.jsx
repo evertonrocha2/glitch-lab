@@ -27,12 +27,8 @@ export default function Hero() {
       <PixelSky />
       <div aria-hidden="true" className="lp-hero-scrim pointer-events-none absolute inset-0 z-1" />
       <div className={`${WRAP} relative z-2 grid items-center gap-10 pt-8 pb-16 sm:pt-10 lg:grid-cols-[1.3fr_0.7fr] lg:pb-24`}>
-        <div className="lp-hero-copy">
-          <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/12 bg-[rgb(23_28_37/0.55)] py-1 pr-3.5 pl-1 text-[13px] text-[#e3e7ee] backdrop-blur-sm">
-            <span className="rounded-full bg-(--lp-gold) px-2 py-0.5 text-xs font-semibold text-[#2a1606]">{t('landing.v2.hero.tag')}</span>
-            {t('landing.v2.hero.season')}
-          </p>
-          <h1 className="font-pixel text-[clamp(2.75rem,6.2vw,5.6rem)] leading-[0.95] [text-shadow:0_2px_0_rgb(8_10_14/0.6),0_0_40px_rgb(8_10_14/0.5)]">
+        <div>
+          <h1 className="font-pixel text-[clamp(2.75rem,6.2vw,5.6rem)] leading-[0.95] [text-shadow:0_2px_16px_rgb(8_10_14/0.55)]">
             <span className="block">{t('landing.v2.hero.line1')}</span>{' '}
             <span className="lp-h1-gold block">{t('landing.v2.hero.line2')}</span>
           </h1>
@@ -53,10 +49,9 @@ export default function Hero() {
               </>
             )}
           </div>
-          <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm leading-none text-(--lp-muted)">
+          <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-2.5 text-sm leading-none text-[#c9cfd8]">
             {chips.map((chip) => (
-              <li key={chip.id} className="inline-flex items-center gap-2">
-                <i aria-hidden="true" className="inline-block size-1.5 rounded-full" style={{ background: chip.color, boxShadow: `0 0 10px ${chip.color}` }} />
+              <li key={chip.id}>
                 {chip.text}
               </li>
             ))}

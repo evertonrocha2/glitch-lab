@@ -8,7 +8,7 @@ const QUESTIONS = ['free', 'languages', 'answer', 'judge', 'upload', 'safe', 'ex
 function Question({ q, a, open, onToggle, index }) {
   const id = useId()
   return (
-    <div style={{ '--i': index % 4 }} className={`lp-reveal border-2 border-(--lp-void) transition-colors duration-200 ${open ? 'bg-(--lp-raised) shadow-[inset_2px_2px_0_var(--lp-gold-dark),4px_4px_0_0_rgb(6_8_11/0.5)]' : 'bg-(--lp-panel) shadow-[inset_2px_2px_0_var(--lp-line),4px_4px_0_0_rgb(6_8_11/0.5)]'}`}>
+    <div style={{ '--i': index % 4 }} className={`lp-reveal overflow-hidden rounded-xl border transition-colors duration-200 ${open ? 'border-[rgb(242_193_78/0.35)] bg-(--lp-raised)' : 'border-white/8 bg-(--lp-panel)'}`}>
       <h3>
         <button
           type="button"
@@ -21,7 +21,7 @@ function Question({ q, a, open, onToggle, index }) {
           {q}
           <span
             aria-hidden="true"
-            className={`grid size-7 shrink-0 place-items-center border-2 border-(--lp-void) transition-[background-color,color] duration-200 ${open ? 'bg-(--lp-gold) text-[#2a1606]' : 'bg-(--lp-inset) text-(--lp-arcane-hi)'}`}
+            className={`grid size-7 shrink-0 place-items-center rounded-lg transition-[background-color,color] duration-200 ${open ? 'bg-(--lp-gold) text-[#2a1606]' : 'bg-white/6 text-(--lp-arcane-hi)'}`}
           >
             <span className={`block font-pixel text-base leading-none transition-transform duration-300 ${open ? 'rotate-45' : 'rotate-0'}`}>+</span>
           </span>
@@ -61,11 +61,11 @@ export default function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-20 sm:py-28">
       <div className={`${WRAP} grid gap-10 lg:grid-cols-[1fr_1.6fr]`}>
         <div>
-          <SectionHead id="faq-title" kicker={t('landing.faq.kicker')} title={t('landing.faq.title')} body={t('landing.faq.body')} />
+          <SectionHead id="faq-title" title={t('landing.faq.title')} body={t('landing.faq.body')} />
           <button
             type="button"
             onClick={() => setOpen((current) => (current.size === QUESTIONS.length ? new Set() : new Set(QUESTIONS.keys())))}
-            className="mt-6 font-mono text-xs uppercase tracking-[0.08em] text-(--lp-gold) underline underline-offset-4 hover:text-(--lp-gold-hi)"
+            className="mt-6 text-sm font-medium text-(--lp-gold) underline underline-offset-4 hover:text-(--lp-gold-hi)"
           >
             {t(open.size === QUESTIONS.length ? 'landing.faq.closeAll' : 'landing.faq.openAll')}
           </button>

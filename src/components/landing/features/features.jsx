@@ -10,7 +10,7 @@ import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 // Small drawings of the real screens, in the game's dark kit. They're decoration: each card's
 // heading and text say the same thing.
 
-const chip = 'border-2 border-(--lp-void) bg-(--lp-raised) shadow-[inset_1px_1px_0_var(--lp-line-hi)]'
+const chip = 'rounded-md border border-white/10 bg-(--lp-raised)'
 
 function MiniBoard() {
   const t = useT()
@@ -23,7 +23,7 @@ function MiniBoard() {
     <div className="grid grid-cols-3 gap-2">
       {columns.map((column) => (
         <div key={column.status} className="lp-inset min-w-0 p-1.5">
-          <p className="mb-1.5 truncate font-mono text-[10px] uppercase tracking-[0.06em] text-(--lp-muted)">{statusName(t, column.status)}</p>
+          <p className="mb-1.5 truncate text-[10px] text-(--lp-muted) font-medium">{statusName(t, column.status)}</p>
           <div className="space-y-1.5">
             {column.cards.map((card) => (
               <div key={card} className={`flex overflow-hidden ${chip}`}>
@@ -47,9 +47,9 @@ function MiniGym() {
         <p className="bg-[rgb(255_90_110/0.14)] px-2 text-(--lp-text)">2 for i in range(1, len(scores) + 1):</p>
         <p className="px-2 text-(--lp-muted)">3 &nbsp;&nbsp;&nbsp;print(scores[i])</p>
       </div>
-      <div className="flex flex-wrap gap-1.5 font-mono text-[10px] uppercase tracking-[0.06em]">
+      <div className="flex flex-wrap gap-1.5 text-[10px] font-medium">
         <span className={`${chip} px-1.5 py-0.5 text-(--lp-mana)`}>{t('landing.mini.hint')}</span>
-        <span className="border-2 border-(--lp-void) bg-[#1c4a30] px-1.5 py-0.5 text-(--lp-ok)">{t('landing.mini.passed')}</span>
+        <span className="border border-white/10 bg-[#1c4a30] px-1.5 py-0.5 text-(--lp-ok) rounded-lg">{t('landing.mini.passed')}</span>
       </div>
     </div>
   )
@@ -104,7 +104,7 @@ function MiniBadges() {
           </span>
         ))}
       </div>
-      <p className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.06em]">
+      <p className="mt-3 flex items-center justify-between text-[10px] font-medium">
         <span>{t('landing.mini.level', { title: levelTitle(t, 3) })}</span>
         <span className="text-(--lp-muted)">420 / 600 XP</span>
       </p>
@@ -123,7 +123,7 @@ function MiniExport() {
         <span className="font-mono text-[10px] text-(--lp-gold)">.md</span>
       </span>
       <PixelGlyph name="arrow" className="h-3.5 w-4 text-(--lp-gold)" />
-      <span className="flex flex-col gap-1 font-mono text-[10px] uppercase tracking-[0.06em]">
+      <span className="flex flex-col gap-1 text-[10px] font-medium">
         {['Notion', 'Obsidian', 'GitHub'].map((app) => (
           <span key={app} className={`${chip} px-1.5 py-0.5`}>
             {app}
@@ -137,8 +137,8 @@ function MiniExport() {
 function MiniWeakSpot() {
   const t = useT()
   return (
-    <div className="lp-inset p-3 shadow-[inset_2px_2px_0_rgb(255_90_110/0.5)]">
-      <p className="font-mono text-[10px] uppercase tracking-[0.06em] text-(--lp-danger)">{t('landing.mini.weakSpot')}</p>
+    <div className="lp-inset p-3">
+      <p className="text-[10px] text-(--lp-danger) font-medium">{t('landing.mini.weakSpot')}</p>
       <p className="mt-1 text-lg font-semibold">{conceptName(t, 'undefined-access')}</p>
       <p className="text-xs text-(--lp-muted)">{t('landing.mini.openCases')}</p>
     </div>
@@ -160,11 +160,11 @@ function MiniTrail() {
         <li key={step.kind} className="flex min-w-0 flex-1 items-start">
           <span className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
             <span
-              className={`grid size-10 place-items-center border-2 border-(--lp-void) ${step.done ? 'bg-[#1c4a30]' : step.next ? 'bg-(--lp-raised) shadow-[0_0_0_2px_var(--lp-gold)]' : 'bg-(--lp-inset)'}`}
+              className={`grid size-10 place-items-center border border-white/10 ${step.done ? 'bg-[#1c4a30]' : step.next ? 'bg-(--lp-raised) shadow-[0_0_0_2px_var(--lp-gold)]' : 'bg-(--lp-inset)'} rounded-lg`}
             >
               <KindIcon kind={step.kind} accent={step.next ? 'secondary' : 'primary'} className="size-6" />
             </span>
-            <span className={`max-w-full truncate font-mono text-[10px] uppercase tracking-[0.04em] ${step.next ? 'text-(--lp-gold)' : 'text-(--lp-muted)'}`}>
+            <span className={`max-w-full truncate text-[10px] ${step.next ? 'text-(--lp-gold)' : 'text-(--lp-muted)'} font-medium`}>
               {trailKindName(t, step.kind)}
             </span>
           </span>
@@ -195,7 +195,7 @@ export default function Features() {
   return (
     <section id="features" aria-labelledby="features-title" className="scroll-mt-16 py-20 sm:py-28">
       <div className={WRAP}>
-        <SectionHead id="features-title" kicker={t('landing.features.kicker')} title={t('landing.features.title')} body={t('landing.features.body')} />
+        <SectionHead id="features-title" title={t('landing.features.title')} body={t('landing.features.body')} />
         <ul aria-label={t('landing.features.list')} className="mt-12 grid gap-6 sm:mt-14 md:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ id, visual: Visual, span = '' }, index) => (
             <li key={id} className={`lp-frame lp-reveal flex flex-col p-6 ${span}`} style={{ '--i': index % 3 }}>

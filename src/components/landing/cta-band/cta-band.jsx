@@ -45,7 +45,7 @@ export default function CtaBand() {
           )}
         </div>
         {!user && (
-          <p className="mt-[26px] font-mono text-xs uppercase tracking-[0.06em] text-(--lp-gold-hi) [text-shadow:0_1px_8px_rgb(0_0_0/0.8)]">
+          <p className="mt-[26px] text-xs text-(--lp-gold-hi) [text-shadow:0_1px_8px_rgb(0_0_0/0.8)] font-medium">
             {t('landing.v2.cta.note')}
           </p>
         )}

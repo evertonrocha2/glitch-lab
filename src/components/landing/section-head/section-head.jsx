@@ -1,12 +1,12 @@
-// The kicker, title and lead every landing section opens with.
-export default function SectionHead({ id, kicker, title, body, className = '' }) {
+// The title and lead every landing section opens with. No eyebrow above the title: the heading
+// already says what the section is.
+export default function SectionHead({ id, title, body, className = '' }) {
   return (
-    <div className={`lp-head max-w-2xl ${className}`}>
-      <p className="lp-eyebrow">{kicker}</p>
-      <h2 id={id} className="lp-type font-pixel text-[2rem] leading-[1.04] text-(--lp-text) sm:text-[2.6rem] lg:text-[3.1rem]">
+    <div className={`max-w-2xl ${className}`}>
+      <h2 id={id} className="lp-reveal font-pixel text-[2rem] leading-[1.06] text-(--lp-text) sm:text-[2.6rem] lg:text-[3rem]">
         {title}
       </h2>
-      {body && <p className="mt-4 max-w-[56ch] text-lg leading-relaxed text-(--lp-muted)">{body}</p>}
+      {body && <p className="lp-reveal mt-4 max-w-[56ch] text-[17px] leading-relaxed text-(--lp-muted)" style={{ '--i': 1 }}>{body}</p>}
     </div>
   )
 }

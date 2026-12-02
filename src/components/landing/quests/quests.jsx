@@ -76,12 +76,12 @@ export default function Quests() {
       <ShaderBackdrop kind="arcana" />
       <div aria-hidden="true" className="lp-quests-scrim pointer-events-none absolute inset-0 z-1" />
       <div className={`${WRAP} relative z-2`}>
-        <SectionHead id="quests-title" kicker={t('landing.v2.quests.kicker')} title={t('landing.v2.quests.title')} body={t('landing.levels.body')} />
+        <SectionHead id="quests-title" title={t('landing.v2.quests.title')} body={t('landing.levels.body')} />
         <div className="mt-12 grid items-start gap-7 sm:mt-14 lg:grid-cols-[1.25fr_0.75fr]">
           <div className="lp-frame lp-reveal">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-(--lp-void) px-5 py-4 shadow-[0_2px_0_#333b49]">
               <h3 className="font-pixel text-xl">{t('landing.v2.quests.panel')}</h3>
-              <p className="font-mono text-xs tracking-[0.04em] text-(--lp-muted)">{t('landing.v2.quests.hint')}</p>
+              <p className="text-sm text-(--lp-muted)">{t('landing.v2.quests.hint')}</p>
             </div>
             <ul className="grid gap-2 p-2.5">
               {QUESTS.map((quest) => {
@@ -97,7 +97,7 @@ export default function Quests() {
                         <span className={`block font-medium ${checked ? 'text-(--lp-muted) line-through decoration-[rgb(176_182_193/0.6)]' : ''}`}>
                           {t(quest.name)}
                         </span>
-                        <span className="mt-2 flex items-center gap-2.5 font-mono text-xs leading-none text-(--lp-muted)">
+                        <span className="mt-2 flex items-center gap-2.5 text-xs leading-none text-(--lp-muted)">
                           <span className="border border-(--lp-line) px-1.5 py-[3px] tracking-[0.04em] text-(--lp-arcane-hi)">
                             {t(`landing.v2.quests.tag.${quest.tag}`)}
                           </span>
@@ -131,16 +131,16 @@ export default function Quests() {
           </div>
 
           <div className="lp-frame lp-reveal p-5 sm:p-[22px]" style={{ '--i': 1 }}>
-            <p className="lp-eyebrow mb-4">{t('landing.v2.level.kicker')}</p>
+            <h3 className="mb-4 text-sm font-medium text-(--lp-muted)">{t('landing.v2.level.kicker')}</h3>
             <div className="flex items-center gap-[18px]">
               <Medal n={index + 1} />
               <div>
                 <p className="font-pixel text-[22px] leading-tight">{levelTitle(t, index + 1)}</p>
-                <p className="mt-1.5 font-mono text-xs tracking-[0.04em] text-(--lp-muted)">{t('landing.v2.level.n', { n: index + 1 })}</p>
+                <p className="mt-1.5 text-sm text-(--lp-muted)">{t('landing.v2.level.n', { n: index + 1 })}</p>
               </div>
             </div>
             <div className="mt-6">
-              <div className="mb-2 flex justify-between font-mono text-xs tracking-[0.04em] text-(--lp-muted)">
+              <div className="mb-2 flex justify-between text-sm text-(--lp-muted)">
                 <span>{t('landing.v2.level.track')}</span>
                 <span>
                   <b className="font-medium text-(--lp-text)">{number.format(xp)}</b>
@@ -158,7 +158,7 @@ export default function Quests() {
               >
                 <i />
               </div>
-              <p aria-live="polite" className="mt-2.5 font-mono text-xs leading-snug text-(--lp-muted)">
+              <p aria-live="polite" className="mt-2.5 text-sm leading-snug text-(--lp-muted)">
                 {index > startIndex ? (
                   <em className="text-(--lp-gold) not-italic">{t('landing.v2.level.up', { title: levelTitle(t, index + 1) })} </em>
                 ) : null}
@@ -169,7 +169,7 @@ export default function Quests() {
               {LEVELS.map((step, i) => (
                 <li
                   key={step.title}
-                  className={`flex items-center justify-between gap-3 px-3 py-2 font-mono text-xs ${i === index ? 'lp-frame-gold border-2 border-(--lp-void) text-(--lp-gold-hi)' : i < index ? 'lp-inset text-(--lp-text)' : 'lp-inset text-(--lp-muted)'}`}
+                  className={`flex items-center justify-between gap-3 px-3 py-2 text-sm ${i === index ? 'lp-frame-gold border border-white/10 text-(--lp-gold-hi)' : i < index ? 'lp-inset text-(--lp-text)' : 'lp-inset text-(--lp-muted)'} rounded-lg`}
                 >
                   <span className="flex items-center gap-2.5">
                     <span className="w-4 text-right font-pixel text-[13px]">{i + 1}</span>

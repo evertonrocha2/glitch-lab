@@ -39,11 +39,7 @@
   --lp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* A slate wash: lighter up top where the hero ends, faint steel and sage glows down the page. */
-  background:
-    radial-gradient(60% 1400px at 85% 1200px, rgb(111 155 198 / 0.1), transparent 70%),
-    radial-gradient(55% 1400px at 10% 3000px, rgb(127 174 154 / 0.06), transparent 70%),
-    radial-gradient(60% 1400px at 90% 5200px, rgb(169 195 221 / 0.07), transparent 70%),
-    linear-gradient(180deg, #222833 0%, var(--lp-night) 40%, #1d222b 100%);
+  background: linear-gradient(180deg, #222833 0%, var(--lp-night) 40%, #1d222b 100%);
   color: var(--lp-text);
   color-scheme: dark;
 }
@@ -52,30 +48,6 @@
   .lp :focus-visible {
     outline: 2px solid var(--lp-gold);
     outline-offset: 3px;
-  }
-
-  /* Section kicker: "> INVENTORY" in mono, the caret in gold. */
-  .lp-eyebrow {
-    margin: 0 0 14px;
-    font: 500 13px/1 var(--font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--lp-arcane-hi);
-  }
-  .lp-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  /* A small gold spark (the rune glyph), drawn with a mask so it needs no markup. */
-  .lp-eyebrow::before {
-    content: "";
-    flex: none;
-    width: 12px;
-    height: 12px;
-    background: var(--lp-gold);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z'/%3E%3C/svg%3E") center / contain no-repeat;
-    filter: drop-shadow(0 0 6px rgb(242 193 78 / 0.6));
   }
 
   /* A lighter band with a pixel star grid, so the reading sections alternate. */
@@ -219,6 +191,10 @@
       linear-gradient(180deg, #1d222b 0%, transparent 22%, transparent 90%, rgb(24 28 36 / 0.5) 100%);
   }
 
+  /* The aurora shows through, but the heading and its line always sit on a dark enough ground. */
+  .lp-quests-scrim {
+    background: linear-gradient(180deg, #1d222b 0%, rgb(24 28 36 / 0.72) 22%, rgb(24 28 36 / 0.5) 55%, rgb(29 34 43 / 0.6) 85%, #1d222b 100%);
+  }
   .lp-abyss-scrim {
     background: linear-gradient(180deg, #1d222b 0%, transparent 14%, transparent 86%, #1d222b 100%);
   }
@@ -665,102 +641,157 @@
   }
 }
 
-/* Scroll effects, driven by the scroll itself (CSS scroll-driven animations): they run on the
-   compositor and finish as the thing comes into view, so nothing waits on a timer. A browser
-   without them, or reduced motion, shows everything still and in place. */
+/* Flat pass (2026-12-01): the landing's panels, cards and bars drop their pixel bevels and hard
+   drops for thin borders, rounded corners and soft shadows, like the hero's battle card. The pixel
+   art stays in the scenes. Later in the same layer, so these win over the rules above. */
+@layer components {
+  .lp-h1-gold {
+    text-shadow: 0 2px 16px rgb(8 10 14 / 0.55);
+  }
+  .lp-btn:hover {
+    box-shadow: none;
+  }
+  .lp-item {
+    perspective: none;
+  }
+  .lp-item-inner,
+  .lp-item[data-hover] .lp-item-inner,
+  .lp-item[data-rarity="legendary"]:not([data-hover]) .lp-item-inner {
+    transform: none;
+    box-shadow: none;
+    transition: border-color 0.18s;
+  }
+  .lp-item:hover .lp-item-inner {
+    border-color: color-mix(in srgb, var(--rc) 65%, transparent);
+  }
+  .lp-item-title {
+    text-shadow: none;
+  }
+  .lp-frame {
+    background: linear-gradient(180deg, rgb(40 47 59 / 0.9), rgb(32 37 47 / 0.92));
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 16px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+  .lp-inset {
+    background: rgb(12 15 20 / 0.45);
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  .lp-frame-gold {
+    background: rgb(242 193 78 / 0.08);
+    border: 1px solid rgb(242 193 78 / 0.45);
+    box-shadow: none;
+  }
+  .lp-item-inner {
+    border: 1px solid color-mix(in srgb, var(--rc) 32%, transparent);
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #262c37, #1f242d 60%);
+    box-shadow: none;
+  }
+  .lp-item[data-rarity="legendary"] .lp-item-inner::before,
+  .lp-item[data-rarity="legendary"] .lp-item-inner::after {
+    content: none;
+  }
+  .lp-rarity {
+    border-radius: 999px;
+    padding: 4px 10px;
+    font: 600 12px/1 var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+    box-shadow: none;
+  }
+  .lp-icon-slot {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  .lp-stats {
+    border-color: rgb(255 255 255 / 0.08);
+    font-family: var(--font-sans);
+  }
+  .lp-quest {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: none;
+  }
+  .lp-quest:hover {
+    background: rgb(255 255 255 / 0.06);
+  }
+  .lp-check {
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 7px;
+    box-shadow: none;
+  }
+  input:checked + .lp-check {
+    background: #2a7a4c;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .lp-xptrack {
+    height: 10px;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: none;
+  }
+  .lp-xptrack > i {
+    border-radius: 999px;
+    box-shadow: none;
+  }
+  .lp-xptrack::after {
+    content: none;
+  }
+  .lp-lair {
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: 12px;
+    box-shadow: none;
+  }
+  .lp-mon {
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  .lp-mon:hover {
+    box-shadow: none;
+    border-color: color-mix(in srgb, var(--el) 45%, transparent);
+  }
+  .lp-mon[aria-pressed="true"] {
+    border-color: rgb(242 193 78 / 0.6);
+    box-shadow: none;
+  }
+}
+
+/* Reveals: a panel fades up 8px the first time it comes into view (landing-page.jsx marks it with
+   data-shown), 40ms after the one before it in the same row. Only once JS has marked the page
+   (.lp-js), so without JS, or with reduced motion, everything is simply there. */
 .lp-progress {
   display: none;
   transform-origin: left;
 }
 
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Panels and cards rise in, a step later for each column (--i). */
-    .lp-reveal {
-      animation: lp-rise linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--i, 0) * 5%) entry calc(35% + var(--i, 0) * 5%);
-    }
-    /* Item cards are dealt: they flip up from the table. */
-    .lp-deal {
-      animation: lp-deal linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--i, 0) * 6%) entry calc(40% + var(--i, 0) * 6%);
-    }
-    /* Section titles type in, a pixel block at a time; the kicker slides in before them. */
-    .lp-head .lp-type {
-      animation: lp-type steps(14, end) both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 18%;
-    }
-    .lp-head .lp-eyebrow {
-      animation: lp-slide linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
-    /* The hero copy drifts up and fades as the hero leaves. */
-    .lp-hero-copy {
-      animation: lp-leave linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 80%;
-    }
-    /* A gold progress line under the header. */
-    .lp-progress {
-      display: block;
-      animation: lp-grow linear both;
-      animation-timeline: scroll(root);
-    }
+@media (prefers-reduced-motion: no-preference) {
+  .lp-js .lp-reveal {
+    transition:
+      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      translate 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(min(var(--i, 0), 9) * 40ms);
   }
-}
-
-@keyframes lp-rise {
-  from {
-    opacity: 0.25;
-    translate: 0 48px;
-    scale: 0.96;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    scale: 1;
-  }
-}
-
-@keyframes lp-deal {
-  from {
-    opacity: 0.2;
-    transform: perspective(900px) translateY(70px) rotateX(28deg) rotateZ(-3deg);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(900px);
-  }
-}
-
-@keyframes lp-type {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 -2% 0 0);
-  }
-}
-
-@keyframes lp-slide {
-  from {
+  .lp-js .lp-reveal:not([data-shown]) {
     opacity: 0;
-    translate: -24px 0;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+    translate: 0 8px;
   }
 }
 
-@keyframes lp-leave {
-  to {
-    opacity: 0.15;
-    translate: 0 -80px;
+/* A gold line under the header shows how far down the page you are. */
+@supports (animation-timeline: scroll()) {
+  .lp-progress {
+    display: block;
+    animation: lp-grow linear both;
+    animation-timeline: scroll(root);
   }
 }
 

@@ -1,5 +1,4 @@
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
-import StepIcon from '../../ui/step-icon/step-icon.jsx'
 import SectionHead, { WRAP } from '../section-head/section-head.jsx'
 
 // Each step's text is landing.how.<icon>.title and landing.how.<icon>.body. They read as a quest
@@ -14,23 +13,19 @@ export default function HowItWorks() {
   const t = useT()
   return (
     <section id="how" aria-labelledby="how-title" className="scroll-mt-16 py-20 sm:py-28">
-      <div className={WRAP}>
-        <SectionHead id="how-title" kicker={t('landing.how.kicker')} title={t('landing.how.title')} body={t('landing.how.body')} />
-        <ol aria-label={t('landing.how.list')} className="relative mt-12 grid gap-6 sm:mt-14 md:grid-cols-3 md:gap-8">
-          <span
-            aria-hidden="true"
-            className="absolute top-[42px] right-[16%] left-[16%] hidden h-1 bg-[repeating-linear-gradient(90deg,var(--lp-line-hi)_0_8px,transparent_8px_14px)] md:block"
-          />
+      <div className={`${WRAP} grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16`}>
+        <SectionHead id="how-title" title={t('landing.how.title')} body={t('landing.how.body')} className="lg:sticky lg:top-28 lg:self-start" />
+        {/* The steps in their real order: each one opens the next. */}
+        <ol aria-label={t('landing.how.list')} className="border-t border-white/8">
           {STEPS.map((step, index) => (
-            <li key={step.icon} className="lp-frame lp-reveal relative p-6" style={{ '--step': step.color, '--i': index }}>
-              <div className="flex items-center justify-between">
-                <span className="lp-inset grid size-[52px] place-items-center text-(--step)">
-                  <StepIcon kind={step.icon} className="h-7 w-auto" />
-                </span>
-                <span className="font-mono text-xs uppercase tracking-[0.08em] text-(--step)">{t('landing.how.step', { n: index + 1 })}</span>
+            <li key={step.icon} className="lp-reveal grid grid-cols-[3.5rem_1fr] gap-x-4 border-b border-white/8 py-7 sm:grid-cols-[4.5rem_1fr]" style={{ '--i': index }}>
+              <span aria-hidden="true" className="font-pixel text-4xl leading-none sm:text-5xl" style={{ color: step.color }}>
+                {index + 1}
+              </span>
+              <div>
+                <h3 className="font-pixel text-2xl leading-tight">{t(`landing.how.${step.icon}.title`)}</h3>
+                <p className="mt-2 max-w-[52ch] leading-relaxed text-(--lp-muted)">{t(`landing.how.${step.icon}.body`)}</p>
               </div>
-              <h3 className="mt-6 font-pixel text-2xl leading-tight">{t(`landing.how.${step.icon}.title`)}</h3>
-              <p className="mt-2.5 leading-relaxed text-(--lp-muted)">{t(`landing.how.${step.icon}.body`)}</p>
             </li>
           ))}
         </ol>

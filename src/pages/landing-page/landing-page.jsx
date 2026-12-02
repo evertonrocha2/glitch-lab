@@ -12,12 +12,17 @@ import Quests from '../../components/landing/quests/quests.jsx'
 import SiteFooter from '../../components/landing/site-footer/site-footer.jsx'
 import SiteHeader from '../../components/landing/site-header/site-header.jsx'
 import '../../components/landing/landing.css'
+import { useRef } from 'react'
+import { useRevealOnce } from '../../lib/reveal.js'
 
 // The public landing, "Ardósia": the hero and the CTA band sit over shaders; everything you
 // read (how it works, the FAQ) sits on calm panels.
 export default function LandingPage() {
+  const page = useRef(null)
+  // Panels fade up 8px the first time they come into view (landing.css, "Reveals").
+  useRevealOnce(page, '.lp-reveal', 'lp-js')
   return (
-    <div className="lp min-h-screen overflow-x-clip">
+    <div ref={page} className="lp min-h-screen overflow-x-clip">
       <SiteHeader />
       <main>
         <Hero />
