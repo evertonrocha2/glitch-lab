@@ -198,21 +198,28 @@
     box-shadow: 0 0 24px -6px rgb(169 195 221 / 0.35);
   }
   /* A button in the card's rarity color: dark slab, colored rim, fills in on hover. */
+  /* A solid pill in the mode's rarity color, with the same dark orb as the hero's gold button. */
   .lp-btn-rarity {
-    --bg: color-mix(in srgb, var(--rc) 10%, transparent);
-    --line: color-mix(in srgb, var(--rc) 45%, transparent);
-    --fg: var(--rc);
+    --bg: linear-gradient(180deg, color-mix(in srgb, var(--rc) 82%, white), var(--rc));
+    --line: color-mix(in srgb, var(--rc) 60%, white);
+    --fg: #12151b;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 0 0 0 transparent;
+    transition:
+      top 0.35s var(--glide),
+      box-shadow 0.25s,
+      filter 0.25s;
   }
   .lp-btn-rarity:hover {
-    --bg: var(--rc);
-    --fg: #12151b;
-    box-shadow: 0 0 26px -6px color-mix(in srgb, var(--rc) 70%, transparent);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      0 0 28px -6px color-mix(in srgb, var(--rc) 75%, transparent);
   }
-  .lp-btn-rarity > svg {
-    transition: translate 0.2s var(--lp-ease);
-  }
-  .lp-btn-rarity:hover > svg {
-    translate: 3px 0;
+  .lp-btn-rarity .lp-btn-orb {
+    background: #12151b;
+    color: var(--rc);
   }
   .lp-btn-lg {
     min-height: 58px;
@@ -957,8 +964,12 @@
   color: var(--lp-text);
   transition: color 0.25s;
 }
-.lp-mode-tab:hover {
-  background: rgb(255 255 255 / 0.03);
+.lp-mode-tab:not([aria-selected="true"]) {
+  border-color: rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.015);
+}
+.lp-mode-tab:not([aria-selected="true"]):hover {
+  background: rgb(255 255 255 / 0.04);
 }
 .lp-mode-tab[aria-selected="true"] {
   background: color-mix(in srgb, var(--rc) 7%, rgb(255 255 255 / 0.02));
@@ -1022,6 +1033,78 @@
   60% {
     scale: 1.12;
     opacity: 1;
+  }
+}
+
+/* A tag drawn like a game label: square, notched pixel corners (four 2px shadows, no radius), pixel
+   type, in its color (--el). lp-px-tag-sm for the small one on a grid tile. */
+.lp-px-tag {
+  --edge: color-mix(in srgb, var(--el, var(--lp-text)) 55%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px;
+  padding: 5px 7px 4px;
+  color: var(--el, var(--lp-text));
+  background: color-mix(in srgb, var(--el, var(--lp-text)) 15%, #0c0e12);
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    0 2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge),
+    inset 0 2px 0 rgb(255 255 255 / 0.08);
+  font: 400 12px/1 var(--font-pixel);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.lp-px-tag-sm {
+  gap: 4px;
+  padding: 3px 5px 2px;
+  font-size: 10px;
+}
+
+/* Grain: a fine noise over a few sections so the flat darks don't look like plastic. */
+.lp-grain {
+  position: relative;
+}
+.lp-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Scroll effects, tied to the scroll itself (no JS): the hero's copy drifts up and dims as you leave
+   it, and each step of "how it works" lights up as it reaches the middle of the screen. Where the
+   browser can't do it, or with reduced motion, everything just stands there, fully visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-scroll-out {
+      animation: lp-scroll-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 90%;
+    }
+    .lp-scroll-lit {
+      animation: lp-scroll-lit linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+@keyframes lp-scroll-out {
+  to {
+    opacity: 0.15;
+    translate: 0 -70px;
+  }
+}
+@keyframes lp-scroll-lit {
+  from {
+    opacity: 0.25;
+    filter: saturate(0);
   }
 }
 

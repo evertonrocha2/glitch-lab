@@ -61,11 +61,11 @@ export default function Modes() {
   }
 
   return (
-    <section ref={box} id="modes" aria-labelledby="modes-title" className="relative scroll-mt-16 py-20 sm:py-28">
+    <section ref={box} id="modes" aria-labelledby="modes-title" className="lp-grain relative scroll-mt-16 py-20 sm:py-28">
       <div className={WRAP}>
         <SectionHead id="modes-title" title={t('landing.v2.modes.title')} body={t('landing.v2.modes.body')} />
         <div className="mt-12 grid gap-6 sm:mt-14 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8">
-          <div role="tablist" aria-label={t('landing.v2.modes.list')} aria-orientation="vertical" onKeyDown={onKeyDown} className="grid content-start gap-2">
+          <div role="tablist" aria-label={t('landing.v2.modes.list')} aria-orientation="vertical" onKeyDown={onKeyDown} className="grid auto-rows-fr gap-2">
             {modes.map((m, i) => {
               const on = i === picked
               return (
@@ -99,9 +99,9 @@ export default function Modes() {
             role="tabpanel"
             aria-labelledby={`mode-tab-${mode.id}`}
             data-rarity={mode.rarity}
-            className="lp-item lp-mode-panel"
+            className="lp-item lp-mode-panel flex flex-col justify-center"
           >
-            <div key={mode.id} className="lp-mode-swap grid gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-8">
+            <div key={mode.id} className="lp-mode-swap grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 sm:p-8">
               <div aria-hidden="true" className="lp-mode-art grid size-32 place-items-center sm:size-40">
                 {mode.art('size-24 sm:size-28')}
               </div>
@@ -119,7 +119,9 @@ export default function Modes() {
                 </ul>
                 <Link to={mode.to} className="lp-btn lp-btn-rarity mt-7">
                   {t(key('cta'))}
-                  <PixelGlyph name="arrow" className="h-3 w-3.5" />
+                  <span aria-hidden="true" className="lp-btn-orb">
+                    <PixelGlyph name="arrow" className="size-3.5" />
+                  </span>
                 </Link>
               </div>
             </div>

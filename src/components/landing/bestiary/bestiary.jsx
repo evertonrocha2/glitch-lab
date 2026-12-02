@@ -16,6 +16,7 @@ const MONSTERS = ENEMY_SPRITES.map((sprite) => {
 const MAX = { hp: Math.max(...MONSTERS.map((m) => m.hp)), attack: Math.max(...MONSTERS.map((m) => m.attack)), speed: Math.max(...MONSTERS.map((m) => m.speed)) }
 
 const ELEMENT_COLOR = { physical: '#c9ccd4', poison: '#6fe39a', fire: '#ff7a3d', ice: '#7fd0ff', lightning: '#f2e14e' }
+const ELEMENT_GLYPH = { physical: 'physical', poison: 'poison', fire: 'fire', ice: 'ice', lightning: 'bolt' }
 
 // How long the viewer's actions last, in seconds.
 const ACT = { hurt: 0.45, attack: 0.6, death: 0.9 }
@@ -172,9 +173,12 @@ export default function Bestiary() {
               </h3>
               <span className="flex gap-1.5">
                 {monster.boss ? (
-                  <span className="bg-(--lp-legendary) px-[7px] pt-[5px] pb-1 font-pixel text-xs leading-none text-[#2a1606]">{t('landing.v3.bestiary.boss')}</span>
+                  <span className="lp-px-tag" style={{ '--el': 'var(--lp-legendary)' }}>
+                    {t('landing.v3.bestiary.boss')}
+                  </span>
                 ) : null}
-                <span className="border border-white/10 bg-(--lp-inset) px-[7px] pt-[4px] pb-[3px] text-xs leading-none text-(--el) font-medium rounded-lg">
+                <span className="lp-px-tag">
+                  <PixelGlyph name={ELEMENT_GLYPH[monster.element]} className="h-2.5 w-auto" />
                   {t(`landing.v3.element.${monster.element}`)}
                 </span>
               </span>
@@ -239,7 +243,7 @@ export default function Bestiary() {
                   style={{ '--el': ELEMENT_COLOR[m.element] }}
                 >
                   {m.boss ? (
-                    <span className="absolute top-2 right-2 rounded-sm bg-(--lp-legendary) px-1.5 py-0.5 text-[10px] leading-none font-semibold text-[#2a1606]">
+                    <span className="lp-px-tag lp-px-tag-sm absolute top-2.5 right-2.5" style={{ '--el': 'var(--lp-legendary)' }}>
                       {t('landing.v3.bestiary.boss')}
                     </span>
                   ) : null}
