@@ -1,5 +1,5 @@
 import { FIX_STEP, INTERROGATION_STEPS } from '../../../shared/interrogation.js'
-import { isQuestion } from '../../../shared/question.js'
+import { hasErrorText, isQuestion } from '../../../shared/question.js'
 import { languageRule } from '../../core/locale.js'
 import { createBoundary, fenceData, guardRules } from '../../infra/ai/guard/fence.js'
 
@@ -90,7 +90,7 @@ TEACHER NOTES (secret: use them to grade, never quote them${beforeFix ? ', and n
 ${data('teacher_notes', `Summary: ${analysis.explicacao ?? '(none)'}\nExplanation: ${analysis.causa ?? '(none)'}`)}`
     : `THE CASE
 ERROR:
-${data('error', clip(kase.error, 2000))}
+${data('error', hasErrorText(kase) ? clip(kase.error, 2000) : `(no error message: the student described the bug as "${clip(kase.title, 100)}")`)}
 
 WHAT THE STUDENT WAS TRYING TO DO:
 ${data('context', kase.context || '(not given)')}

@@ -23,7 +23,7 @@ export default function CaseDrawer({ item, onClose, onTrain, training, notes = [
   const labels = useLabels()
   const { timeAgo } = useFormat()
   const panel = useRef(null)
-  const { type, message } = caseHeading(item)
+  const { type, message, described } = caseHeading(item)
   // A question card (from a doubt chat): the question and a recap of the chat instead of an error.
   const question = isQuestion(item)
   const status = STATUS[item.status]
@@ -79,8 +79,9 @@ export default function CaseDrawer({ item, onClose, onTrain, training, notes = [
         <div className="p-6 sm:p-8">
           <h2 id="case-title">
             <span className="block wrap-break-word font-pixel text-3xl font-bold text-ink">{type}</span>
-            {/* A question card's heading is its title: the question itself follows in full. */}
-            {!question && (
+            {/* A question card's heading is its title: the question itself follows in full. So does a
+                bug described in the chat: what the student was doing shows right below. */}
+            {!question && !described && (
               <>
                 <span className="sr-only">:</span> <span className="mt-2 block wrap-break-word font-mono text-sm leading-relaxed text-ink/80">{message}</span>
               </>

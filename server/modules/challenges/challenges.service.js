@@ -1,6 +1,6 @@
 import { conceptLabel } from '../../../shared/concepts.js'
 import { LIMITS } from '../../../shared/limits.js'
-import { isQuestion } from '../../../shared/question.js'
+import { caseText, hasErrorText, isQuestion } from '../../../shared/question.js'
 import { AppError, badRequest, conflict, notFound } from '../../core/errors.js'
 import { withAi } from '../../infra/ai/failure.js'
 import { createBoundary, findLeak, guardText, screenInput, secretLines } from '../../infra/ai/guard/index.js'
@@ -22,10 +22,10 @@ function parseVerdict(data) {
   return { passed: data.passed, feedback: data.feedback }
 }
 
-// A doubt not tied to one language still needs code to train on: JavaScript, the one most
-// students meet first.
+// A doubt not tied to one language (or a bug whose language the AI couldn't tell) still needs code to
+// train on: JavaScript, the one most students meet first.
 const QUESTION_FALLBACK_LANGUAGE = 'javascript'
-const challengeLanguage = (kase) => (isQuestion(kase) && (!kase.language || kase.language === 'unknown') ? QUESTION_FALLBACK_LANGUAGE : kase.language)
+const challengeLanguage = (kase) => (!kase.language || kase.language === 'unknown' ? QUESTION_FALLBACK_LANGUAGE : kase.language)
 
 // What a question case trains: its topic, the doubt as asked and the card's summary.
 const questionOf = (kase) =>
@@ -48,7 +48,7 @@ export async function startChallenge({ store, ai }, user, body, locale) {
   const parsed = await withAi(async () => {
     const answer = await ai.generateJson({
       system: challengeSystem(locale, { boundary }),
-      prompt: buildChallengePrompt({ conceptName: conceptLabel(kase.concept), language, error: kase.error, why: kase.analysis.causa, question: questionOf(kase) }, locale, boundary),
+      prompt: buildChallengePrompt({ conceptName: conceptLabel(kase.concept), language, error: caseText(kase), described: !isQuestion(kase) && !hasErrorText(kase), why: kase.analysis.causa, question: questionOf(kase) }, locale, boundary),
       schema: CHALLENGE_SCHEMA,
     })
     return parseChallenge(answer)

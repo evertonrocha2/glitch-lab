@@ -14,7 +14,7 @@ export default function CaseBlock({ item }) {
   if (!item) {
     return <p className="border-2 border-dashed border-line px-3 py-2.5 text-sm text-muted">{t('notes.case.gone')}</p>
   }
-  const { type, message } = caseHeading(item)
+  const { type, message, described } = caseHeading(item)
   const question = isQuestion(item)
   return (
     <div className="flex overflow-hidden border-2 border-ink bg-white shadow-pixel-muted">
@@ -29,7 +29,7 @@ export default function CaseBlock({ item }) {
           </span>
         </p>
         <p className="mt-1.5 truncate font-pixel text-lg font-bold leading-tight text-ink">{type}</p>
-        <p className={`truncate text-xs text-ink/75 ${question ? '' : 'font-mono'}`}>{message}</p>
+        <p className={`truncate text-xs text-ink/75 ${question || described ? '' : 'font-mono'}`}>{message}</p>
       </div>
       <Link
         to={`/board?case=${encodeURIComponent(item.id)}`}

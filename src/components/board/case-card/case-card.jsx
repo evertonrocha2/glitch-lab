@@ -26,13 +26,13 @@ export function ProgressBlocks({ passed }) {
 export default function CaseCard({ item, onOpen, roomForMenu = false }) {
   const t = useT()
   const { since } = useFormat()
-  const { type, message } = caseHeading(item)
+  const { type, message, described } = caseHeading(item)
   const concept = useLabels().concept(item.concept)
   // A question card (from a doubt chat) says so, names its topic and reads as text, not as an error.
   const question = isQuestion(item)
   const label = question
     ? t('question.cardLabel', { title: type, topic: item.topic, concept, passed: item.passedCount, total: CHALLENGES_TO_SOLVE })
-    : t('board.card.label', { error: firstLine(item.error), concept, language: item.language, passed: item.passedCount, total: CHALLENGES_TO_SOLVE })
+    : t('board.card.label', { error: described ? type : firstLine(item.error), concept, language: item.language, passed: item.passedCount, total: CHALLENGES_TO_SOLVE })
 
   return (
     <button
@@ -49,7 +49,7 @@ export default function CaseCard({ item, onOpen, roomForMenu = false }) {
           {!(question && item.language === 'unknown') && <span className="border border-line px-1.5 py-0.5 font-mono text-xs text-muted">{item.language}</span>}
         </span>
         <span className="mt-2.5 block wrap-break-word font-pixel text-lg font-bold leading-tight text-ink">{type}</span>
-        <span className={`mt-1 line-clamp-2 block wrap-break-word text-sm leading-snug text-ink/75 ${question ? '' : 'font-mono'}`}>{message}</span>
+        <span className={`mt-1 line-clamp-2 block wrap-break-word text-sm leading-snug text-ink/75 ${question || described ? '' : 'font-mono'}`}>{message}</span>
         <span className="mt-3 flex items-center justify-between gap-2 border-t-2 border-dashed border-line pt-2.5 text-xs text-muted">
           <span className="flex items-center gap-2">
             <ProgressBlocks passed={item.passedCount} />

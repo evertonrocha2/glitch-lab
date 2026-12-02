@@ -160,3 +160,10 @@ it('keeps accented letters in file names without their accents', () => {
   expect(slug('Ordenação com cartas.')).toBe('ordenacao-com-cartas')
   expect(slug('Revisão: laços & repetição')).toBe('revisao-lacos-repeticao')
 })
+
+it('writes a bug described with no error text under its title', () => {
+  const item = { id: 'd1', kind: 'error', error: '', title: 'Loop skips the last item', context: 'sum the prices', code: '', files: [], concept: 'off-by-one', language: 'python', status: 'new', passedCount: 0, createdAt: '2026-10-22T10:00:00Z', analysis: { explicacao: 'a', causa: 'b', correcao: 'c', exercicio: { enunciado: 'd', resposta: 'e' } } }
+  const md = boardToMarkdown({ cases: [item], notes: [], progress: null, email: 'ada@example.com', date: '2026-10-22' })
+  expect(md).toContain('## New (1)\n\n### Loop skips the last item')
+  expect(md).toContain('sum the prices')
+})

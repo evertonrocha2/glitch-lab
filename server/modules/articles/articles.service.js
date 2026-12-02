@@ -2,7 +2,7 @@ import { cleanQuery, COMMUNITY_LIMITS, excerpt, parseTags, SORT_IDS, tagProblem 
 import { conceptLabel } from '../../../shared/concepts.js'
 import { scanError } from '../../../shared/errorScan.js'
 import { handleProblem, normalizeHandle } from '../../../shared/profile.js'
-import { isQuestion } from '../../../shared/question.js'
+import { hasErrorText, isQuestion } from '../../../shared/question.js'
 import { serverDay } from '../../core/days.js'
 import { badRequest, forbidden, notFound, tooMany, valueOrThrow } from '../../core/errors.js'
 import { spendUsage } from '../../core/usage.js'
@@ -64,7 +64,9 @@ async function linkedCase(store, article) {
   if (!found) return null
   // A question card names its topic where an error names its type.
   if (isQuestion(found)) return { kind: 'question', errorType: found.topic, concept: conceptLabel(found.concept), language: found.language }
-  return { errorType: scanError(found.error).type ?? 'Error', concept: conceptLabel(found.concept), language: found.language }
+  // A bug described in the investigation chat has no error to name: its bug type stands in.
+  const errorType = hasErrorText(found) ? (scanError(found.error).type ?? 'Error') : conceptLabel(found.concept)
+  return { errorType, concept: conceptLabel(found.concept), language: found.language }
 }
 
 export function articleSummary(article, people) {

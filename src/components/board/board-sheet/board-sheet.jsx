@@ -75,7 +75,7 @@ function Summary({ cases }) {
 function SheetCard({ item }) {
   const t = useT()
   const labels = useLabels()
-  const { type, message } = caseHeading(item)
+  const { type, message, described } = caseHeading(item)
   const question = isQuestion(item)
   const passed = Math.min(item.passedCount, 2)
   const clues = item.analysis?.pistas ?? []
@@ -97,7 +97,7 @@ function SheetCard({ item }) {
           </span>
         </div>
         <p className="mt-2 font-pixel text-xl leading-tight font-bold wrap-break-word text-ink">{type}</p>
-        {message && <p className={`mt-1 line-clamp-2 text-sm leading-snug wrap-break-word text-ink/75 ${question ? '' : 'font-mono'}`}>{message}</p>}
+        {message && <p className={`mt-1 line-clamp-2 text-sm leading-snug wrap-break-word text-ink/75 ${question || described ? '' : 'font-mono'}`}>{message}</p>}
         {item.analysis?.causa && (
           <div className="mt-3 border-t-2 border-dashed border-line pt-2.5">
             <p className="font-label text-[10px] text-primary">{question ? t('question.sheet.howItWorks') : t('board.sheet.whyItBroke')}</p>

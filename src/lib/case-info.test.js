@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { makeCase } from '../test/fixtures.js'
-import { splitError, timeAgo, weakSpot } from './case-info.js'
+import { caseHeading, splitError, timeAgo, weakSpot } from './case-info.js'
 
 it('splits the error type from its message', () => {
   expect(splitError("TypeError: Cannot read properties of undefined (reading 'length')\n    at cart.js:2")).toEqual({
@@ -32,4 +32,11 @@ it('finds the bug type you hit most among unsolved cases', () => {
   ]
   expect(weakSpot(cases)).toEqual({ concept: 'undefined-access', count: 2 })
   expect(weakSpot([makeCase({ status: 'solved' })])).toBeNull()
+})
+
+it('heads a bug described in the investigation chat (no error text) with its title and what the student was doing', () => {
+  const item = makeCase({ error: '', title: 'Loop skips the last item', context: 'sum the prices in a list' })
+  expect(caseHeading(item)).toEqual({ type: 'Loop skips the last item', message: 'sum the prices in a list', described: true })
+  expect(caseHeading(makeCase({ error: '  ', title: '', context: '' }))).toEqual({ type: 'Error', message: '', described: true })
+  expect(caseHeading(makeCase({ error: 'TypeError: x' }))).toEqual({ type: 'TypeError', message: 'x' })
 })
