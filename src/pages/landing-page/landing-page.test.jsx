@@ -70,13 +70,11 @@ describe.each([
   })
 })
 
-it('shows the modes as tabs, the picked one in full, with ENEM only in Portuguese', async () => {
+it('shows the modes as tabs, the picked one in full, with no ENEM (switched off) in any language', async () => {
   const { unmount } = renderAt('/', { locale: 'pt-BR' })
   const tabs = () => within(screen.getByRole('tablist', { name: /modos do studyquest|studyquest modes/i }))
-  expect(tabs().getAllByRole('tab').map((tab) => tab.querySelector('.font-pixel').textContent)).toEqual(['Diários', 'Duelos 1v1', 'ENEM', 'Glitch World'])
-  await userEvent.click(tabs().getByRole('tab', { name: /ENEM/ }))
-  expect(tabs().getByRole('tab', { name: /ENEM/ })).toHaveAttribute('aria-selected', 'true')
-  expect(within(screen.getByRole('tabpanel')).getByRole('link', { name: /Abrir as questões/ })).toHaveAttribute('href', '/exams/enem')
+  expect(tabs().getAllByRole('tab').map((tab) => tab.querySelector('.font-pixel').textContent)).toEqual(['Diários', 'Duelos 1v1', 'Glitch World'])
+  expect(document.body).not.toHaveTextContent('ENEM')
   unmount()
 
   renderAt('/')
