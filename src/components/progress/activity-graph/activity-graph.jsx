@@ -31,6 +31,8 @@ function monthLabels(start, format) {
     if (month !== last && week < WEEKS - 2) labels.push({ week, month })
     last = month
   }
+  // The year starts mid month: a first label with no room before the next one would print over it.
+  if (labels.length > 1 && labels[1].week - labels[0].week < 3) labels.shift()
   return labels
 }
 
@@ -76,6 +78,7 @@ export default function ActivityGraph({ activity, today, title: titleProp, class
   const title = titleProp ?? t('app.activity.title')
   const longDate = (day) => format.day(day)
   const scroller = useRef(null)
+  const card = useRef(null)
   const [hover, setHover] = useState(null)
   const lastDay = today ?? calendarDay(activity.start, activity.days.length - 1)
 
@@ -100,9 +103,13 @@ export default function ActivityGraph({ activity, today, title: titleProp, class
     if (index === undefined) return setHover(null)
     // Still on the same square: nothing to redraw.
     if (hover?.index === Number(index)) return
+    // Placed on the card, outside the scrolling strip, so it never makes the strip scroll; near an edge
+    // it opens toward the middle instead of hanging off the card.
     const box = event.target.getBoundingClientRect()
-    const frame = scroller.current.getBoundingClientRect()
-    setHover({ index: Number(index), x: box.left - frame.left + scroller.current.scrollLeft + CELL / 2, y: box.top - frame.top })
+    const frame = card.current.getBoundingClientRect()
+    const x = box.left - frame.left + box.width / 2
+    const side = x > frame.width * 0.7 ? 'right' : x < frame.width * 0.3 ? 'left' : 'center'
+    setHover({ index: Number(index), x, y: box.top - frame.top, side })
   }
 
   // Hundreds of dates to name: worked out again only when the data or the language change.
@@ -121,7 +128,7 @@ export default function ActivityGraph({ activity, today, title: titleProp, class
         </p>
       </div>
 
-      <div className="mt-5 border-2 border-ink bg-white p-4 shadow-pixel">
+      <div ref={card} className="relative mt-5 border-2 border-ink bg-white p-4 shadow-pixel">
         <div ref={scroller} className="relative overflow-x-auto pb-1">
           {/* Fills the card on wide screens, up to 1.75x its size (centered past that, so the squares
               and labels don't balloon on a wide monitor); on a phone it keeps a readable size and scrolls. */}
@@ -156,21 +163,23 @@ export default function ActivityGraph({ activity, today, title: titleProp, class
                 width={CELL}
                 height={CELL}
                 fill={LEVEL_FILL[activityLevel(activity.days[hover.index])]}
-                stroke="var(--color-gold)"
+                stroke="var(--color-focus)"
                 strokeWidth={1.5}
               />
             )}
           </svg>
-          {hover && (
-            <p
-              role="status"
-              className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full border-2 border-void bg-raised px-2 py-1 text-xs whitespace-nowrap text-ink shadow-pixel-ink"
-              style={{ left: hover.x, top: hover.y - 6 }}
-            >
-              {describe(activity.days[hover.index], calendarDay(activity.start, hover.index))}
-            </p>
-          )}
         </div>
+        {hover && (
+          <p
+            role="status"
+            className={`pointer-events-none absolute z-10 -translate-y-full rounded-md border border-white/12 bg-raised px-2.5 py-1.5 text-xs whitespace-nowrap text-ink shadow-[0_8px_24px_rgb(0_0_0/0.45)] ${
+              hover.side === 'right' ? '-translate-x-full' : hover.side === 'center' ? '-translate-x-1/2' : ''
+            }`}
+            style={{ left: hover.side === 'right' ? hover.x + 8 : hover.side === 'left' ? hover.x - 8 : hover.x, top: hover.y - 6 }}
+          >
+            {describe(activity.days[hover.index], calendarDay(activity.start, hover.index))}
+          </p>
+        )}
 
         <div aria-hidden="true" className="mt-3 flex items-center justify-end gap-1.5 font-label text-[10px] text-muted">
           {t('app.activity.less')}
