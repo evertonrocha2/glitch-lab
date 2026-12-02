@@ -414,6 +414,8 @@ export function createLocalStore({ file }) {
     },
 
     async addUsage(key, day) {
+      // Supabase keeps the day in a date column: refuse anything else here too, so tests catch it.
+      if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error(`usage day must be YYYY-MM-DD, got ${day}`)
       const data = await load()
       const slot = `${key}:${day}`
       const calls = (data.usage[slot] = (data.usage[slot] ?? 0) + 1)

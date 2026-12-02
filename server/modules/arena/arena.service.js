@@ -69,7 +69,10 @@ export async function answerQuestion(store, user, body, locale) {
   if (typeof data.e !== 'number' || data.e < Date.now()) throw conflict(EXPIRED)
   const answer = await answerOf(store, data.k, data.r)
   if (!answer) throw notFound(EXPIRED)
-  if (!(await spendUsage(store, `arena-token:${data.n}`, 'once', 1))) throw conflict(ANSWERED)
+  // Once per token, counted on the day the token expires: a real date (the usage table's day is a
+  // Postgres date) and the same one whenever the answer comes in.
+  const tokenDay = new Date(data.e).toISOString().slice(0, 10)
+  if (!(await spendUsage(store, `arena-token:${data.n}`, tokenDay, 1))) throw conflict(ANSWERED)
   const correct = body.choice === answer
   const today = await store.recordArenaAnswer(user.id, dayOf(body.day), correct)
   const xp = correct && today.right <= ARENA_RIGHT_PER_DAY ? ARENA_XP.right : 0
