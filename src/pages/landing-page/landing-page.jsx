@@ -6,6 +6,7 @@ import Faq from '../../components/landing/faq/faq.jsx'
 import Features from '../../components/landing/features/features.jsx'
 import Hero from '../../components/landing/hero/hero.jsx'
 import HowItWorks from '../../components/landing/how-it-works/how-it-works.jsx'
+import TryIt from '../../components/landing/try-it/try-it.jsx'
 import Marquee from '../../components/landing/marquee/marquee.jsx'
 import Modes from '../../components/landing/modes/modes.jsx'
 import Quests from '../../components/landing/quests/quests.jsx'
@@ -27,6 +28,7 @@ export default function LandingPage() {
       <main>
         <Hero />
         <Marquee />
+        <TryIt />
         <Modes />
         <HowItWorks />
         <Bestiary />

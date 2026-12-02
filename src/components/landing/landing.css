@@ -214,6 +214,18 @@
   .lp-btn-rarity:hover > svg {
     translate: 3px 0;
   }
+  .lp-btn-lg {
+    min-height: 58px;
+    padding: 0 30px;
+    font-size: 16px;
+  }
+  .lp-btn-lg:has(> .lp-btn-orb) {
+    padding-right: 8px;
+  }
+  .lp-btn-lg .lp-btn-orb {
+    width: 42px;
+    height: 42px;
+  }
   .lp-btn-sm {
     min-height: 40px;
     padding: 0 16px;
@@ -223,8 +235,8 @@
   /* Hero scrim: darker behind the copy, open behind the hero card, fading into the page below. */
   .lp-hero-scrim {
     background:
-      linear-gradient(90deg, rgb(16 19 25 / 0.42) 0%, rgb(16 19 25 / 0.2) 38%, rgb(16 19 25 / 0) 60%),
-      linear-gradient(180deg, transparent 0%, transparent 74%, #222833 100%);
+      radial-gradient(70% 60% at 30% 55%, rgb(14 17 23 / 0.45), transparent 75%),
+      linear-gradient(180deg, transparent 0%, transparent 62%, rgb(24 28 36 / 0.85) 100%);
   }
   .lp-cta-scrim {
     background:
@@ -803,6 +815,75 @@
     border-color: rgb(242 193 78 / 0.6);
     box-shadow: none;
   }
+}
+
+/* Display type: the hero's headline gets the room (lp-display); section titles one size down
+   (lp-display-2). Pixel type, tight leading. */
+.lp-display {
+  font-family: var(--font-pixel);
+  font-size: clamp(3.1rem, 7.8vw, 7.4rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  color: var(--lp-text);
+  text-wrap: balance;
+}
+.lp-display-2 {
+  font-family: var(--font-pixel);
+  font-size: clamp(2.2rem, 4.4vw, 3.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: var(--lp-text);
+  text-wrap: balance;
+}
+
+/* Stickers, used sparingly: the game's art cut out with a thin pale rim and a soft drop, tilted (--r)
+   and floating a little. Positioned by inline left/top/right/bottom. */
+.lp-sticker {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  pointer-events: none;
+  rotate: var(--r, 0deg);
+  filter: drop-shadow(1.5px 0 0 #fff4d8) drop-shadow(-1.5px 0 0 #fff4d8) drop-shadow(0 1.5px 0 #fff4d8) drop-shadow(0 -1.5px 0 #fff4d8)
+    drop-shadow(0 8px 10px rgb(0 0 0 / 0.4));
+}
+.lp-sticker-tag {
+  padding: 0.35em 0.7em 0.3em;
+  border-radius: 8px;
+  background: var(--lp-gold);
+  color: #2a1606;
+  font: 400 clamp(14px, 1.5vw, 20px) / 1 var(--font-pixel);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-sticker {
+    animation: lp-float 6s ease-in-out infinite;
+  }
+  .lp-sticker-late {
+    animation-delay: -3s;
+  }
+}
+@keyframes lp-float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+
+/* The ticker as gold tape across the page, tilted, overlapping the hero's bottom edge. */
+.lp-tape {
+  rotate: -1.6deg;
+  margin-inline: -3vw;
+  background: linear-gradient(180deg, #ffd97a, #f2c14e 60%, #e6ad40);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 14px 30px -14px rgb(0 0 0 / 0.7);
+}
+
+/* The header: a glass pill floating over the page. */
+.lp-nav-pill {
+  background: rgb(16 19 26 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(18px) saturate(1.3);
 }
 
 /* Reveals: a panel fades up 8px the first time it comes into view (landing-page.jsx marks it with

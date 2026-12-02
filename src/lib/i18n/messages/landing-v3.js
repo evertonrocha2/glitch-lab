@@ -1,7 +1,10 @@
-// The landing's playable parts: the battle in the hero, the hero creator and the bestiary.
+// The landing's playable parts: the battle (its own section, under the hero) and the bestiary.
 // Monster names here are the landing's own (the game names only its bosses).
 
 const en = {
+  'landing.v3.try.line1': 'Answer right.',
+  'landing.v3.try.line2': 'Hit hard.',
+  'landing.v3.try.body': 'This is how studying works here. Every question you get right is a blow on the monster in front of your hero. Try a few rounds.',
   'landing.v3.battle.label': 'Try it: answer to attack',
   'landing.v3.battle.scene': 'Your hero facing a {foe}',
   'landing.v3.battle.foeHp': '{foe} has {hp} of {max} hit points left',
@@ -60,6 +63,9 @@ const en = {
 }
 
 const ptBR = {
+  'landing.v3.try.line1': 'Acertou.',
+  'landing.v3.try.line2': 'Bateu.',
+  'landing.v3.try.body': 'É assim que se estuda aqui. Cada questão certa é um golpe no monstro na frente do seu herói. Joga umas rodadas.',
   'landing.v3.battle.label': 'Teste agora: responda pra atacar',
   'landing.v3.battle.scene': 'Seu herói contra um {foe}',
   'landing.v3.battle.foeHp': '{foe} tem {hp} de {max} pontos de vida',

@@ -19,7 +19,7 @@ export default function CtaBand() {
       <div className={`${WRAP} relative z-2`}>
         <h2
           id="cta-title"
-          className="font-pixel text-[clamp(2.25rem,5.6vw,4.5rem)] leading-[1.02] [text-shadow:0_0_40px_rgb(14_17_22/0.8),0_2px_0_rgb(14_17_22/0.7)]"
+          className="lp-display-2 [text-shadow:0_4px_30px_rgb(14_17_22/0.7)]"
         >
           {t('landing.v2.cta.line1')} <span className="text-(--lp-gold)">{t('landing.v2.cta.line2')}</span>
         </h2>
