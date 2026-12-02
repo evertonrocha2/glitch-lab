@@ -34,10 +34,11 @@ export async function getTrailPage(store, user) {
 }
 
 // Builds a new trail with the AI from the student's cases and notes. It becomes the active one.
-// Before the first case there is nothing to plan with: a starter trail (no AI) shows every mode.
+// Notes alone are enough to plan with. With neither there is nothing to read: a starter trail (no
+// AI) shows every mode.
 export async function buildTrail({ store, ai }, user, today, locale) {
   const data = await loadData(store, user.id)
-  if (!data.cases.length) {
+  if (!data.cases.length && !data.notes.length) {
     const created = await store.createTrail(user.id, { ...starterTrail(locale), done: [] })
     return trailPage({ ...data, trails: [created, ...data.trails] })
   }
@@ -54,7 +55,7 @@ export async function buildTrail({ store, ai }, user, today, locale) {
     })
     // A note that talked the model into reciting its prompt: no trail rather than a leaked one.
     if (findLeak(JSON.stringify(answer), { boundary })) throw new Error('AI trail leaked its instructions')
-    return parseTrail(answer, data.cases, locale)
+    return parseTrail(answer, data.cases, locale, data.notes)
   })
 
   const created = await store.createTrail(user.id, { ...parsed, done: [] })

@@ -4,9 +4,26 @@ import { ARENA_MISSION_COUNT, MISSION_XP } from '../../../shared/trails.js'
 import { clip, firstLines } from '../assistant/text.js'
 
 // Characters per field, and how many missions a trail keeps.
-export const TRAIL_LIMITS = { title: 80, summary: 300, missionTitle: 80, description: 240, minMissions: 3, maxMissions: 8, minMinutes: 5, maxMinutes: 60, minCount: 5, maxCount: 40 }
+export const TRAIL_LIMITS = {
+  title: 80,
+  summary: 300,
+  missionTitle: 80,
+  description: 240,
+  step: 180,
+  maxSteps: 4,
+  minMissions: 3,
+  maxMissions: 8,
+  minMinutes: 5,
+  maxMinutes: 60,
+  minCount: 5,
+  maxCount: 40,
+}
 const MAX_CASES = 20
-const MAX_NOTES = 8
+const MAX_NOTES = 12
+// Characters of one note the AI reads, and of all notes together. Enough to see what the student is
+// studying and where they are stuck, not only the title.
+const NOTE_CHARS = 700
+const NOTES_BUDGET = 6000
 
 const CONCEPT_IDS = new Set(CONCEPTS.map((concept) => concept.id))
 // The title a trail gets when the AI leaves it blank, in the reader's language.
@@ -21,11 +38,54 @@ function weakSpot(cases) {
   return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null
 }
 
-const noteExcerpt = (note) =>
-  note.blocks
-    .filter((block) => typeof block.text === 'string' && block.text.trim())
-    .map((block) => block.text.trim())
-    .join(' / ')
+// One block as a line that keeps its shape: headings with #, list items with -, tasks with [ ] or
+// [x] (an open task is something the student still has to learn), code as one short line.
+function blockLine(block) {
+  const value = typeof block.text === 'string' ? block.text.replace(/\s+/g, ' ').trim() : ''
+  if (!value) return ''
+  switch (block.type) {
+    case 'heading':
+      return `${'#'.repeat(block.level ?? 1)} ${value}`
+    case 'bullet':
+    case 'numbered':
+      return `- ${value}`
+    case 'todo':
+      return `[${block.done ? 'x' : ' '}] ${value}`
+    case 'code':
+      return `code${block.language ? ` (${block.language})` : ''}: ${clip(value, 160)}`
+    case 'quote':
+      return `> ${value}`
+    case 'callout':
+      return `! ${value}`
+    default:
+      return value
+  }
+}
+
+const noteExcerpt = (note, max = NOTE_CHARS) =>
+  clip(
+    note.blocks
+      .map(blockLine)
+      .filter(Boolean)
+      .join(' | '),
+    max,
+  )
+
+// The newest notes, each with as much text as fits the shared budget.
+function noteLines(notes) {
+  let left = NOTES_BUDGET
+  const lines = []
+  for (const note of notes.slice(0, MAX_NOTES)) {
+    if (left <= 80) break
+    const mentions = note.blocks.filter((block) => block.type === 'case').map((block) => block.caseId)
+    const about = mentions.length ? ` (mentions case ${mentions.slice(0, 3).join(', ')})` : ''
+    const tags = note.tags?.length ? ` [tags: ${note.tags.join(', ')}]` : ''
+    const body = noteExcerpt(note, Math.min(NOTE_CHARS, left)) || '(empty)'
+    left -= body.length
+    lines.push(`- note id ${note.id} | "${clip(note.title || 'Untitled', 80)}"${tags}${about}: ${body}`)
+  }
+  return lines
+}
 
 // What the AI gets to plan with: the student's cases, weak spot, notes and progress, trimmed.
 export function trailFacts({ cases, notes, progress }) {
@@ -45,14 +105,7 @@ export function trailFacts({ cases, notes, progress }) {
       ),
     '',
     `Notes (newest first, ${Math.min(notes.length, MAX_NOTES)} of ${notes.length}):`,
-    ...(notes.length
-      ? notes.slice(0, MAX_NOTES).map((note) => {
-          const mentions = note.blocks.filter((block) => block.type === 'case').map((block) => block.caseId)
-          const about = mentions.length ? ` (mentions case ${mentions.slice(0, 3).join(', ')})` : ''
-          const tags = note.tags?.length ? ` [tags: ${note.tags.join(', ')}]` : ''
-          return `- "${clip(note.title || 'Untitled', 80)}"${tags}${about}: ${clip(noteExcerpt(note), 160) || '(empty)'}`
-        })
-      : ['- none yet']),
+    ...(notes.length ? noteLines(notes) : ['- none yet']),
     '',
     `Progress: Level ${progress.level} (${progress.title}), ${progress.xp} XP, ${progress.streak}-day study streak, ${Math.floor(progress.totalSeconds / 60)} minutes studied in total.`,
   ]
@@ -60,12 +113,26 @@ export function trailFacts({ cases, notes, progress }) {
 }
 
 // Rebuilds one mission with only the fields its kind uses, or null when it can't be trusted.
-function cleanMission(raw, caseById) {
+function cleanMission(raw, caseById, noteById) {
   if (!raw || typeof raw !== 'object' || !(raw.kind in MISSION_XP)) return null
   const title = text(raw.title, TRAIL_LIMITS.missionTitle)
   const description = text(raw.description, TRAIL_LIMITS.description)
   if (!title || !description) return null
   const mission = { kind: raw.kind, title, description }
+
+  // The concrete steps that take the mission deeper (what to read, try, explain), when there are any.
+  const steps = Array.isArray(raw.steps)
+    ? raw.steps
+        .map((step) => text(step, TRAIL_LIMITS.step))
+        .filter(Boolean)
+        .slice(0, TRAIL_LIMITS.maxSteps)
+    : []
+  if (steps.length) mission.steps = steps
+  // The note the mission comes from: only one of the student's own, never a made up id.
+  if (typeof raw.noteId === 'string' && noteById.has(raw.noteId)) {
+    mission.noteId = raw.noteId
+    mission.noteTitle = clip(noteById.get(raw.noteId).title || '', 80)
+  }
 
   if (raw.kind === 'train' || raw.kind === 'note') {
     const kase = typeof raw.caseId === 'string' ? caseById.get(raw.caseId) : undefined
@@ -89,14 +156,15 @@ function cleanMission(raw, caseById) {
   return mission
 }
 
-// The AI's trail, checked field by field: known kinds, the student's own cases, real concepts,
-// minutes in range, text trimmed and capped. XP is set here, never by the AI. Throws (a 502) when
+// The AI's trail, checked field by field: known kinds, the student's own cases and notes, real
+// concepts, minutes in range, text trimmed and capped. XP is set here, never by the AI. Throws (a 502) when
 // fewer than three missions are left.
-export function parseTrail(data, cases, locale = 'en') {
+export function parseTrail(data, cases, locale = 'en', notes = []) {
   if (!data || typeof data !== 'object' || !Array.isArray(data.missions)) throw new Error('AI trail is missing missions')
   const caseById = new Map(cases.map((item) => [item.id, item]))
+  const noteById = new Map(notes.map((note) => [note.id, note]))
   const missions = data.missions
-    .map((raw) => cleanMission(raw, caseById))
+    .map((raw) => cleanMission(raw, caseById, noteById))
     .filter(Boolean)
     .slice(0, TRAIL_LIMITS.maxMissions)
     .map((mission, index) => ({ id: `m${index + 1}`, ...mission, xp: MISSION_XP[mission.kind] }))

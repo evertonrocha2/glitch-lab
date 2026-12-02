@@ -67,6 +67,56 @@ it('builds a starter trail before the first case, without the AI', async () => {
   expect(await store.countUsage('alice', today())).toBe(0)
 })
 
+it('builds a trail from my notes alone, reading what they say, with steps and the note it came from', async () => {
+  const note = await store.createNote('alice', {
+    title: 'Listas em Python',
+    blocks: [
+      { id: 'b1', type: 'heading', text: 'Cópia de listas' },
+      { id: 'b2', type: 'bullet', text: 'b = a não copia, aponta pra mesma lista' },
+      { id: 'b3', type: 'todo', text: 'entender deepcopy', done: false },
+      { id: 'b4', type: 'todo', text: 'fatiamento a[:]', done: true },
+      { id: 'b5', type: 'code', text: 'b = a\nb.append(1)', language: 'python' },
+    ],
+  })
+  fetch.mockResolvedValue(
+    geminiAnswer({
+      title: 'Cópia de listas a fundo',
+      summary: 'Sua nota mostra que deepcopy ainda está aberto.',
+      missions: [
+        {
+          kind: 'study',
+          title: 'Estude cópia rasa e profunda',
+          description: 'Sua tarefa de deepcopy está aberta.',
+          minutes: 20,
+          noteId: note.id,
+          steps: ['  Escreva um exemplo onde b = a muda as duas listas  ', '', 'Corrija com list.copy() e depois com deepcopy', 'x'.repeat(400), 'quinto', 'sexto'],
+        },
+        { kind: 'reflect', title: 'Explique por que b = a não copia', description: 'Com suas palavras.', noteId: 'made-up' },
+        { kind: 'arena', title: 'Acerte 10 na Arena', description: 'Pratique.', count: 10 },
+      ],
+    }),
+  )
+  const res = await buildTrail()
+  expect(res.status).toBe(201)
+  const prompt = sentPrompt()
+  expect(prompt).toContain(`note id ${note.id}`)
+  expect(prompt).toContain('# Cópia de listas')
+  expect(prompt).toContain('- b = a não copia, aponta pra mesma lista')
+  expect(prompt).toContain('[ ] entender deepcopy')
+  expect(prompt).toContain('[x] fatiamento a[:]')
+  expect(prompt).toContain('code (python): b = a b.append(1)')
+
+  const { trail } = await res.json()
+  const [study, reflect] = trail.missions
+  expect(study).toMatchObject({ noteId: note.id, noteTitle: 'Listas em Python' })
+  expect(study.steps).toHaveLength(4)
+  expect(study.steps[0]).toBe('Escreva um exemplo onde b = a muda as duas listas')
+  expect(study.steps[2].length).toBeLessThanOrEqual(180)
+  // A note id the AI made up is dropped, the mission stays.
+  expect(reflect.noteId).toBeUndefined()
+  expect(await store.countUsage('alice', today())).toBe(1)
+})
+
 it('builds a trail from my cases with fixed xp and saves it', async () => {
   const kase = await store.createCase('alice', CASE)
   fetch.mockResolvedValue(geminiAnswer(answerFor(kase.id)))
@@ -320,7 +370,7 @@ it('asks for the trail title, summary and missions in Portuguese for a pt-BR rea
   expect(res.status).toBe(201)
   expect(JSON.parse(fetch.mock.calls[0][1].body).systemInstruction.parts[0].text).toMatch(/Brazilian Portuguese/)
   expect(sentPrompt()).toMatch(/Brazilian Portuguese/)
-  expect(sentPrompt()).toMatch(/every mission title and description/)
+  expect(sentPrompt()).toMatch(/every mission title, description and step/)
   // A blank title from the AI falls back in the reader's language.
   expect((await res.json()).trail.title).toBe('Sua trilha de estudos')
 })
