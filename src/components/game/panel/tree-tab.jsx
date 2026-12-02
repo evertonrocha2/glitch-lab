@@ -174,6 +174,12 @@ function TalentsView({ view, actions, runner, text }) {
   const [selectedId, setSelectedId] = useState(null)
   const [focusedId, setFocusedId] = useState(null)
   const [expanded, setExpanded] = useState(false)
+  // The preview that opened the big tree is gone while it shows: closing puts the focus back on it.
+  const tab = useRef(null)
+  const closeBig = () => {
+    setExpanded(false)
+    requestAnimationFrame(() => tab.current?.querySelector('[data-tree-open]')?.focus())
+  }
 
   const queue = useMemo(() => settle(allocated, rawQueue, free, branch), [allocated, rawQueue, free, branch])
   const owned = useMemo(() => new Set(['root', ...allocated]), [allocated])
@@ -223,9 +229,23 @@ function TalentsView({ view, actions, runner, text }) {
     () => ({ zoomIn: t('game.tree.zoomIn'), zoomOut: t('game.tree.zoomOut'), recenter: t('game.tree.recenter'), hint: t('game.tree.dragHint') }),
     [t],
   )
-  const canvasIn = (tall) => (
+  // In the tab the tree is a preview: one click opens it big. Moving, zooming and picking on the canvas
+  // happen in the dialog (the node list below still picks for the keyboard).
+  const canvasIn = (big) => (
     <Frame tone="inset" className="p-1">
-      <TalentCanvas owned={owned} queued={queued} open={open} selected={focusedId ?? selectedId} labels={labels} sockets={socketed} onSelect={setSelectedId} controls={controls} tall={tall} />
+      <TalentCanvas
+        owned={owned}
+        queued={queued}
+        open={open}
+        selected={focusedId ?? selectedId}
+        labels={labels}
+        sockets={socketed}
+        onSelect={setSelectedId}
+        controls={controls}
+        tall={big}
+        onOpen={big ? undefined : () => setExpanded(true)}
+        openLabel={t('game.tree.expand')}
+      />
     </Frame>
   )
   const nodeList = (cardRef) => (
@@ -313,10 +333,7 @@ function TalentsView({ view, actions, runner, text }) {
         <small className="text-[10px] text-[#a89fd0]">{t('game.tree.hint')}</small>
       </div>
 
-      {expanded ? null : canvasIn(false)}
-      <span>
-        <ActionButton onClick={() => setExpanded(true)}>{t('game.tree.expand')}</ActionButton>
-      </span>
+      <div ref={tab}>{expanded ? null : canvasIn(false)}</div>
       {nodeList(inlineCard)}
 
       <ul className="m-0 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 text-[10px] text-[#a89fd0]">
@@ -359,7 +376,7 @@ function TalentsView({ view, actions, runner, text }) {
       </span>
 
       {expanded && (
-        <GameDialog titleId={titleId} title={t('game.tree.title')} closeLabel={t('game.tree.close')} onClose={() => setExpanded(false)}>
+        <GameDialog titleId={titleId} title={t('game.tree.title')} closeLabel={t('game.tree.close')} onClose={closeBig}>
           <p className="m-0 text-[11px]">{freeLine}</p>
           {canvasIn(true)}
           {nodeList(dialogCard)}

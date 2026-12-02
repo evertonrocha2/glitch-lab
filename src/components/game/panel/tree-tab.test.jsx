@@ -80,7 +80,17 @@ it('expands the tree in a dialog where nodes can be picked and confirmed, and Es
   await waitFor(() => expect(actions.allocateTalents).toHaveBeenCalledWith(['logica-c0', 'sintaxe-c0']))
   fireEvent.keyDown(dialog, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
-  expect(expand).toHaveFocus()
+  // The tree in the tab is back, and the focus with it.
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Expand tree' })).toHaveFocus())
+})
+
+it('opens the big tree with one click on the small one, with no separate button', () => {
+  ui()
+  const preview = screen.getByRole('button', { name: 'Expand tree' })
+  expect(preview.closest('div').querySelector('canvas[data-tree]')).not.toBeNull()
+  expect(screen.getAllByRole('button', { name: 'Expand tree' })).toHaveLength(1)
+  fireEvent.click(preview)
+  expect(screen.getByRole('dialog', { name: 'Talent tree' })).toBeInTheDocument()
 })
 
 it('queues a reachable node and confirms it with allocateTalents', async () => {
@@ -123,9 +133,10 @@ it('chains queued nodes and drops the ones that hang on a removed node', () => {
   expect(screen.queryByRole('button', { name: /^Confirm/ })).toBeNull()
 })
 
-it('selects a node by clicking the canvas', () => {
+it('selects a node by clicking the big canvas', () => {
   ui()
-  const canvas = document.querySelector('canvas[data-tree]')
+  fireEvent.click(screen.getByRole('button', { name: 'Expand tree' }))
+  const canvas = screen.getByRole('dialog', { name: 'Talent tree' }).querySelector('canvas[data-tree]')
   canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 380, height: 260, right: 380, bottom: 260, x: 0, y: 0 })
   // The canvas opens on the first ring around the root (jsdom has no size: the 760x520 default).
   const node = TALENTS.nodes.find((each) => each.id === 'recursao')
@@ -133,10 +144,11 @@ it('selects a node by clicking the canvas', () => {
   const sx = (node.x - view.cx) * view.scale + 380
   const sy = (node.y - view.cy) * view.scale + 260
   fireEvent.click(canvas, { clientX: sx / 2, clientY: sy / 2 })
-  expect(screen.getByRole('heading', { name: 'Recursion' })).toBeInTheDocument()
-  expect(screen.getByText('Skills have a 25% chance to cast again')).toBeInTheDocument()
-  expect(screen.getByText('Every skill costs double mana')).toBeInTheDocument()
-  expect(screen.getByText('Needs 40 correct answers in Algorithms questions (0 of 40)')).toBeInTheDocument()
+  const dialog = screen.getByRole('dialog', { name: 'Talent tree' })
+  expect(within(dialog).getByRole('heading', { name: 'Recursion' })).toBeInTheDocument()
+  expect(within(dialog).getByText('Skills have a 25% chance to cast again')).toBeInTheDocument()
+  expect(within(dialog).getByText('Every skill costs double mana')).toBeInTheDocument()
+  expect(within(dialog).getByText('Needs 40 correct answers in Algorithms questions (0 of 40)')).toBeInTheDocument()
 })
 
 it('shows the keystone tooltip in Portuguese with its stats', () => {

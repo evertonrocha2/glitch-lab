@@ -204,7 +204,9 @@ const CLICK_SLOP = 5
 // sockets ({ [node id]: support id }), onSelect(id), controls (the zoom buttons' labels), tall (the
 // bigger frame of the expanded dialog). The tree is bigger than the frame: drag to move it, the wheel,
 // a pinch or the buttons to zoom. The node picked from the list is brought into view.
-export default function TalentCanvas({ owned, queued, open, selected, labels, sockets, onSelect, controls = CONTROL_LABELS, tall = false }) {
+// onOpen: makes it a preview (the panel's small tree): the whole tree is one button that opens the big
+// one (openLabel names it), with no moving or zooming of its own.
+export default function TalentCanvas({ owned, queued, open, selected, labels, sockets, onSelect, controls = CONTROL_LABELS, tall = false, onOpen, openLabel }) {
   const ref = useRef(null)
   const reduced = useReducedMotion()
   const view = useRef(startView(760, 520))
@@ -390,7 +392,20 @@ export default function TalentCanvas({ owned, queued, open, selected, labels, so
         onClick={onClick}
         className="block size-full cursor-grab touch-none active:cursor-grabbing"
       />
-      <div className="absolute top-2 right-2 flex flex-col gap-1.5">
+      {onOpen ? (
+        <button type="button" data-tree-open="" aria-label={openLabel} onClick={onOpen} className="group absolute inset-0 cursor-zoom-in">
+          <span
+            aria-hidden="true"
+            className="absolute right-2 bottom-2 flex items-center gap-1.5 rounded-full border border-white/12 bg-[#120c22]/85 px-3 py-1.5 text-[11px] font-semibold text-[#e8eaee] backdrop-blur-sm transition-colors group-hover:bg-[#2a1f5a]"
+          >
+            <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+              <path d="M10 2h4v4M6 14H2v-4M14 2 9.5 6.5M2 14l4.5-4.5" />
+            </svg>
+            {openLabel}
+          </span>
+        </button>
+      ) : null}
+      <div className={`absolute top-2 right-2 flex flex-col gap-1.5 ${onOpen ? 'hidden' : ''}`}>
         <button type="button" aria-label={controls.zoomIn} className={zoomButton} onClick={() => (zoomAt(1.35, view.current.w / 2, view.current.h / 2), changed())}>
           +
         </button>
@@ -412,7 +427,7 @@ export default function TalentCanvas({ owned, queued, open, selected, labels, so
           </svg>
         </button>
       </div>
-      <p className="pointer-events-none absolute bottom-2 left-2 m-0 rounded-md bg-[#120c22]/80 px-2 py-1 text-[10px] text-[#a89fd0]">{controls.hint}</p>
+      {onOpen ? null : <p className="pointer-events-none absolute bottom-2 left-2 m-0 rounded-md bg-[#120c22]/80 px-2 py-1 text-[10px] text-[#a89fd0]">{controls.hint}</p>}
     </div>
   )
 }
