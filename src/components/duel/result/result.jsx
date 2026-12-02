@@ -25,6 +25,12 @@ export const ResultPanel = forwardRef(function ResultPanel({ duel, onRematch, on
   const won = duel.you !== null && result.winner === duel.you
   const seats = seatsInOrder(duel)
   const rematchFromThem = duel.rematchId && duel.you !== null
+  // A round's answer: a language, a fix with its line, or a bug type in duels saved before fixes.
+  const answerLabel = (round) => {
+    if (round.type === 'bug') return labels.concept(round.answer.id)
+    if (round.type === 'fix') return t('duel.fix.option', { line: round.answer.line, code: round.answer.name.trim() })
+    return round.answer.name
+  }
   return (
     <div className="space-y-6">
       <PixelCard tone={won ? 'primary' : 'muted'} className="relative overflow-visible p-5 sm:p-6">
@@ -92,7 +98,7 @@ export const ResultPanel = forwardRef(function ResultPanel({ duel, onRematch, on
                 <span className="text-muted">·</span>
                 <span className="text-muted">{t(`duel.typeShort.${round.type}`)}</span>
                 <span className="text-muted">·</span>
-                <span className="min-w-0 break-words text-ink">{round.type === 'bug' ? labels.concept(round.answer.id) : round.answer.name}</span>
+                <span className={`min-w-0 break-words text-ink ${round.type === 'fix' ? 'font-mono normal-case' : ''}`}>{answerLabel(round)}</span>
               </p>
               <ul className="mt-2 space-y-1">
                 {seats.map(({ player, index }) => (

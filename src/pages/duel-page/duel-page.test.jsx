@@ -278,18 +278,42 @@ it('gives up only on the second click', async () => {
   expect(await screen.findByRole('heading', { name: 'You left the duel' })).toBeInTheDocument()
 })
 
+const FIXES = [
+  { id: 'a', name: 'print(days[2])', line: 2 },
+  { id: 'b', name: 'print(days[1])', line: 2 },
+  { id: 'c', name: '    print(days[3])', line: 2 },
+  { id: 'd', name: 'days = ["mon", "tue"]', line: 1 },
+]
+const FIX_PROMPT = { code: 'days = ["mon", "tue", "wed"]\nprint(days[3])', symptom: 'Deveria imprimir "wed", mas quebra.', language: 'Python' }
+
 it('speaks Brazilian Portuguese', async () => {
-  vi.mocked(getDuel).mockResolvedValue(round({ type: 'bug', prompt: { code: 'x = [1]\nx[1]', symptom: 'IndexError', language: 'Python' }, options: [{ id: 'off-by-one', name: 'Off by one' }, ...OPTIONS.slice(1)] }))
+  vi.mocked(getDuel).mockResolvedValue(round({ type: 'fix', prompt: FIX_PROMPT, options: FIXES }))
   renderAt('/duel/d1', { user: 'alice', locale: 'pt-BR' })
-  expect(await screen.findByRole('heading', { name: 'Que tipo de bug é este?' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Qual correção faz funcionar?' })).toBeInTheDocument()
   expect(screen.getByText('Fique nesta aba: sair dela com uma rodada aberta faz você perder essa rodada.')).toBeInTheDocument()
   expect(screen.getByRole('heading', { level: 1, name: 'Duelo' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: /Erro de um a mais/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Linha 2: print\(days\[1\]\)/ })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Linha 1: days = \["mon", "tue"\]/ })).toBeInTheDocument()
   expect(screen.getByText(/O que acontece/)).toBeInTheDocument()
-  expect(screen.getByText('Rodada 1 de 5 · Bug')).toBeInTheDocument()
+  expect(screen.getByText('Rodada 1 de 5 · Correção')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Duelo' })).toHaveAttribute('href', '/duel')
   fireEvent.keyDown(window, { key: 'x' })
   expect(sendDuel).not.toHaveBeenCalled()
+})
+
+it('reveals a fix round with the line of the right fix, and names every fix in the breakdown', async () => {
+  const closed = { index: 0, type: 'fix', answer: FIXES[0], players: [{ ...RIGHT, choice: 'a' }, { ...WRONG, choice: 'b' }] }
+  vi.mocked(getDuel).mockResolvedValue(duel({ phase: 'reveal', scores: [179, 0], rounds: [closed], last: { ...closed, prompt: FIX_PROMPT, options: FIXES }, next: { index: 1, openAt: iso(2500) } }))
+  renderAt('/duel/d1', { user: 'alice' })
+  expect(await screen.findByRole('heading', { name: 'Round 1: the fix was on line 2' })).toBeInTheDocument()
+  expect(screen.getByText('Line 2: print(days[2])')).toBeInTheDocument()
+})
+
+it('still shows a "what kind of bug" round from a duel saved before fix rounds', async () => {
+  vi.mocked(getDuel).mockResolvedValue(round({ type: 'bug', prompt: { code: 'x = [1]\nx[1]', symptom: 'IndexError', language: 'Python' }, options: [{ id: 'off-by-one', name: 'Off by one' }, ...OPTIONS.slice(1)] }))
+  renderAt('/duel/d1', { user: 'alice' })
+  expect(await screen.findByRole('heading', { name: 'What kind of bug is this?' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /Off by one/ })).toBeInTheDocument()
 })
 
 it('polls every second when realtime is not configured', async () => {

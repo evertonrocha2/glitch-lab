@@ -103,7 +103,25 @@ function Code({ children, wrap = false }) {
   )
 }
 
-// What the round shows: an error, a snippet, or broken code with what it does wrong.
+// Broken code with its line numbers, so "line 3" in a fix reads at a glance.
+function NumberedCode({ code }) {
+  return (
+    <Code>
+      {code.split('\n').map((row, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: lines never move.
+        <span key={index} className="block">
+          <span aria-hidden="true" className="mr-3 inline-block w-4 text-right text-muted select-none">
+            {index + 1}
+          </span>
+          {row}
+        </span>
+      ))}
+    </Code>
+  )
+}
+
+// What the round shows: an error, a snippet, or broken code with what it does wrong ('fix', and
+// 'bug' in duels saved before it).
 export function Prompt({ type, prompt }) {
   const t = useT()
   if (type === 'error') return <Code wrap>{prompt.text}</Code>
@@ -111,7 +129,7 @@ export function Prompt({ type, prompt }) {
   return (
     <>
       <p className="mt-3 inline-block border-2 border-ink bg-white px-2 py-0.5 font-label text-[10px] text-ink">{prompt.language}</p>
-      <Code>{prompt.code}</Code>
+      {type === 'fix' ? <NumberedCode code={prompt.code} /> : <Code>{prompt.code}</Code>}
       <p className="mt-3 border-l-4 border-primary bg-primary-soft px-3 py-2 text-sm text-ink">
         <span className="font-label text-[10px] text-primary">{t('duel.symptom')}: </span>
         {prompt.symptom}
@@ -120,9 +138,32 @@ export function Prompt({ type, prompt }) {
   )
 }
 
-function useOptionLabel(type) {
+// An option as plain text: a language, a bug type, or a fix with its line.
+export function useOptionLabel(type) {
+  const t = useT()
   const labels = useLabels()
-  return (option) => (type === 'bug' ? labels.concept(option.id) : option.name)
+  return (option) => {
+    if (type === 'bug') return labels.concept(option.id)
+    if (type === 'fix') return t('duel.fix.option', { line: option.line, code: option.name.trim() })
+    return option.name
+  }
+}
+
+// An option as it shows on a button: a fix is its line number over the code, indentation kept.
+function OptionText({ type, option, label }) {
+  const t = useT()
+  if (type !== 'fix') return <span className="min-w-0 break-words font-semibold">{label}</span>
+  return (
+    <span className="min-w-0">
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true" className="block font-label text-[10px] opacity-75">
+        {t('duel.fix.line', { line: option.line })}
+      </span>
+      <code aria-hidden="true" className="mt-0.5 block font-mono text-xs whitespace-pre-wrap wrap-break-word sm:text-sm">
+        {option.name}
+      </code>
+    </span>
+  )
 }
 
 // The time left in the round, shrinking. Without motion it still updates, just without the slide.
@@ -171,7 +212,7 @@ export const QuestionCard = forwardRef(function QuestionCard({ duel, now, pendin
         {t(`duel.type.${current.type}`)}
       </h2>
       <Prompt type={current.type} prompt={current.prompt} />
-      <div role="group" aria-label={t('duel.options')} className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div role="group" aria-label={t('duel.options')} className={`mt-5 grid gap-3 ${current.type === 'fix' ? '' : 'sm:grid-cols-2'}`}>
         {current.options.map((option, index) => {
           const mine = chosen === option.id
           return (
@@ -196,7 +237,7 @@ export const QuestionCard = forwardRef(function QuestionCard({ duel, now, pendin
               >
                 {index + 1}
               </span>
-              <span className="min-w-0 break-words font-semibold">{optionLabel(option)}</span>
+              <OptionText type={current.type} option={option} label={optionLabel(option)} />
             </button>
           )
         })}
@@ -233,9 +274,11 @@ export function RevealCard({ duel, now }) {
         {t('duel.round', { n: last.index + 1, total: duel.roundCount })} · {t(`duel.typeShort.${last.type}`)}
       </p>
       <h2 className="mt-3 font-pixel text-xl font-bold text-ink sm:text-2xl">
-        {t('duel.reveal.title', { n: last.index + 1, answer: optionLabel(last.answer) })}
+        {last.type === 'fix'
+          ? t('duel.reveal.titleFix', { n: last.index + 1, line: last.answer.line })
+          : t('duel.reveal.title', { n: last.index + 1, answer: optionLabel(last.answer) })}
       </h2>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+      <ul className={`mt-4 grid gap-2 ${last.type === 'fix' ? '' : 'sm:grid-cols-2'}`}>
         {last.options.map((option) => {
           const right = option.id === last.answer.id
           const picked = option.id === myPick
@@ -244,7 +287,7 @@ export function RevealCard({ duel, now }) {
               key={option.id}
               className={`flex min-w-0 flex-wrap items-center gap-2 border-2 px-3 py-2 ${right ? 'border-ink bg-secondary text-white' : picked ? 'border-ink bg-white text-ink line-through' : 'border-line bg-white text-muted'}`}
             >
-              <span className="min-w-0 break-words font-semibold">{optionLabel(option)}</span>
+              <OptionText type={last.type} option={option} label={optionLabel(option)} />
               {right && <span className="border-2 border-white px-1 font-label text-[10px] no-underline">{t('duel.reveal.right')}</span>}
               {picked && !right && <span className="border-2 border-ink px-1 font-label text-[10px]">{t('duel.reveal.yourPick')}</span>}
             </li>
