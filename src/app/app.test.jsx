@@ -57,7 +57,9 @@ it('speaks Brazilian Portuguese on the landing page', async () => {
   const ranks = within(screen.getByRole('list', { name: 'Escada de níveis' })).getAllByRole('listitem')
   expect(ranks.at(-1)).toHaveTextContent('Encantador de bugs')
   expect(screen.getByRole('heading', { name: 'Todo acerto paga XP' })).toBeInTheDocument()
-  expect(screen.getByRole('tab', { name: /ENEM/ })).toBeInTheDocument()
+  // ENEM is switched off (shared/features.js): the modes skip it.
+  expect(screen.queryByRole('tab', { name: /ENEM/ })).toBeNull()
+  expect(screen.getByRole('tab', { name: /Duelos/ })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Abrir todas' }))
   expect(screen.getByRole('button', { name: 'Meu código está seguro?' })).toHaveAttribute('aria-expanded', 'true')
   expect(screen.queryByLabelText('Mensagem de erro')).not.toBeInTheDocument()

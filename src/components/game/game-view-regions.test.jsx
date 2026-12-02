@@ -8,6 +8,9 @@ import { SETTLE_MS } from '../world/use-auto-hunt.js'
 import GameView, { FADE_MS, startPlace } from './game-view.jsx'
 import { makeView } from './panel/fixtures.js'
 
+// ENEM is switched off in the product (shared/features.js); these tests cover it switched on.
+vi.mock('../../../shared/features.js', () => ({ ENEM_ENABLED: true }))
+
 // The one walking view (fase 3): roads between regions, hunting by standing in a zone, the town's
 // keepers and terminals.
 

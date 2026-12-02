@@ -5,6 +5,9 @@ import { I18nProvider } from '../../../lib/i18n/I18nProvider.jsx'
 import { STORE_KEY } from './geometry.js'
 import { StudyWindowProvider, useStudyWindow } from './study-window-provider.jsx'
 
+// ENEM is switched off in the product (shared/features.js); these tests cover it switched on.
+vi.mock('../../../../shared/features.js', () => ({ ENEM_ENABLED: true }))
+
 let wide = true
 
 beforeEach(() => {

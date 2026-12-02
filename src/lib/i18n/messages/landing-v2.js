@@ -106,7 +106,7 @@ export default {
     'landing.v2.hero.line1': 'Estude.',
     'landing.v2.hero.line2': 'Suba de nível.',
     'landing.v2.hero.body':
-      'Cole um erro e entenda por que ele quebrou. Questões do ENEM, desafios de código e duelos 1v1: cada acerto vira XP pro seu herói.',
+      'Cole um erro e entenda por que ele quebrou. Desafios de código, caça ao bug e duelos 1v1: cada acerto vira XP pro seu herói.',
     'landing.v2.hero.chip.enem': 'Questões reais do ENEM',
     'landing.v2.hero.chip.daily': '3 desafios por dia',
     'landing.v2.hero.chip.duel': 'Duelos 1v1 ao vivo',

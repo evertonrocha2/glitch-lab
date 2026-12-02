@@ -1,8 +1,11 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { canEnter } from '../../../shared/world/map.js'
 import { arrival, roadTiles } from '../../../shared/world/roads.js'
 import { HUB_ID, worldById } from '../../../shared/world/worlds.js'
 import { isEnemWorld, placeIn, shownIn, visibleWorld } from './enem-worlds.js'
+
+// ENEM is switched off in the product (shared/features.js); these tests cover it switched on.
+vi.mock('../../../shared/features.js', () => ({ ENEM_ENABLED: true }))
 
 const town = worldById(HUB_ID)
 

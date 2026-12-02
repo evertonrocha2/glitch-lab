@@ -5,6 +5,9 @@ import { getExam, joinTrack } from '../../lib/api.js'
 import { loadLessons } from '../../lib/exams/lessons.js'
 import { renderAt } from '../../test/render.jsx'
 
+// ENEM is switched off in the product (shared/features.js); these tests cover it switched on.
+vi.mock('../../../shared/features.js', () => ({ ENEM_ENABLED: true }))
+
 vi.mock('../../lib/api.js', () => ({
   AuthError: class extends Error {},
   getProgress: vi.fn().mockResolvedValue(null),

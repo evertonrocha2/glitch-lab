@@ -1,11 +1,13 @@
 import { roadTiles } from '../../../shared/world/roads.js'
 import { HUB_ID, WORLDS, worldById } from '../../../shared/world/worlds.js'
 
-// ENEM only exists in the pt-BR UI. In any other language the ENEM regions are left out: the roads
-// that lead to them are walled up like the rest of the map's edge (walking there goes nowhere), and the
-// world tab skips them.
+import { ENEM_ENABLED } from '../../../shared/features.js'
 
-export const showsEnem = (locale) => locale === 'pt-BR'
+// ENEM only exists in the pt-BR UI, and only while it is switched on (shared/features.js). Otherwise
+// the ENEM regions are left out: the roads that lead to them are walled up like the rest of the map's
+// edge (walking there goes nowhere), and the world tab skips them.
+
+export const showsEnem = (locale) => ENEM_ENABLED && locale === 'pt-BR'
 
 const ENEM_IDS = new Set(WORLDS.filter((world) => world.kind === 'enem').map((world) => world.id))
 export const isEnemWorld = (id) => ENEM_IDS.has(id)

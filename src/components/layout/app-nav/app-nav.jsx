@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router'
+import { ENEM_ENABLED } from '../../../../shared/features.js'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import { MessagesNavLabel } from '../../chat/messages-nav-link/messages-nav-link.jsx'
 
@@ -9,7 +10,7 @@ export const NAV_GROUPS = [
     label: 'app.nav.group.study',
     items: [
       { to: '/board', label: 'app.nav.board' },
-      { to: '/exams/enem', label: 'app.nav.enem' },
+      ...(ENEM_ENABLED ? [{ to: '/exams/enem', label: 'app.nav.enem' }] : []),
       { to: '/daily', label: 'app.nav.daily' },
       { to: '/glitchdle', label: 'app.nav.glitchdle' },
       { to: '/notes', label: 'app.nav.notes' },

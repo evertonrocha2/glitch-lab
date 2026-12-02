@@ -1,5 +1,6 @@
 import { Suspense, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router'
+import { ENEM_ENABLED } from '../../shared/features.js'
 import BrandLoading from '../components/ui/brand-loading/brand-loading.jsx'
 import { useAuth } from '../lib/auth/auth-provider.jsx'
 import { useT } from '../lib/i18n/I18nProvider.jsx'
@@ -79,21 +80,30 @@ export function AppRoutes() {
             </RequireAuth>
           }
         />
-        {/* Exam practice: the exam's topics, and a topic's real questions one at a time. */}
+        {/* Exam practice: the exam's topics, and a topic's real questions one at a time. Switched off
+            (shared/features.js): an old link lands on the board. */}
         <Route
           path="/exams/:exam"
           element={
-            <RequireAuth>
-              <ExamPage />
-            </RequireAuth>
+            ENEM_ENABLED ? (
+              <RequireAuth>
+                <ExamPage />
+              </RequireAuth>
+            ) : (
+              <Navigate to="/board" replace />
+            )
           }
         />
         <Route
           path="/exams/:exam/:topic"
           element={
-            <RequireAuth>
-              <ExamTopicPage />
-            </RequireAuth>
+            ENEM_ENABLED ? (
+              <RequireAuth>
+                <ExamTopicPage />
+              </RequireAuth>
+            ) : (
+              <Navigate to="/board" replace />
+            )
           }
         />
         <Route

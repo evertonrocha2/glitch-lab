@@ -14,6 +14,7 @@ import Working from '../../components/ui/working/working.jsx'
 import { answerArenaQuestion, AuthError, getArenaToday, nextArenaQuestion } from '../../lib/api.js'
 import { useAuth } from '../../lib/auth/auth-provider.jsx'
 import { localDay } from '../../lib/day.js'
+import { showsEnem } from '../../components/world/enem-worlds.js'
 import { useI18n } from '../../lib/i18n/I18nProvider.jsx'
 import { useLabels } from '../../lib/i18n/labels.js'
 import { useProgressRefresh } from '../../lib/progress/progress-provider.jsx'
@@ -169,7 +170,7 @@ export default function ArenaPage() {
   const beat = useRef({ current: null, clock: performance.now() }).current
   const prevFoe = useRef(FOES[0].sprite)
   const loading = useRef(false)
-  const mixes = locale === 'pt-BR' ? ['all', 'code', 'enem'] : ['code']
+  const mixes = showsEnem(locale) ? ['all', 'code', 'enem'] : ['code']
 
   const fail = useCallback(
     async (err) => {
@@ -205,7 +206,7 @@ export default function ArenaPage() {
   }, [getToken])
 
   useEffect(() => {
-    load(locale === 'pt-BR' ? mix : 'code')
+    load(showsEnem(locale) ? mix : 'code')
   }, [load, mix, locale])
 
   const over = run.hearts <= 0
@@ -242,10 +243,10 @@ export default function ArenaPage() {
           setRun({ ...base, kills: current.kills + 1, foe: next, foeHp: foeHp(next) })
         }
       }
-      if (graded.correct) setTimeout(() => load(locale === 'pt-BR' ? mix : 'code'), NEXT_MS)
+      if (graded.correct) setTimeout(() => load(showsEnem(locale) ? mix : 'code'), NEXT_MS)
     } catch (err) {
       // An expired or already answered question: simply take the next one.
-      if (err.status === 409 || err.status === 404) load(locale === 'pt-BR' ? mix : 'code')
+      if (err.status === 409 || err.status === 404) load(showsEnem(locale) ? mix : 'code')
       else await fail(err)
     } finally {
       setBusy(false)
@@ -265,7 +266,7 @@ export default function ArenaPage() {
     const onKey = (event) => {
       if (event.target.closest?.('input, textarea, [contenteditable="true"]')) return
       if (!item) return
-      if (event.key === 'Enter' && result && !result.correct && !over) load(locale === 'pt-BR' ? mix : 'code')
+      if (event.key === 'Enter' && result && !result.correct && !over) load(showsEnem(locale) ? mix : 'code')
       const n = Number(event.key)
       if (n >= 1 && n <= item.question.options.length && !result) pick(item.question.options[n - 1].id)
     }
@@ -356,7 +357,7 @@ export default function ArenaPage() {
                     onClick={() => {
                       setRun(newRun())
                       beat.current = { kind: 'spawn', at: sec() }
-                      load(locale === 'pt-BR' ? mix : 'code')
+                      load(showsEnem(locale) ? mix : 'code')
                     }}
                   >
                     {t('arena.again')}
@@ -391,7 +392,7 @@ export default function ArenaPage() {
                     <p className="font-label text-xs">{result.correct ? t('arena.right', { xp: result.xp }) : t('arena.wrong', { answer: answerLabel })}</p>
                     {result.explain?.text ? <p className="mt-1">{result.explain.text}</p> : null}
                     {!result.correct && !over ? (
-                      <PixelButton className="mt-3 px-4 py-2" onClick={() => load(locale === 'pt-BR' ? mix : 'code')}>
+                      <PixelButton className="mt-3 px-4 py-2" onClick={() => load(showsEnem(locale) ? mix : 'code')}>
                         {t('arena.next')}
                       </PixelButton>
                     ) : null}

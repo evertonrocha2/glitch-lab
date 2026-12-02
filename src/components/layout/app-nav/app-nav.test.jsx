@@ -30,7 +30,9 @@ it('lists every page once, under its group', () => {
     within(within(nav).getAllByRole('list')[0])
       .getAllByRole('link')
       .map((link) => link.textContent),
-  ).toEqual(['Board', 'ENEM', 'Daily', 'Glitchdle', 'Notes', 'Trail'])
+  ).toEqual(['Board', 'Daily', 'Glitchdle', 'Notes', 'Trail'])
+  // ENEM is switched off (shared/features.js): no link to it.
+  expect(within(nav).queryByRole('link', { name: 'ENEM' })).toBeNull()
 })
 
 it('writes the names as they are, in the reading font, not in mono capitals', () => {
@@ -40,8 +42,8 @@ it('writes the names as they are, in the reading font, not in mono capitals', ()
 })
 
 it('marks the page you are on, also inside a section', () => {
-  renderNav({ path: '/exams/enem/matematica' })
-  expect(screen.getByRole('link', { name: 'ENEM' })).toHaveAttribute('aria-current', 'page')
+  renderNav({ path: '/notes/n1' })
+  expect(screen.getByRole('link', { name: 'Notes' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('link', { name: 'Board' })).not.toHaveAttribute('aria-current')
 })
 

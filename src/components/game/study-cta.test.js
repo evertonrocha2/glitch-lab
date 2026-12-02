@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { studyHref, studyPageOf, studyPages } from './study-cta.js'
+
+// ENEM is switched off in the product (shared/features.js); these tests cover it switched on.
+vi.mock('../../../shared/features.js', () => ({ ENEM_ENABLED: true }))
 
 describe('studyHref', () => {
   it("sends to the daily puzzle while today's daily isn't done", () => {

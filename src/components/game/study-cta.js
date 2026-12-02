@@ -1,10 +1,12 @@
+import { showsEnem } from '../world/enem-worlds.js'
+
 // Where the game's "study to get stronger" box sends the student: today's daily puzzle first, then
-// today's line hunt, then ENEM practice (only in the pt-BR UI, where ENEM exists), else the board.
+// today's line hunt, then ENEM practice (only where ENEM is shown, see enem-worlds.js), else the board.
 // doneToday: { daily, hunt } (true when that one is finished today; unknown counts as not done).
 export function studyHref({ locale, doneToday = {} } = {}) {
   if (!doneToday.daily) return '/daily'
   if (!doneToday.hunt) return '/hunt'
-  if (locale === 'pt-BR') return '/exams/enem'
+  if (showsEnem(locale)) return '/exams/enem'
   return '/board'
 }
 
@@ -20,7 +22,7 @@ const STUDY_PAGES = [
   { id: 'duel', href: '/duel' },
 ]
 
-export const studyPages = (locale) => STUDY_PAGES.filter((page) => !page.locale || page.locale === locale)
+export const studyPages = (locale) => STUDY_PAGES.filter((page) => (page.id === 'enem' ? showsEnem(locale) : !page.locale || page.locale === locale))
 
 // The listed page a study link opens (its path, or a page under it), else null.
 export function studyPageOf(href, locale) {

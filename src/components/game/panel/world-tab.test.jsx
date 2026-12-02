@@ -6,6 +6,9 @@ import { makeActions, makeView } from './fixtures.js'
 import GamePanel from './game-panel.jsx'
 import WorldTab from './world-tab.jsx'
 
+// ENEM is switched off in the product (shared/features.js); these tests cover it switched on.
+vi.mock('../../../../shared/features.js', () => ({ ENEM_ENABLED: true }))
+
 beforeAll(() => {
   HTMLCanvasElement.prototype.getContext = () => null
 })

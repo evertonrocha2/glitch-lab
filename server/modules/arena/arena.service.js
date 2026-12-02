@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto'
 import { ARENA_MIXES, ARENA_RIGHT_PER_DAY, ARENA_XP, arenaDayXp, MAX_ARENA_DAY_XP, QUESTION_TTL_MS } from '../../../shared/arena.js'
+import { ENEM_ENABLED } from '../../../shared/features.js'
 import { clientDay, serverDay } from '../../core/days.js'
 import { badRequest, conflict, notFound } from '../../core/errors.js'
 import { spendUsage } from '../../core/usage.js'
@@ -46,7 +47,7 @@ async function enemQuestion(store) {
 // { mix }: which kinds to draw from ('all', 'code' or 'enem'). ENEM only for pt-BR readers.
 export async function nextQuestion(store, user, body, locale) {
   const mix = ARENA_MIXES.includes(body?.mix) ? body.mix : 'all'
-  const enemOk = locale === 'pt-BR' && mix !== 'code'
+  const enemOk = ENEM_ENABLED && locale === 'pt-BR' && mix !== 'code'
   let question = null
   if (enemOk && (mix === 'enem' || randomInt(ENEM_SHARE) === 0)) question = await enemQuestion(store)
   if (!question) question = KINDS[CODE_KINDS[randomInt(CODE_KINDS.length)]].make(undefined, locale)
