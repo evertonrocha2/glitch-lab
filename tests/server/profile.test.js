@@ -233,6 +233,29 @@ it('says the account is gone when saving for a user that no longer exists', asyn
   expect((await save({ bio: 'hi' }, 'dev:ghost')).status).toBe(404)
 })
 
+it('remembers the welcome tour per account once it is finished or skipped', async () => {
+  const tour = (token = `dev:${ada.id}`) => api('/api/me/tour', { method: 'PUT', token })
+  expect((await tour(null)).status).toBe(401)
+  expect((await (await getMine()).json()).tourSeen).toBe(false)
+
+  const res = await tour()
+  expect(res.status).toBe(200)
+  expect(await res.json()).toEqual({ tourSeen: true })
+  expect((await (await getMine()).json()).tourSeen).toBe(true)
+  // Only ada's account: bob still gets the tour.
+  expect((await (await getMine(`dev:${bob.id}`)).json()).tourSeen).toBe(false)
+  expect((await tour('dev:ghost')).status).toBe(404)
+})
+
+it('still loads the profile when the tour flag cannot be read', async () => {
+  vi.spyOn(store, 'getTourSeen').mockRejectedValue(new Error('column "tour_seen_at" does not exist'))
+  const res = await getMine()
+  expect(res.status).toBe(200)
+  const body = await res.json()
+  expect(body.tourSeen).toBe(false)
+  expect(body.profile.handle).toBeNull()
+})
+
 it('shows a public profile to anyone, without private details', async () => {
   const kase = await giveAdaSomeWork()
   await save({ ...VALID, featuredBadges: ['case-closed', 'marathon'] })

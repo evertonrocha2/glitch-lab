@@ -391,6 +391,23 @@ export function createLocalStore({ file }) {
       return { profile: toProfile(found) }
     },
 
+    // The welcome tour: true once the person finished or skipped it (on any device).
+    async getTourSeen(userId) {
+      const found = (await load()).users?.find((user) => user.id === userId)
+      return Boolean(found?.tourSeenAt)
+    },
+
+    // Keeps the first time it was seen. false when there is no such user.
+    async markTourSeen(userId) {
+      const found = (await load()).users?.find((user) => user.id === userId)
+      if (!found) return false
+      if (!found.tourSeenAt) {
+        found.tourSeenAt = now()
+        await save()
+      }
+      return true
+    },
+
     async findPublicProfile(handle) {
       const normalized = handle.toLowerCase()
       const found = (await load()).users?.find((user) => user.handle === normalized && user.isPublic)

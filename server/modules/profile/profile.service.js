@@ -26,15 +26,28 @@ export async function getPublicProfile(store, rawHandle, viewer, today) {
   return { profile: publicProfile(own, viewer.id, await summarize(store, viewer.id, today)), preview: true }
 }
 
-// My profile for the editor, with the badges and level it shows.
+// My profile for the editor, with the badges and level it shows, and whether the welcome tour was
+// already seen. The tour is a bonus: if its flag can't be read (a database not upgraded yet), the
+// profile still loads and the tour counts as not seen (the browser also remembers it per device).
 export async function getOwnProfile(store, user, today) {
-  const [stored, { progress }] = await Promise.all([store.getProfile(user.id), summarize(store, user.id, today)])
+  const [stored, { progress }, tourSeen] = await Promise.all([
+    store.getProfile(user.id),
+    summarize(store, user.id, today),
+    store.getTourSeen(user.id).catch(() => false),
+  ])
   const { level, title, xp, levelXp, nextLevelXp } = progress
   return {
     profile: ownProfile(stored, user),
     earnedBadges: earnedIds(progress),
     progress: { level, title, xp, levelXp, nextLevelXp },
+    tourSeen,
   }
+}
+
+// The welcome tour was finished or skipped: it doesn't open on its own again, on any device.
+export async function markTourSeen(store, user) {
+  if (!(await store.markTourSeen(user.id))) throw notFound('Account not found.')
+  return { tourSeen: true }
 }
 
 // Saves only the fields sent.

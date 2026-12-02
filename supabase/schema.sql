@@ -207,6 +207,8 @@ alter table public.users add column if not exists location text not null default
 alter table public.users add column if not exists languages jsonb not null default '[]';
 alter table public.users add column if not exists links jsonb not null default '{}';
 alter table public.users add column if not exists open_to jsonb not null default '[]';
+-- The welcome tour: when the person first finished or skipped it. Null means show it on sign in.
+alter table public.users add column if not exists tour_seen_at timestamptz;
 alter table public.notes add column if not exists is_public boolean not null default false;
 create index if not exists notes_user_public on public.notes (user_id) where is_public;
 -- Note tags (up to 8, each 1 to 24 characters; the API checks the rules). GIN for "has all these tags".

@@ -449,6 +449,21 @@ export function createSupabaseStore({ url, serviceKey }) {
       return row ? { profile: toProfile(row) } : null
     },
 
+    // The welcome tour: true once the person finished or skipped it (on any device). Its own column,
+    // outside PROFILE_COLUMNS, so a database without it yet only loses the tour flag, not the profile.
+    async getTourSeen(userId) {
+      const row = unwrap(await db.from('users').select('tour_seen_at').eq('id', userId).maybeSingle())
+      return Boolean(row?.tour_seen_at)
+    },
+
+    // Keeps the first time it was seen. false when there is no such user.
+    async markTourSeen(userId) {
+      const row = unwrap(await db.from('users').select('id, tour_seen_at').eq('id', userId).maybeSingle())
+      if (!row) return false
+      if (!row.tour_seen_at) unwrap(await db.from('users').update({ tour_seen_at: new Date().toISOString() }).eq('id', userId).is('tour_seen_at', null))
+      return true
+    },
+
     async findPublicProfile(handle) {
       const row = unwrap(
         await db.from('users').select(PROFILE_COLUMNS).eq('handle', handle.toLowerCase()).eq('is_public', true).maybeSingle(),

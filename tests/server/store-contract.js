@@ -202,6 +202,20 @@ export function storeContract(label, makeStore, ids = { alice: 'alice', bob: 'bo
       expect(await store.getProfile(crypto.randomUUID())).toBeNull()
     })
 
+    it('remembers the welcome tour once seen, apart from the profile', async () => {
+      const user = await newUser()
+      const before = await store.getProfile(user.id)
+      expect(await store.getTourSeen(user.id)).toBe(false)
+      expect(await store.markTourSeen(user.id)).toBe(true)
+      expect(await store.getTourSeen(user.id)).toBe(true)
+      // Twice is fine, and the profile itself never shows the flag.
+      expect(await store.markTourSeen(user.id)).toBe(true)
+      expect(await store.getTourSeen(user.id)).toBe(true)
+      expect(await store.getProfile(user.id)).toEqual(before)
+      expect(await store.getTourSeen(crypto.randomUUID())).toBe(false)
+      expect(await store.markTourSeen(crypto.randomUUID())).toBe(false)
+    })
+
     it('updates only the profile fields given', async () => {
       const user = await newUser()
       const handle = uniqueHandle('ada')

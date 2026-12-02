@@ -21,6 +21,10 @@ export async function getOwn(req, res) {
   res.json(await profiles.getOwnProfile(req.deps.store, req.user, todayOf(req)))
 }
 
+export async function markTourSeen(req, res) {
+  res.json(await profiles.markTourSeen(req.deps.store, req.user))
+}
+
 export async function update(req, res) {
   res.json({ profile: await profiles.updateProfile(req.deps.store, req.user, req.body) })
 }
