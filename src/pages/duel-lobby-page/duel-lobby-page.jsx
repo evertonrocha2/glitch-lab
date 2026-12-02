@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import AppShell from '../../components/layout/app-shell/app-shell.jsx'
+import { PicksPicker } from '../../components/duel/picks/picks.jsx'
 import { PlayerFace } from '../../components/duel/play/play.jsx'
 import ErrorNotice from '../../components/ui/error-notice/error-notice.jsx'
 import PageHeader from '../../components/ui/page-header/page-header.jsx'
@@ -121,6 +122,9 @@ export default function DuelLobbyPage() {
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [code, setCode] = useState('')
+  // What the next duel is about: last time's picks once the lobby loads, until I change them.
+  const [picks, setPicks] = useState(null)
+  const shownPicks = picks ?? lobby?.picks ?? { languages: [], concepts: [] }
 
   const handleError = useCallback(
     async (err) => {
@@ -189,18 +193,21 @@ export default function DuelLobbyPage() {
           <PixelCard className="p-5 sm:p-6">
             <h2 className="font-pixel text-xl font-bold text-ink">{t('duel.lobby.play')}</h2>
             <div className="mt-4">
+              <PicksPicker picks={shownPicks} onChange={setPicks} disabled={busy} />
+            </div>
+            <div className="mt-4">
               <ActionRow title={t('duel.lobby.quick')} how={t('duel.lobby.quickHow')}>
-                <PixelButton onClick={() => start('queue')} disabled={busy}>
+                <PixelButton onClick={() => start('queue', { picks: shownPicks })} disabled={busy}>
                   {t('duel.lobby.quick')}
                 </PixelButton>
               </ActionRow>
               <ActionRow title={t('duel.lobby.private')} how={t('duel.lobby.privateHow')}>
-                <PixelButton variant="secondary" onClick={() => start('create')} disabled={busy}>
+                <PixelButton variant="secondary" onClick={() => start('create', { picks: shownPicks })} disabled={busy}>
                   {t('duel.lobby.private')}
                 </PixelButton>
               </ActionRow>
               <ActionRow title={t('duel.lobby.bot')} how={t('duel.lobby.botHow')}>
-                <PixelButton variant="ghost" onClick={() => start('bot')} disabled={busy}>
+                <PixelButton variant="ghost" onClick={() => start('bot', { picks: shownPicks })} disabled={busy}>
                   {t('duel.lobby.bot')}
                 </PixelButton>
               </ActionRow>

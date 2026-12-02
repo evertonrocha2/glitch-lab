@@ -3,6 +3,7 @@ import { formatElapsed, playerName } from '../../../lib/duel.js'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
 import PixelButton from '../../ui/pixel-button/pixel-button.jsx'
 import PixelCard from '../../ui/pixel-card/pixel-card.jsx'
+import { PicksLine } from '../picks/picks.jsx'
 import { PlayerFace } from '../play/play.jsx'
 
 // My open duel before anyone joins: the link and code to share (private), or the search (quick
@@ -20,6 +21,7 @@ export function WaitingRoom({ duel, now, link, copied, onCopy, onBot, onCancel, 
         </p>
         <h2 className="mt-2 font-pixel text-2xl font-bold text-ink sm:text-3xl">{friend ? t('duel.wait.friendTitle') : t('duel.wait.queueTitle')}</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted">{friend ? t('duel.wait.friendHow') : t('duel.wait.queueHow')}</p>
+        <PicksLine picks={duel.picks} />
         {friend && (
           <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
             <label className="block min-w-0">
@@ -76,6 +78,7 @@ export function Invitation({ duel, onJoin, busy }) {
         <h2 className="min-w-0 font-pixel text-2xl font-bold text-ink">{t('duel.invite.title')}</h2>
       </div>
       <p className="mt-3 text-sm text-muted">{t('duel.invite.from', { name: playerName(t, host) })}</p>
+      <PicksLine picks={duel.picks} />
       <p className="mt-2 text-sm text-ink">{t('duel.rules.tab')}</p>
       <div className="mt-5">
         <PixelButton onClick={onJoin} disabled={busy}>

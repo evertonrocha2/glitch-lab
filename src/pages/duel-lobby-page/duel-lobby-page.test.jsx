@@ -53,9 +53,11 @@ const LOBBY = (fields = {}) => ({
   ],
   active: null,
   isDemo: false,
+  picks: { languages: [], concepts: [] },
   ...fields,
 })
 
+const ANY = { picks: { languages: [], concepts: [] } }
 const WAITING = { id: 'q1', code: 'QQQ234', kind: 'queue', status: 'waiting', now: new Date().toISOString(), roundCount: 5, you: 0, players: [{ name: 'Anonymous player', handle: null, avatar: null, bot: false, you: true }], rematchId: null, joinable: false, createdAt: new Date().toISOString() }
 
 beforeEach(() => {
@@ -95,7 +97,7 @@ it('shows the ways to play, the tab rule, my rating, recent duels and the leader
 it('starts a quick match and opens the waiting room', async () => {
   renderAt('/duel', { user: 'alice' })
   await userEvent.click(screen.getByRole('button', { name: 'Quick match' }))
-  expect(sendDuel).toHaveBeenCalledWith('queue', {}, 'token-alice')
+  expect(sendDuel).toHaveBeenCalledWith('queue', ANY, 'token-alice')
   await waitFor(() => expect(currentLocation()).toBe('/duel/q1'))
   expect(await screen.findByRole('heading', { name: 'Looking for an opponent' })).toBeInTheDocument()
   // Nobody to tell: my own room is still waiting.
@@ -113,8 +115,31 @@ it('tells the waiting player at once when a quick match pairs us up', async () =
 it('creates a private duel or plays the bot', async () => {
   renderAt('/duel', { user: 'alice' })
   await userEvent.click(screen.getByRole('button', { name: 'Create a private duel' }))
-  expect(sendDuel).toHaveBeenCalledWith('create', {}, 'token-alice')
+  expect(sendDuel).toHaveBeenCalledWith('create', ANY, 'token-alice')
   await waitFor(() => expect(currentLocation()).toBe('/duel/q1'))
+})
+
+it("starts from last time's picks, and sends what I pick with the duel", async () => {
+  vi.mocked(getDuelLobby).mockResolvedValue(LOBBY({ picks: { languages: ['javascript'], concepts: [] } }))
+  renderAt('/duel', { user: 'alice' })
+  const picker = screen.getByRole('region', { name: 'What the duel is about' })
+  const languages = within(picker).getByRole('group', { name: 'Languages' })
+  await waitFor(() => expect(within(languages).getByRole('button', { name: 'JavaScript' })).toHaveAttribute('aria-pressed', 'true'))
+  const types = within(picker).getByRole('group', { name: 'Bug types' })
+  expect(within(types).getByRole('button', { name: 'Any' })).toHaveAttribute('aria-pressed', 'true')
+  await userEvent.click(within(types).getByRole('button', { name: 'Off by one' }))
+  expect(within(types).getByRole('button', { name: 'Any' })).toHaveAttribute('aria-pressed', 'false')
+  await userEvent.click(screen.getByRole('button', { name: 'Play the Glitch Bot' }))
+  expect(sendDuel).toHaveBeenCalledWith('bot', { picks: { languages: ['javascript'], concepts: ['off-by-one'] } }, 'token-alice')
+})
+
+it('clears a list with Any', async () => {
+  renderAt('/duel', { user: 'alice' })
+  const languages = await screen.findByRole('group', { name: 'Languages' })
+  await userEvent.click(within(languages).getByRole('button', { name: 'Python' }))
+  await userEvent.click(within(languages).getByRole('button', { name: 'Any' }))
+  await userEvent.click(screen.getByRole('button', { name: 'Quick match' }))
+  expect(sendDuel).toHaveBeenCalledWith('queue', ANY, 'token-alice')
 })
 
 it('joins with a code, in capitals, and shows what went wrong', async () => {
@@ -153,4 +178,6 @@ it('speaks Brazilian Portuguese', async () => {
   expect(screen.getByText('2 V · 0 E · 1 D')).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'Duelos recentes' })).toHaveTextContent('Contra Jogador anônimo')
   expect(screen.getByRole('list', { name: 'Ranking' })).toHaveTextContent('1 vitória')
+  expect(screen.getByRole('region', { name: 'Sobre o que é o duelo' })).toBeInTheDocument()
+  expect(screen.getByRole('group', { name: 'Tipos de bug' })).toBeInTheDocument()
 })

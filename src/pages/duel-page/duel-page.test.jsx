@@ -244,23 +244,27 @@ it('shows the rating change and offers a rematch after a duel with a person', as
 })
 
 it('waits for a friend with the link and the code, then offers the Glitch Bot', async () => {
-  vi.mocked(getDuel).mockResolvedValue(duel({ kind: 'private', status: 'waiting', players: [ME], createdAt: iso(-25_000) }))
+  const picks = { languages: ['javascript'], concepts: ['off-by-one'] }
+  vi.mocked(getDuel).mockResolvedValue(duel({ kind: 'private', status: 'waiting', players: [ME], createdAt: iso(-25_000), picks }))
   vi.mocked(sendDuel).mockResolvedValue({ duel: { ...countdown(3000), id: 'd9' } })
   renderAt('/duel/d1', { user: 'alice' })
   expect(await screen.findByRole('heading', { name: 'Waiting for your friend' })).toBeInTheDocument()
+  expect(screen.getByText(/Duel about/).parentElement).toHaveTextContent('Duel about: JavaScript, Off by one')
   expect(screen.getByRole('textbox', { name: 'Duel link' })).toHaveValue(`${window.location.origin}/duel/d1`)
   expect(screen.getByTestId('duel-code')).toHaveTextContent('ABC234')
   expect(screen.getByText(/Waiting for 0:2[56]/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Play the Glitch Bot' }))
-  expect(sendDuel).toHaveBeenCalledWith('bot', { from: 'd1' }, 'token-alice')
+  // The bot plays the same picks as the room.
+  expect(sendDuel).toHaveBeenCalledWith('bot', { from: 'd1', picks }, 'token-alice')
   await waitFor(() => expect(currentLocation()).toBe('/duel/d9'))
 })
 
 it('lets an invited friend join', async () => {
-  vi.mocked(getDuel).mockResolvedValue(duel({ kind: 'private', status: 'waiting', you: null, joinable: true, players: [{ ...FRIEND, you: false }], createdAt: iso(0) }))
+  vi.mocked(getDuel).mockResolvedValue(duel({ kind: 'private', status: 'waiting', you: null, joinable: true, players: [{ ...FRIEND, you: false }], createdAt: iso(0), picks: { languages: [], concepts: [] } }))
   vi.mocked(sendDuel).mockResolvedValue({ duel: countdown() })
   renderAt('/duel/d1', { user: 'bob' })
   expect(await screen.findByText('Ada wants to race you: 5 rounds, 15 seconds each.')).toBeInTheDocument()
+  expect(screen.getByText(/Duel about/).parentElement).toHaveTextContent('Duel about: a bit of everything')
   await userEvent.click(screen.getByRole('button', { name: 'Join the duel' }))
   expect(sendDuel).toHaveBeenCalledWith('join', { id: 'd1' }, 'token-bob')
   // On screen and in the live region.
