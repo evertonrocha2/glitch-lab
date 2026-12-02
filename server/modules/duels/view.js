@@ -25,12 +25,15 @@ function closedView(duel, round) {
   }
 }
 
+// Rounds with broken code: 'fix', and 'bug' in duels saved before it.
+const BUG_ROUNDS = ['fix', 'bug']
+
 // The duel view in the reader's language: a bug round's symptom is the only prose in a question
 // (errors and code read the same everywhere). Never edits `view`.
 export function localizeDuel(view, locale) {
   if (!view || locale !== 'pt-BR') return view
   const localize = (question) =>
-    question?.type === 'bug' && question.prompt ? { ...question, prompt: { ...question.prompt, symptom: bugSymptom(question.prompt, locale) } } : question
+    BUG_ROUNDS.includes(question?.type) && question.prompt ? { ...question, prompt: { ...question.prompt, symptom: bugSymptom(question.prompt, locale) } } : question
   return {
     ...view,
     ...(view.current ? { current: localize(view.current) } : {}),

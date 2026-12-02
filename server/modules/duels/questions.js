@@ -1,20 +1,24 @@
 import { randomInt } from 'node:crypto'
-import { CONCEPTS, conceptLabel } from '../../../shared/concepts.js'
-import { DUEL_ROUNDS, ROUND_MS } from '../../../shared/duel.js'
+import { cleanPicks, DUEL_ROUNDS, NO_PICKS, onlyBugs, ROUND_MS } from '../../../shared/duel.js'
 import { LANGUAGES, languageById } from '../../../shared/riddle/languages.js'
 import { SAMPLES } from '../../../shared/riddle/samples.js'
 import { hash } from '../glitchdle/schedule.js'
-import { DUEL_BUGS } from './bugs.js'
+import { DUEL_BUGS, fixesOf } from './bugs.js'
 
 // Duel questions, built on the server. Server only: the error samples, the snippets and the
 // duel's own bug set (bugs.js, never the daily challenge's pool) never ship to the browser, and
 // neither does a round's answer until that round is over.
 
-export const QUESTION_TYPES = ['error', 'snippet', 'bug']
+// 'bug' ("what kind of bug is this?") is gone: the error on screen named the answer. Old duels
+// saved with it still show.
+export const QUESTION_TYPES = ['error', 'snippet', 'fix']
 // Every duel: two "which language printed this error?", two "which language is this snippet?"
-// and one "what kind of bug is this?", in a shuffled order.
-const MIX = ['error', 'error', 'snippet', 'snippet', 'bug']
+// and one "which fix makes it work?", in a shuffled order. Picks can turn the language rounds
+// into more fix rounds (shared/duel.js).
+const MIX = ['error', 'error', 'snippet', 'snippet', 'fix']
 export const OPTION_COUNT = 4
+// A fix option's id: a letter, given after the shuffle, so it says nothing about the answer.
+const LETTERS = ['a', 'b', 'c', 'd']
 
 // A random whole number below `count`. Tests pass their own.
 const cryptoRandom = (count) => randomInt(count)
@@ -34,7 +38,6 @@ function shuffle(list, random) {
 const sample = (list, count, random) => shuffle(list, random).slice(0, count)
 
 const languageOption = (id) => ({ id, name: languageById(id).name })
-const conceptOption = (id) => ({ id, name: conceptLabel(id) })
 
 // Three wrong languages: one from the same syntax family when there is one (so the look alone
 // doesn't give it away), the rest from anywhere.
@@ -51,8 +54,6 @@ function languageDistractors(answerId, random) {
   return [...first, ...rest]
 }
 
-const BUG_CONCEPTS = CONCEPTS.filter((item) => item.id !== 'other').map((item) => item.id)
-
 function languageQuestion(type, answerId, random) {
   const samples = SAMPLES[answerId]
   const prompt = type === 'error' ? { text: pickOne(samples.errors, random) } : { code: pickOne(samples.snippets, random) }
@@ -60,31 +61,48 @@ function languageQuestion(type, answerId, random) {
   return { type, prompt, options, answer: answerId }
 }
 
-function bugQuestion(bug, random) {
-  const wrong = sample(
-    BUG_CONCEPTS.filter((id) => id !== bug.concept),
-    OPTION_COUNT - 1,
+// The broken code, what goes wrong, and four fixes: { id, name: the fixed line, line }.
+function fixQuestion(bug, random) {
+  const options = shuffle(
+    fixesOf(bug).map((fix, index) => ({ ...fix, right: index === 0 })),
     random,
-  )
+  ).map((fix, index) => ({ id: LETTERS[index], name: fix.code, line: fix.line, right: fix.right }))
   return {
-    type: 'bug',
+    type: 'fix',
     prompt: { code: bug.code, symptom: bug.symptom, language: languageById(bug.language)?.name ?? bug.language },
-    options: shuffle([bug.concept, ...wrong], random).map(conceptOption),
-    answer: bug.concept,
+    options: options.map(({ right, ...option }) => option),
+    answer: options.find((option) => option.right).id,
   }
 }
 
+// `count` different bugs for these picks: the ones that fit first, then others in the picked
+// languages, then any, so a narrow pick still fills a duel.
+export function bugsFor(picks, count, random = cryptoRandom) {
+  const inLanguage = (bug) => !picks.languages.length || picks.languages.includes(bug.language)
+  const inConcept = (bug) => !picks.concepts.length || picks.concepts.includes(bug.concept)
+  const fits = DUEL_BUGS.filter((bug) => inLanguage(bug) && inConcept(bug))
+  const near = DUEL_BUGS.filter((bug) => inLanguage(bug) && !inConcept(bug))
+  const rest = DUEL_BUGS.filter((bug) => !inLanguage(bug))
+  return [...shuffle(fits, random), ...shuffle(near, random), ...shuffle(rest, random)].slice(0, count)
+}
+
 // The rounds of a new duel: [{ type, prompt, options: [{ id, name }], answer }]. No language is the
-// answer twice in one duel.
-export function buildRounds(random = cryptoRandom) {
-  const types = shuffle(MIX, random).slice(0, DUEL_ROUNDS)
-  const languages = sample(
-    LANGUAGES.map((item) => item.id),
-    types.length,
+// answer twice in one duel, and no bug shows twice.
+export function buildRounds(random = cryptoRandom, input = NO_PICKS) {
+  const picks = cleanPicks(input)
+  const answers = picks.languages.length ? picks.languages : LANGUAGES.map((item) => item.id)
+  const languageRounds = onlyBugs(picks) ? 0 : Math.min(answers.length, MIX.length - 1)
+  const asked = sample(
+    MIX.filter((type) => type !== 'fix'),
+    languageRounds,
     random,
   )
-  const bugs = sample(DUEL_BUGS, types.length, random)
-  return types.map((type, index) => (type === 'bug' ? bugQuestion(bugs[index], random) : languageQuestion(type, languages[index], random)))
+  const types = shuffle([...asked, ...Array(DUEL_ROUNDS - asked.length).fill('fix')], random)
+  const languages = sample(answers, asked.length, random)
+  const bugs = bugsFor(picks, types.length - asked.length, random)
+  let nextLanguage = 0
+  let nextBug = 0
+  return types.map((type) => (type === 'fix' ? fixQuestion(bugs[nextBug++], random) : languageQuestion(type, languages[nextLanguage++], random)))
 }
 
 // The Glitch Bot: right about 70% of the time, answering after 2.5 to 9.5 seconds, so a quick
