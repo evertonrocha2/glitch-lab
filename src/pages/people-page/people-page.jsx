@@ -43,7 +43,7 @@ export default function PeoplePage() {
       <PublicHeader />
 
       <main className="mx-auto max-w-6xl px-5 pt-10 pb-20 sm:px-8 sm:pt-14">
-        <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+        <p className="flex items-center text-sm font-medium text-arcane-hi">
           <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{t('landing.people.kicker').replace(/^>\s*/, '')}
         </p>
         <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{t('landing.people.title')}</h1>

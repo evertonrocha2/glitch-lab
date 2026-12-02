@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useT } from '../../../lib/i18n/I18nProvider.jsx'
+import PixelGlyph from '../../ui/pixel-glyph/pixel-glyph.jsx'
 
 // A tiny snippet with one line lit up: the line hunt at a glance.
 const ROWS = [72, 48, 88, 40, 60]
@@ -23,8 +24,9 @@ export default function HuntTeaser({ className = '' }) {
         <span className="mt-0.5 block font-pixel text-xl font-bold text-ink group-hover:text-primary">{t('hunt.teaser.title')}</span>
         <span className="mt-0.5 block text-sm text-muted">{t('hunt.teaser.lead')}</span>
       </span>
-      <span aria-hidden="true" className="hidden font-label text-xs text-primary sm:block">
+      <span aria-hidden="true" className="hidden items-center gap-2 font-label text-xs text-primary sm:flex">
         {t('board.daily.play')}
+        <PixelGlyph name="arrow" className="h-3 w-3.5" />
       </span>
     </Link>
   )

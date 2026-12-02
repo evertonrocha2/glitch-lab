@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  /* Pixel Lab: Geist Pixel for headings and labels (pixel, but easy to read even at 10px), Geist for
-     reading, Geist Mono for code. One family, three cuts. */
+  /* Geist Pixel for headings (the brand's voice), Geist for reading and for labels, Geist Mono for
+     code. One family, three cuts. Labels were pixel caps; since 2026-12-01 they are plain Geist. */
   --font-pixel: "Geist Pixel", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Geist Pixel", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Hard pixel drop shadows: near-black slate, faintly tinted toward their color, so they read as
-     depth on the night without a colored glow. */
-  --shadow-pixel: 4px 4px 0 #101823;
-  --shadow-pixel-secondary: 4px 4px 0 #0f1815;
-  --shadow-pixel-ink: 4px 4px 0 #07080b;
-  --shadow-pixel-muted: 4px 4px 0 #0c0e12;
-  --shadow-pixel-gold: 4px 4px 0 #6e4a12;
+  /* Soft depth: the old hard 4px pixel drops became a quiet shadow under raised things (the names
+     stay so every shadow-pixel-* class keeps working). */
+  --shadow-pixel: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --shadow-pixel-secondary: inset 0 1px 0 rgb(255 255 255 / 0.03);
+  --shadow-pixel-ink: 0 24px 60px -20px rgb(0 0 0 / 0.85);
+  --shadow-pixel-muted: none;
+  --shadow-pixel-gold: none;
 
   --animate-walk: walk 0.6s steps(2, jump-none) infinite alternate;
   --animate-blink: blink 1.2s steps(2, jump-none) infinite;
@@ -118,7 +118,7 @@
      slate line; "white" surfaces are panels (text-white stays white); "mist" is the night.
      Tailwind reads --border-color-*, --background-color-* and --text-color-* before --color-*. */
   --color-ink: #e8eaee;
-  --border-color-ink: #4e5869;
+  --border-color-ink: rgb(255 255 255 / 0.1);
   --background-color-ink: #4e5869;
   --background-color-white: #20252f;
   --color-mist: #181c24;
@@ -181,10 +181,11 @@
     font-synthesis: none;
   }
 
-  /* Labels keep the small-caps look the old all-caps pixel face gave them. */
+  /* Labels: small Geist, semibold, in normal case. */
   .font-label {
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    font-synthesis: initial;
   }
 
   button:not(:disabled) {
@@ -194,7 +195,6 @@
   :focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 3px;
-    border-radius: 6px;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -329,83 +329,119 @@
   }
 }
 
-/* Site kit (the approved spike): pixel bevels lit from the top left, a hard drop under raised
-   things. Buttons: .kit-btn plus a tone. Panels: .kit-frame (raised) and .kit-inset (sunk). */
+/* Site kit, flat (2026-12-01): rounded, thin borders, no bevels, a little lift on hover. Buttons:
+   .kit-btn plus a tone. Panels: .kit-frame (raised) and .kit-inset (sunk). */
 @layer components {
   .kit-btn {
-    --k-hi: var(--color-line-hi);
-    --k-lo: var(--color-void);
-    box-shadow:
-      inset 2px 2px 0 var(--k-hi),
-      inset -3px -3px 0 var(--k-lo),
-      0 4px 0 0 var(--color-void);
+    border-radius: 10px;
+    letter-spacing: 0;
     transition:
       translate 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-      filter 160ms;
+      box-shadow 200ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      background-color 150ms,
+      border-color 150ms,
+      scale 120ms;
   }
 
   .kit-btn:not(:disabled):hover {
-    translate: 0 -2px;
-    box-shadow:
-      inset 2px 2px 0 var(--k-hi),
-      inset -3px -3px 0 var(--k-lo),
-      0 6px 0 0 var(--color-void);
+    translate: 0 -1px;
   }
 
   .kit-btn:not(:disabled):active {
-    translate: 0 2px;
-    box-shadow:
-      inset 2px 2px 0 var(--k-lo),
-      inset -2px -2px 0 var(--k-hi),
-      0 2px 0 0 var(--color-void);
+    translate: 0 0;
+    scale: 0.98;
   }
 
   .kit-btn:disabled {
-    background: var(--color-inset);
+    background: rgb(255 255 255 / 0.04);
     color: var(--color-muted);
-    box-shadow: inset 2px 2px 0 var(--color-void);
+    border-color: rgb(255 255 255 / 0.06);
+    box-shadow: none;
   }
 
   .kit-gold {
-    --k-hi: var(--color-gold-hi);
-    --k-lo: var(--color-gold-dark);
-    background: linear-gradient(180deg, #ffd56e, #f2c14e 55%, #e0a83a);
+    background: var(--color-gold);
+    border-color: transparent;
     color: var(--color-gold-ink);
   }
 
-  /* The steel button: every stop keeps white text at 4.5:1. */
+  .kit-gold:not(:disabled):hover {
+    background: #f6cd66;
+  }
+
   .kit-arcane {
-    --k-hi: #86a9cc;
-    --k-lo: #22364d;
-    background: linear-gradient(180deg, #4d79a6, #4a76a3 55%, #43699a);
+    background: #4a76a3;
+    border-color: transparent;
     color: #fff;
   }
 
+  .kit-arcane:not(:disabled):hover {
+    background: #5583b2;
+  }
+
   .kit-raised {
-    background: var(--color-raised);
+    background: rgb(255 255 255 / 0.05);
+    border-color: rgb(255 255 255 / 0.12);
     color: var(--color-text);
   }
 
   .kit-raised:not(:disabled):hover {
-    background: #252b36;
+    background: rgb(255 255 255 / 0.09);
+    border-color: rgb(255 255 255 / 0.2);
   }
 
   .kit-frame {
     background: var(--color-panel);
-    border: 2px solid var(--color-void);
-    box-shadow:
-      inset 2px 2px 0 var(--color-line),
-      inset -2px -2px 0 var(--color-void),
-      6px 6px 0 0 rgb(8 9 12 / 0.9);
+    border: 1px solid rgb(255 255 255 / 0.09);
+    border-radius: 14px;
   }
 
   .kit-inset {
     background: var(--color-inset);
-    border: 2px solid var(--color-void);
-    box-shadow:
-      inset 2px 2px 0 var(--color-void),
-      inset -2px -2px 0 #262c37;
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: 10px;
+  }
+
+  /* A header bar at the top of an outlined box (a colored strip with a line under it) follows the
+     box's rounded top, and a footer bar its rounded bottom. */
+  .border-2.border-ink > :is(header, div, h2, h3, p)[class*="border-b"]:first-child {
+    border-top-left-radius: 9px;
+    border-top-right-radius: 9px;
+  }
+  .border-2.border-ink > :is(footer, div, p)[class*="border-t"]:last-child {
+    border-bottom-left-radius: 9px;
+    border-bottom-right-radius: 9px;
+  }
+
+  /* Every outlined box of the old kit rounds a little. A rounded-* class still wins. */
+  .border-2.border-ink,
+  .border.border-ink {
+    border-radius: 10px;
+  }
+}
+
+/* The old kit's 2px outlines become 1px hairlines (same layer as the border utilities, more specific). */
+@layer utilities {
+  .border-2.border-ink {
+    border-width: 1px;
+  }
+  .border-t-2.border-ink {
+    border-top-width: 1px;
+  }
+  .border-b-2.border-ink {
+    border-bottom-width: 1px;
+  }
+  .border-l-2.border-ink {
+    border-left-width: 1px;
+  }
+  .border-r-2.border-ink {
+    border-right-width: 1px;
+  }
+  .border-y-2.border-ink {
+    border-block-width: 1px;
+  }
+  .border-x-2.border-ink {
+    border-inline-width: 1px;
   }
 }
 
@@ -414,8 +450,9 @@
 /* The field's edge is lighter than the card outline so it clears 3:1 against the panel. */
 :is(input, textarea, select).bg-white {
   background-color: var(--color-inset);
-  border-color: #6b7587;
-  box-shadow: inset 2px 2px 0 var(--color-void);
+  border-color: rgb(255 255 255 / 0.16);
+  border-radius: 10px;
+  box-shadow: none;
 }
 
 :is(input, textarea, select).bg-white:focus-visible {
@@ -503,8 +540,7 @@ li.bg-ink.\[content-visibility\:auto\] {
   }
 }
 
-/* The trail: the gold fill grows down the path, the next node sends out a ping, and missions rise
-   in as they scroll into view (only where the browser drives animations from the scroll). */
+/* The trail: the gold fill grows down the path and the next node sends out a ping. */
 .trail-fill {
   transition: height 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -522,23 +558,16 @@ li.bg-ink.\[content-visibility\:auto\] {
     transform: scale(1.7);
   }
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal-up {
-      animation: reveal-up linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 30%;
-    }
+/* Missions fade up 8px the first time they come into view (src/lib/reveal.js). */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-js .reveal-up {
+    transition:
+      opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+      translate 500ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-}
-@keyframes reveal-up {
-  from {
-    opacity: 0.25;
-    translate: 0 32px;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
+  .reveal-js .reveal-up:not([data-shown]) {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

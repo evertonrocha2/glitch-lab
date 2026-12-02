@@ -149,7 +149,7 @@ export default function PublicProfilePage() {
                 </Link>
               </p>
             )}
-            <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+            <p className="flex items-center text-sm font-medium text-arcane-hi">
               <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{t('landing.profile.kicker').replace(/^>\s*/, '')}
             </p>
             <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

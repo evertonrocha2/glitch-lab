@@ -181,7 +181,7 @@ export default function EventEditorPage() {
       <Link to={id ? `/events/${id}` : '/events'} className="font-label text-xs text-ink hover:text-primary">
         &lt; {id ? t('events.editor.back') : t('events.page.all')}
       </Link>
-      <p className="mt-6 font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+      <p className="mt-6 flex items-center text-sm font-medium text-arcane-hi">
         <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{id ? t('events.editor.promptEdit') : t('events.editor.promptNew')}
       </p>
       <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{id ? t('events.editor.titleEdit') : t('events.editor.titleNew')}</h1>

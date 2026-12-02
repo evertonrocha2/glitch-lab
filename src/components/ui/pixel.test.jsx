@@ -35,9 +35,9 @@ it('BadgeIcon draws its own glyph for every badge', () => {
 
 it('PixelButton lets a className replace the default padding and text size', async () => {
   const { buttonClasses } = await import('./pixel-button/pixel-button.jsx')
-  expect(buttonClasses('primary', '')).toMatch(/\bpx-4\b.*\bpy-2\.5\b.*\btext-xs\b/)
+  expect(buttonClasses('primary', '')).toMatch(/\bpx-4\b.*\bpy-2\.5\b.*\btext-sm\b/)
   const small = buttonClasses('ghost', 'px-2 py-1.5 text-[10px]')
-  expect(small).not.toMatch(/\bpx-4\b|\bpy-2\.5\b|\btext-xs\b/)
+  expect(small).not.toMatch(/\bpx-4\b|\bpy-2\.5\b|\btext-sm\b/)
   // Only what is overridden goes: here just the horizontal padding.
   expect(buttonClasses('ghost', 'px-5')).toMatch(/\bpy-2\.5\b/)
   expect(buttonClasses('ghost', 'px-5')).not.toMatch(/\bpx-4\b/)

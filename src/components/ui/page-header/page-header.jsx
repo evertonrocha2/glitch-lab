@@ -10,7 +10,7 @@ export default function PageHeader({ kicker, title, lead, actions, children, cla
     <div className={`flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between ${className}`}>
       <div className="min-w-0">
         {kicker && (
-          <p className="flex items-center gap-2 font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+          <p className="flex items-center gap-2 text-sm font-medium text-arcane-hi">
             <PixelGlyph name="rune" className="size-3 text-gold" />
             {label}
           </p>

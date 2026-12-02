@@ -308,7 +308,7 @@ export default function GlitchdlePage() {
   return (
     <AppShell>
       <div>
-        <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+        <p className="flex items-center text-sm font-medium text-arcane-hi">
           <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />glitchdle
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

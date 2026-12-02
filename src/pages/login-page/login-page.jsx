@@ -115,7 +115,7 @@ export default function LoginPage() {
 
       <main className="mx-auto grid max-w-5xl items-center gap-12 px-5 py-14 sm:px-8 lg:grid-cols-2 lg:py-20">
         <div>
-          <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+          <p className="flex items-center text-sm font-medium text-arcane-hi">
             <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />login
           </p>
           <h1 className="mt-4 font-pixel text-4xl font-bold leading-tight text-ink sm:text-5xl">{t('landing.login.title')}</h1>

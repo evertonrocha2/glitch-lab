@@ -62,7 +62,7 @@ export default function PublicNotePage() {
 
         {note && (
           <>
-            <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+            <p className="flex items-center text-sm font-medium text-arcane-hi">
               <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />{t('landing.note.kicker').replace(/^>\s*/, '')}
             </p>
             <PixelCard as="article" className="mt-4 p-5 sm:p-10">

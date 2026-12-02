@@ -305,7 +305,7 @@ export default function DuelPage() {
     <AppShell>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[13px] uppercase tracking-[0.08em] text-arcane-hi">
+          <p className="flex items-center text-sm font-medium text-arcane-hi">
             <PixelGlyph name="rune" className="mr-2 size-3 align-[-1px] text-gold" />duel
           </p>
           <h1 className="mt-3 font-pixel text-3xl font-bold text-ink sm:text-4xl">{t('duel.title')}</h1>
