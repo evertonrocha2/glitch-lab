@@ -332,7 +332,7 @@ src/
 ## Os fluxos do produto
 
 1. **Conta:** cadastro com email e senha. Para testar o site no ar, crie uma conta grátis. A conta demo de um clique (com dados de exemplo) só existe no desenvolvimento local.
-2. **Investigar:** cole o erro, o código e anexe arquivos. A IA explica, aponta as pistas e a linha. Vira um caso no board.
+2. **Investigar:** no board, a *Nova investigação* é um chat. Você conta o bug do seu jeito; colar o erro ou o código é opcional. A IA pergunta só o que precisa (no máximo 2 perguntas, `POST /api/cases/chat`) e propõe um card. O card volta assinado pelo servidor, e confirmar (`POST /api/cases/from-chat`) põe no board exatamente aquele caso, sem outra chamada de IA. Um caso sem erro colado usa o título e o que você estava tentando fazer no lugar do erro. O erro colado na landing continua indo direto pra análise (`POST /api/cases/analyze`).
 3. **Treinar (gym):** a partir de um caso, a IA cria um desafio. Você corrige, pede dicas, a IA confere. Passou, o caso fica resolvido.
 4. **Interrogatório:** um coach guia pelos 6 passos do debug (reproduzir, ler o erro, hipótese, isolar, corrigir, prevenir) sem entregar a resposta.
 5. **Revisão espaçada:** os tipos de bug que você já teve voltam em 1, 3, 7, 14 e 30 dias como cartões rápidos.
