@@ -149,21 +149,31 @@ function TourDialog({ userId, data }) {
     return () => document.removeEventListener('keydown', onKey, true)
   }, [go])
 
-  // The step's sidebar links get a spotlight; it follows the window's size.
+  // The step's sidebar links get a spotlight; it follows the window's size. The sidebar slides into
+  // a drawer (or back) over 200ms when the width crosses 1024px, so a resize measures again after it.
   useLayoutEffect(() => {
+    let later = null
     const measure = () => setSpot(navBox(step.nav))
+    const onResize = () => {
+      measure()
+      clearTimeout(later)
+      later = setTimeout(measure, 260)
+    }
     measure()
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
+    window.addEventListener('resize', onResize)
+    return () => {
+      clearTimeout(later)
+      window.removeEventListener('resize', onResize)
+    }
   }, [step])
 
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center overflow-y-auto p-4">
+    <div className="fixed inset-0 z-80 grid place-items-center overflow-y-auto p-4">
       {spot ? (
         <div
           aria-hidden="true"
           data-testid="tour-spotlight"
-          className="pointer-events-none fixed rounded-[6px] shadow-[0_0_0_9999px_rgb(11_13_16/0.78)] ring-2 ring-focus motion-safe:transition-[top,left,width,height] motion-safe:duration-200"
+          className="pointer-events-none fixed rounded-md shadow-[0_0_0_9999px_rgb(11_13_16/0.78)] ring-2 ring-focus motion-safe:transition-[top,left,width,height] motion-safe:duration-200"
           style={spot}
         />
       ) : (
@@ -175,7 +185,7 @@ function TourDialog({ userId, data }) {
         aria-modal="true"
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-body`}
-        className="relative w-full max-w-md rounded-[6px] border border-white/10 bg-panel shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)] motion-safe:animate-panel-in"
+        className="relative w-full max-w-md rounded-md border border-white/10 bg-panel shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)] motion-safe:animate-panel-in"
       >
         <div className="flex items-center justify-between gap-3 border-b border-white/8 px-5 py-3">
           <div className="flex items-center gap-3">
@@ -186,7 +196,7 @@ function TourDialog({ userId, data }) {
             </ol>
             <p className="m-0 text-xs text-muted">{t('tour.count', { step: index + 1, total: TOUR_STEPS.length })}</p>
           </div>
-          <button type="button" onClick={() => finish()} className="min-h-10 rounded-[6px] px-2 text-sm text-muted transition-colors hover:text-ink">
+          <button type="button" onClick={() => finish()} className="min-h-10 rounded-md px-2 text-sm text-muted transition-colors hover:text-ink">
             {t('tour.skip')}
           </button>
         </div>

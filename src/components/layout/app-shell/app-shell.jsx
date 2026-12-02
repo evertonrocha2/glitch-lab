@@ -178,7 +178,7 @@ const AppSidebar = memo(function AppSidebar({ open, onClose }) {
               onClose()
               openTour()
             }}
-            className="mt-5 flex w-full items-center gap-2 rounded-[6px] px-3 py-2 text-left text-sm text-muted/80 transition-colors hover:bg-panel hover:text-ink"
+            className="mt-5 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-muted/80 transition-colors hover:bg-panel hover:text-ink"
           >
             <PixelGlyph name="rune" className="size-3 shrink-0 text-arcane" />
             {t('tour.replay')}
